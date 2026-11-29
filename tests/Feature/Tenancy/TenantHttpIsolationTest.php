@@ -38,6 +38,7 @@ use App\Models\PipelineStage;
 use App\Models\PipelineStatus;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\ProjectStatus;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
@@ -73,6 +74,7 @@ function tenantResourceMap(): array
         'products' => Product::class,
         'quotes' => Quote::class,
         'quote-statuses' => QuoteStatus::class,
+        'project-statuses' => ProjectStatus::class,
         'campaigns' => Campaign::class,
         'campaign-statuses' => CampaignStatus::class,
         'campaign-segments' => CampaignSegment::class,
