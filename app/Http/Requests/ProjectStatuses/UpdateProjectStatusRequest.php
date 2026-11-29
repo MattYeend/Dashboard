@@ -73,7 +73,7 @@ class UpdateProjectStatusRequest extends FormRequest
             Rule::unique('project_statuses', 'title')
                 ->where('organisation_id', Tenant::current()?->id)
                 ->whereNull('deleted_at')
-                ->ignore($this->route('projectStatus')),
+                ->ignore($this->route('project_status')),
         ];
     }
 

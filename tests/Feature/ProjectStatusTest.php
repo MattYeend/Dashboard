@@ -24,7 +24,7 @@ describe('index', function () {
             ->get('/project-statuses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Index')
+                ->component('ProjectStatuses/Index', false)
                 ->has('projectStatuses')
             );
     });
@@ -49,7 +49,7 @@ describe('create', function () {
             ->get('/project-statuses/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Create')
+                ->component('ProjectStatuses/Create', false)
             );
     });
 
@@ -101,7 +101,19 @@ describe('store', function () {
         $this->actingAs($this->superAdminUser())
             ->postJson('/project-statuses', [])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['title', 'background_colour', 'text_colour']);
+            ->assertJsonValidationErrors(['title']);
+    });
+
+    test('colours fall back to defaults when omitted', function () {
+        $this->actingAs($this->superAdminUser())
+            ->postJson('/project-statuses', ['title' => 'Defaults'])
+            ->assertStatus(201);
+
+        $this->assertDatabaseHas('project_statuses', [
+            'title' => 'Defaults',
+            'background_colour' => '#e2e8f0',
+            'text_colour' => '#1a202c',
+        ]);
     });
 
     test('validation fails for an invalid colour', function () {
@@ -167,7 +179,7 @@ describe('show', function () {
             ->get("/project-statuses/{$projectStatus->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Show')
+                ->component('ProjectStatuses/Show', false)
                 ->has('projectStatus')
             );
     });
@@ -203,7 +215,7 @@ describe('edit', function () {
             ->get("/project-statuses/{$projectStatus->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Edit')
+                ->component('ProjectStatuses/Edit', false)
                 ->has('projectStatus')
             );
     });
