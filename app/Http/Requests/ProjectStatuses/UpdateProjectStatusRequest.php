@@ -16,7 +16,7 @@ class UpdateProjectStatusRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('projectStatus'));
+        return $this->user()->can('update', $this->route('project_status'));
     }
 
     /**

@@ -1391,10 +1391,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [ProjectStatusController::class, 'index'])->name('index');
             Route::get('/create', [ProjectStatusController::class, 'create'])->name('create');
             Route::post('/', [ProjectStatusController::class, 'store'])->name('store');
-            Route::get('/{projectStatus}', [ProjectStatusController::class, 'show'])->name('show');
-            Route::get('/{projectStatus}/edit', [ProjectStatusController::class, 'edit'])->name('edit');
-            Route::match(['put', 'patch'], '/{projectStatus}', [ProjectStatusController::class, 'update'])->name('update');
-            Route::delete('/{projectStatus}', [ProjectStatusController::class, 'destroy'])->name('destroy');
+            Route::get('/{project_status}', [ProjectStatusController::class, 'show'])->name('show');
+            Route::get('/{project_status}/edit', [ProjectStatusController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{project_status}', [ProjectStatusController::class, 'update'])->name('update');
+            Route::delete('/{project_status}', [ProjectStatusController::class, 'destroy'])->name('destroy');
         });
     });
 });
