@@ -24,7 +24,7 @@ describe('index', function () {
             ->get('/project-statuses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Index', false)
+                ->component('ProjectStatuses/Index')
                 ->has('projectStatuses')
             );
     });
@@ -49,7 +49,7 @@ describe('create', function () {
             ->get('/project-statuses/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Create', false)
+                ->component('ProjectStatuses/Create')
             );
     });
 
@@ -179,7 +179,7 @@ describe('show', function () {
             ->get("/project-statuses/{$projectStatus->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Show', false)
+                ->component('ProjectStatuses/Show')
                 ->has('projectStatus')
             );
     });
@@ -215,7 +215,7 @@ describe('edit', function () {
             ->get("/project-statuses/{$projectStatus->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('ProjectStatuses/Edit', false)
+                ->component('ProjectStatuses/Edit')
                 ->has('projectStatus')
             );
     });
