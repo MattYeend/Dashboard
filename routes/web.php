@@ -53,6 +53,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlatformReportingController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\Public\CampaignTrackingController;
 use App\Http\Controllers\Public\CampaignUnsubscribeController;
 use App\Http\Controllers\QuestionController;
@@ -1368,6 +1369,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{email_suppression}/edit', [EmailSuppressionController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{email_suppression}', [EmailSuppressionController::class, 'update'])->name('update');
             Route::delete('/{email_suppression}', [EmailSuppressionController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('project-statuses')->name('project-statuses.')->group(function () {
+            Route::post('/bulk/delete', [ProjectStatusController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [ProjectStatusController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [ProjectStatusController::class, 'restore'])->name('restore');
+            Route::delete('/{id}/force', [ProjectStatusController::class, 'forceDelete'])->name('force-delete');
+
+            Route::post('/import', [ProjectStatusController::class, 'import'])->name('import');
+            Route::post('/import/preview', [ProjectStatusController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [ProjectStatusController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [ProjectStatusController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [ProjectStatusController::class, 'index'])->name('index');
+            Route::get('/create', [ProjectStatusController::class, 'create'])->name('create');
+            Route::post('/', [ProjectStatusController::class, 'store'])->name('store');
+            Route::get('/{projectStatus}', [ProjectStatusController::class, 'show'])->name('show');
+            Route::get('/{projectStatus}/edit', [ProjectStatusController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{projectStatus}', [ProjectStatusController::class, 'update'])->name('update');
+            Route::delete('/{projectStatus}', [ProjectStatusController::class, 'destroy'])->name('destroy');
         });
     });
 });
