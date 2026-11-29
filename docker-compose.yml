@@ -63,6 +63,7 @@ services:
       DOCKER: "true"
     volumes:
       - ./:/var/www/html
+      - node_modules:/var/www/html/node_modules
     ports:
       - "5173:5173"
     command: sh -c "npm install && npm run dev -- --host"
@@ -74,3 +75,4 @@ networks:
 
 volumes:
   db_data:
+  node_modules:
