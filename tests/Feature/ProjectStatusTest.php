@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Log;
 use App\Models\ProjectStatus;
+use Database\Seeders\ProjectStatusSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesUsers;
@@ -541,7 +542,7 @@ describe('export', function () {
 
 describe('seeder', function () {
     test('the seeder is idempotent and creates all system statuses', function () {
-        $seeder = app(Database\Seeders\ProjectStatusSeeder::class);
+        $seeder = app(ProjectStatusSeeder::class);
 
         $seeder->seedForOrganisation($this->testOrganisation);
         $seeder->seedForOrganisation($this->testOrganisation);
