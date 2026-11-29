@@ -20,6 +20,7 @@ import {
     HandCoins,
     KeyRound,
     LayoutGrid,
+    ListChecks,
     Mail,
     MailX,
     MapPin,
@@ -220,6 +221,11 @@ const navGroups: NavGroup[] = [
                     { title: 'All Tasks', href: '/tasks' },
                     { title: 'Task Statuses', href: '/task-statuses' },
                 ],
+            },
+            {
+                title: 'Project Statuses',
+                href: '/project-statuses',
+                icon: ListChecks,
             },
             {
                 title: 'Posts',
