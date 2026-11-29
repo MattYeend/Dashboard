@@ -8,6 +8,9 @@ services:
     container_name: dashboard_app
     restart: unless-stopped
     working_dir: /var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
     volumes:
       - ./:/var/www/html
     depends_on:
@@ -15,7 +18,7 @@ services:
         condition: service_healthy
     networks:
       - dashboard
- 
+
   nginx:
     image: nginx:stable-alpine
     container_name: dashboard_nginx
@@ -29,7 +32,7 @@ services:
       - app
     networks:
       - dashboard
- 
+
   db:
     image: mysql:8.4
     container_name: dashboard_db
@@ -50,7 +53,7 @@ services:
       retries: 10
     networks:
       - dashboard
- 
+
   node:
     image: node:22-alpine
     container_name: dashboard_node
@@ -65,9 +68,9 @@ services:
     command: sh -c "npm install && npm run dev -- --host"
     networks:
       - dashboard
- 
+
 networks:
   dashboard:
- 
+
 volumes:
   db_data:
