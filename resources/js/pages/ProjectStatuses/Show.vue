@@ -62,8 +62,7 @@ function destroy(): void {
                         <Link :href="projectStatusesIndex.url()">Back</Link>
                     </Button>
                     <Button v-if="canEdit" as-child>
-                        <Link
-                            :href="projectStatusesEdit.url(projectStatus.id)"
+                        <Link :href="projectStatusesEdit.url(projectStatus.id)"
                             >Edit</Link
                         >
                     </Button>
