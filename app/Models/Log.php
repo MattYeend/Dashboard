@@ -1169,6 +1169,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EMAIL_SUPPRESSION = 532;
 
+    // Project Status
+    public const ACTION_CREATE_PROJECT_STATUS = 533;
+
+    public const ACTION_UPDATE_PROJECT_STATUS = 534;
+
+    public const ACTION_DELETE_PROJECT_STATUS = 535;
+
+    public const ACTION_RESTORE_PROJECT_STATUS = 536;
+
+    public const ACTION_FORCE_DELETE_PROJECT_STATUS = 537;
+
+    public const ACTION_IMPORT_PROJECT_STATUS = 538;
+
+    public const ACTION_EXPORT_PROJECT_STATUS = 539;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
