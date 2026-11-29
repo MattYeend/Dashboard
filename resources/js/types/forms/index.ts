@@ -39,6 +39,7 @@ export * from './post-form-data';
 export * from './products-form-data';
 export * from './profile-details-form-data';
 export * from './profile-password-form-data';
+export * from './project-status-form-data';
 export * from './question-form-data';
 export * from './quote-form-data';
 export * from './quote-item-form-data';
