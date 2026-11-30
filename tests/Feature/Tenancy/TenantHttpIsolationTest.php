@@ -27,6 +27,7 @@ use App\Models\InvoiceStatus;
 use App\Models\Label;
 use App\Models\Lesson;
 use App\Models\Like;
+use App\Models\Milestone;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Organisation;
@@ -196,6 +197,8 @@ describe('resource coverage', function () {
             QuizQuestion::class => 'pivot with no HTTP resource of its own; managed through quizzes, so there is no route to probe',
 
             Like::class => 'no HTTP resource of its own; created and removed through the Likeable trait on a parent model, covered by the model isolation tests',
+
+            Milestone::class => 'nested under its parent project (scoped route bindings, e.g. projects/{project}/milestones/{milestone}) — covered by TenantNestedHttpIsolationTest.php instead',
         ];
 
         $partialModels = collect(tenantPartialResourceMap())

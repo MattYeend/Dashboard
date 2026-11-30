@@ -27,6 +27,7 @@ use App\Models\InvoiceStatus;
 use App\Models\Label;
 use App\Models\Lesson;
 use App\Models\Like;
+use App\Models\Milestone;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrganisationDataExport;
@@ -97,6 +98,7 @@ return [
         QuoteStatus::class,
         Project::class,
         ProjectStatus::class,
+        Milestone::class,
         PaymentStatus::class,
         Payment::class,
         CampaignStatus::class,
