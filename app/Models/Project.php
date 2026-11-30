@@ -44,7 +44,7 @@ use Illuminate\Support\Str;
  * @property-read User|null $owner
  * @property-read Company|null $company
  * @property-read ProjectStatus|null $status
- * @property-read Collection<int, Milestone> $milestones
+
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
