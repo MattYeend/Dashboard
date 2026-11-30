@@ -1081,7 +1081,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_QUOTE_ITEM = 482;
 
-    // Campaign status
+    // Campaign Status Managemetn
     public const ACTION_CREATE_CAMPAIGN_STATUS = 483;
 
     public const ACTION_UPDATE_CAMPAIGN_STATUS = 484;
@@ -1096,7 +1096,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_CAMPAIGN_STATUS = 489;
 
-    // Email template
+    // Email Template Management
     public const ACTION_CREATE_EMAIL_TEMPLATE = 490;
 
     public const ACTION_UPDATE_EMAIL_TEMPLATE = 491;
@@ -1111,7 +1111,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EMAIL_TEMPLATE = 496;
 
-    // Campaign
+    // Campaign Management
     public const ACTION_CREATE_CAMPAIGN = 497;
 
     public const ACTION_UPDATE_CAMPAIGN = 498;
@@ -1126,7 +1126,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_CAMPAIGN = 512;
 
-    // Campaign Segment
+    // Campaign Segment Management
     public const ACTION_CREATE_CAMPAIGN_SEGMENT = 513;
 
     public const ACTION_UPDATE_CAMPAIGN_SEGMENT = 514;
@@ -1141,7 +1141,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_CAMPAIGN_SEGMENT = 519;
 
-    // Campaign Recipient
+    // Campaign Recipient Management
     public const ACTION_CREATE_CAMPAIGN_RECIPIENT = 520;
 
     public const ACTION_UPDATE_CAMPAIGN_RECIPIENT = 521;
@@ -1154,7 +1154,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_CAMPAIGN_RECIPIENT = 525;
 
-    // Email Suppression
+    // Email Suppression Management
     public const ACTION_CREATE_EMAIL_SUPPRESSION = 526;
 
     public const ACTION_UPDATE_EMAIL_SUPPRESSION = 527;
@@ -1169,7 +1169,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EMAIL_SUPPRESSION = 532;
 
-    // Project Status
+    // Project Status Management
     public const ACTION_CREATE_PROJECT_STATUS = 533;
 
     public const ACTION_UPDATE_PROJECT_STATUS = 534;
@@ -1184,7 +1184,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_PROJECT_STATUS = 539;
 
-    // Project
+    // Project Management
     public const ACTION_CREATE_PROJECT = 540;
 
     public const ACTION_UPDATE_PROJECT = 541;
@@ -1198,6 +1198,21 @@ class Log extends Model implements Auditable
     public const ACTION_IMPORT_PROJECT = 545;
 
     public const ACTION_EXPORT_PROJECT = 546;
+
+    // Milestone Management
+    public const ACTION_CREATE_MILESTONE = 547;
+
+    public const ACTION_UPDATE_MILESTONE = 548;
+
+    public const ACTION_DELETE_MILESTONE = 549;
+
+    public const ACTION_RESTORE_MILESTONE = 550;
+
+    public const ACTION_FORCE_DELETE_MILESTONE = 551;
+
+    public const ACTION_IMPORT_MILESTONE = 552;
+
+    public const ACTION_EXPORT_MILESTONE = 553;
 
     // New Logging Actions should go here to be reviewed
 
