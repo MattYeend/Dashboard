@@ -16,25 +16,27 @@ uses(
     CreatesUsers::class,
 );
 
-beforeEach(function () {
-    // A project always has a status. TestCase::setUp() has already made the
-    // test organisation current, so the BelongsToOrganisation check passes.
-    app(ProjectStatusSeeder::class)->seedForOrganisation($this->testOrganisation);
-
-    $this->project = Project::factory()->create([
+/**
+ * A project with a fixed date window, so due dates in the tests below can be
+ * written as literals.
+ */
+function milestoneProject(): Project
+{
+    return Project::factory()->create([
         'start_date' => '2026-12-01',
         'due_date' => '2027-02-28',
     ]);
-
-    $this->base = "/projects/{$this->project->id}/milestones";
-});
+}
 
 describe('index', function () {
     test('authenticated user with permission can list milestones', function () {
-        Milestone::factory()->count(3)->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($this->superAdminUser())
-            ->get($this->base)
+        Milestone::factory()->count(3)->create(['project_id' => $project->id]);
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Index', false)
@@ -44,12 +46,15 @@ describe('index', function () {
     });
 
     test('the list only contains the milestones of this project', function () {
-        $mine = Milestone::factory()->for($this->project)->create(['title' => 'Mine']);
-        $other = Project::factory()->create();
-        Milestone::factory()->for($other)->create(['title' => 'Not mine']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
 
-        $this->actingAs($this->superAdminUser())
-            ->get($this->base)
+        $mine = Milestone::factory()->create(['project_id' => $project->id, 'title' => 'Mine']);
+        Milestone::factory()->create(['project_id' => $otherProject->id, 'title' => 'Not mine']);
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Index', false)
@@ -59,11 +64,14 @@ describe('index', function () {
     });
 
     test('the state filter returns only matching milestones', function () {
-        Milestone::factory()->for($this->project)->completed()->create();
-        $overdue = Milestone::factory()->for($this->project)->overdue()->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($this->superAdminUser())
-            ->get($this->base.'?state=overdue')
+        Milestone::factory()->completed()->create(['project_id' => $project->id]);
+        $overdue = Milestone::factory()->overdue()->create(['project_id' => $project->id]);
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones?state=overdue")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Index', false)
@@ -73,21 +81,37 @@ describe('index', function () {
     });
 
     test('unauthenticated user cannot list milestones', function () {
-        $this->get($this->base)
+        $project = milestoneProject();
+
+        $this->get("/projects/{$project->id}/milestones")
             ->assertRedirect('/login');
     });
 
     test('user without permission cannot list milestones', function () {
-        $this->actingAs($this->userWithNoPermissions())
-            ->get($this->base)
+        $user = $this->userWithNoPermissions();
+        $project = milestoneProject();
+
+        $this->actingAs($user)
+            ->get("/projects/{$project->id}/milestones")
             ->assertStatus(403);
+    });
+
+    test('index returns 404 for a non-existent project', function () {
+        $superAdmin = $this->superAdminUser();
+
+        $this->actingAs($superAdmin)
+            ->get('/projects/99999/milestones')
+            ->assertStatus(404);
     });
 });
 
 describe('create', function () {
     test('authenticated user with permission can view create form', function () {
-        $this->actingAs($this->superAdminUser())
-            ->get($this->base.'/create')
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/create")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Create', false)
@@ -96,19 +120,30 @@ describe('create', function () {
             );
     });
 
+    test('unauthenticated user cannot view create form', function () {
+        $project = milestoneProject();
+
+        $this->get("/projects/{$project->id}/milestones/create")
+            ->assertRedirect('/login');
+    });
+
     test('user without permission cannot view create form', function () {
-        $this->actingAs($this->normalUser())
-            ->get($this->base.'/create')
+        $user = $this->normalUser();
+        $project = milestoneProject();
+
+        $this->actingAs($user)
+            ->get("/projects/{$project->id}/milestones/create")
             ->assertStatus(403);
     });
 });
 
 describe('store', function () {
     test('authenticated user with permission can create a milestone', function () {
-        $admin = $this->superAdminUser();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($admin)
-            ->postJson($this->base, [
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
                 'title' => 'Design sign-off',
                 'description' => 'New page designs approved.',
                 'due_date' => '2026-12-18',
@@ -118,17 +153,20 @@ describe('store', function () {
 
         $milestone = Milestone::where('title', 'Design sign-off')->firstOrFail();
 
-        expect($milestone->project_id)->toBe($this->project->id)
-            ->and($milestone->created_by)->toBe($admin->id)
+        expect($milestone->project_id)->toBe($project->id)
+            ->and($milestone->created_by)->toBe($superAdmin->id)
             ->and($milestone->completed_at)->toBeNull()
             ->and($milestone->due_date->toDateString())->toBe('2026-12-18');
     });
 
     test('the position defaults to the end of the project list', function () {
-        Milestone::factory()->for($this->project)->create(['position' => 4]);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, [
+        Milestone::factory()->create(['project_id' => $project->id, 'position' => 4]);
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
                 'title' => 'Last one',
                 'due_date' => '2026-12-18',
             ])
@@ -138,109 +176,176 @@ describe('store', function () {
     });
 
     test('a request can never set the project or completed_at', function () {
-        $other = Project::factory()->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, [
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
                 'title' => 'Sneaky',
                 'due_date' => '2026-12-18',
-                'project_id' => $other->id,
+                'project_id' => $otherProject->id,
                 'completed_at' => '2026-12-01 10:00:00',
             ])
             ->assertStatus(201);
 
         $milestone = Milestone::where('title', 'Sneaky')->firstOrFail();
 
-        expect($milestone->project_id)->toBe($this->project->id)
+        expect($milestone->project_id)->toBe($project->id)
             ->and($milestone->completed_at)->toBeNull();
     });
 
     test('a due date on the project start date is accepted', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Edge start', 'due_date' => '2026-12-01'])
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Edge start',
+                'due_date' => '2026-12-01',
+            ])
             ->assertStatus(201);
     });
 
     test('a due date on the project due date is accepted', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Edge end', 'due_date' => '2027-02-28'])
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Edge end',
+                'due_date' => '2027-02-28',
+            ])
             ->assertStatus(201);
     });
 
-    test('validation fails when the due date is before the project start date', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Too early', 'due_date' => '2026-11-30'])
+    test('store fails validation when the due date is before the project start date', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Too early',
+                'due_date' => '2026-11-30',
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
     });
 
-    test('validation fails when the due date is after the project due date', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Too late', 'due_date' => '2027-03-01'])
+    test('store fails validation when the due date is after the project due date', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Too late',
+                'due_date' => '2027-03-01',
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
     });
 
     test('any due date is accepted when the project has no dates', function () {
-        $undated = Project::factory()->create(['start_date' => null, 'due_date' => null]);
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create(['start_date' => null, 'due_date' => null]);
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("/projects/{$undated->id}/milestones", ['title' => 'Anywhere', 'due_date' => '2031-06-01'])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Anywhere',
+                'due_date' => '2031-06-01',
+            ])
             ->assertStatus(201);
     });
 
     test('only the start date limits the due date when the project has no due date', function () {
-        $open = Project::factory()->create(['start_date' => '2026-12-01', 'due_date' => null]);
-        $admin = $this->superAdminUser();
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create(['start_date' => '2026-12-01', 'due_date' => null]);
 
-        $this->actingAs($admin)
-            ->postJson("/projects/{$open->id}/milestones", ['title' => 'Before', 'due_date' => '2026-11-01'])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Before',
+                'due_date' => '2026-11-01',
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
 
-        $this->actingAs($admin)
-            ->postJson("/projects/{$open->id}/milestones", ['title' => 'After', 'due_date' => '2030-01-01'])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'After',
+                'due_date' => '2030-01-01',
+            ])
             ->assertStatus(201);
     });
 
-    test('validation fails for an empty payload', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, [])
+    test('store fails validation for an empty payload', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['title', 'due_date']);
     });
 
-    test('validation fails for an invalid due date', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Bad date', 'due_date' => 'not-a-date'])
+    test('store fails validation for an invalid due date', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Bad date',
+                'due_date' => 'not-a-date',
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
     });
 
-    test('validation fails for a negative position', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson($this->base, ['title' => 'Negative', 'due_date' => '2026-12-18', 'position' => -1])
+    test('store fails validation for a negative position', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Negative',
+                'due_date' => '2026-12-18',
+                'position' => -1,
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['position']);
     });
 
     test('user without permission cannot create a milestone', function () {
-        $this->actingAs($this->normalUser())
-            ->postJson($this->base, ['title' => 'Nope', 'due_date' => '2026-12-18'])
+        $user = $this->normalUser();
+        $project = milestoneProject();
+
+        $this->actingAs($user)
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Blocked milestone',
+                'due_date' => '2026-12-18',
+            ])
             ->assertStatus(403);
     });
 
-    test('creating under a project that does not exist returns 404', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson('/projects/99999/milestones', ['title' => 'Nope', 'due_date' => '2026-12-18'])
+    test('store returns 404 when the project does not exist', function () {
+        $superAdmin = $this->superAdminUser();
+
+        $this->actingAs($superAdmin)
+            ->postJson('/projects/99999/milestones', [
+                'title' => 'Orphaned milestone',
+                'due_date' => '2026-12-18',
+            ])
             ->assertStatus(404);
     });
 
     test('logs milestone creation with actor id', function () {
         $actor = $this->adminUser();
+        $project = milestoneProject();
 
         $this->actingAs($actor)
-            ->postJson($this->base, ['title' => 'Logged', 'due_date' => '2026-12-18'])
+            ->postJson("/projects/{$project->id}/milestones", [
+                'title' => 'Logged',
+                'due_date' => '2026-12-18',
+            ])
             ->assertStatus(201);
 
         $log = Log::query()
@@ -255,10 +360,12 @@ describe('store', function () {
 
 describe('show', function () {
     test('authenticated user with permission can view a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/{$milestone->id}")
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Show', false)
@@ -266,44 +373,53 @@ describe('show', function () {
             );
     });
 
-    test('user without permission cannot view a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+    test('unauthenticated user cannot view a milestone', function () {
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->userWithNoPermissions())
-            ->get("{$this->base}/{$milestone->id}")
+        $this->get("/projects/{$project->id}/milestones/{$milestone->id}")
+            ->assertRedirect('/login');
+    });
+
+    test('user without permission cannot view a milestone', function () {
+        $user = $this->userWithNoPermissions();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+
+        $this->actingAs($user)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(403);
     });
 
     test('show returns 404 for a non-existent milestone', function () {
-        $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/99999")
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/99999")
             ->assertStatus(404);
     });
 
-    test('show returns 404 for a milestone that belongs to another project', function () {
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->create();
+    test('show returns 404 when the milestone belongs to a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/{$foreign->id}")
-            ->assertStatus(404);
-    });
-
-    test('show returns 404 for a soft-deleted milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->deleted()->create();
-
-        $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/{$milestone->id}")
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(404);
     });
 });
 
 describe('edit', function () {
     test('authenticated user with permission can view edit form', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/{$milestone->id}/edit")
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Milestones/Edit', false)
@@ -312,48 +428,73 @@ describe('edit', function () {
             );
     });
 
-    test('user without permission cannot view edit form', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+    test('unauthenticated user cannot view edit form', function () {
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->get("{$this->base}/{$milestone->id}/edit")
+        $this->get("/projects/{$project->id}/milestones/{$milestone->id}/edit")
+            ->assertRedirect('/login');
+    });
+
+    test('user without permission cannot view edit form', function () {
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+
+        $this->actingAs($user)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}/edit")
             ->assertStatus(403);
     });
 });
 
 describe('update', function () {
     test('authenticated user with permission can update a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['description' => 'Old']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'description' => 'Old description',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$milestone->id}", ['description' => 'New'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => 'New description'])
             ->assertStatus(200)
-            ->assertJsonFragment(['description' => 'New']);
+            ->assertJsonFragment(['description' => 'New description']);
 
         $this->assertDatabaseHas('milestones', [
             'id' => $milestone->id,
-            'description' => 'New',
+            'description' => 'New description',
         ]);
     });
 
     test('patch verb also updates a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['description' => 'Old']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'description' => 'Old description',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->patchJson("{$this->base}/{$milestone->id}", ['description' => 'Patched'])
+        $this->actingAs($superAdmin)
+            ->patchJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => 'Patched description'])
             ->assertStatus(200);
 
         $this->assertDatabaseHas('milestones', [
             'id' => $milestone->id,
-            'description' => 'Patched',
+            'description' => 'Patched description',
         ]);
     });
 
     test('omitted fields are not cleared on update', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['description' => 'Keep me']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'description' => 'Keep me',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$milestone->id}", ['title' => 'Renamed'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['title' => 'Renamed'])
             ->assertStatus(200);
 
         $this->assertDatabaseHas('milestones', [
@@ -364,10 +505,15 @@ describe('update', function () {
     });
 
     test('nullable fields can be cleared by passing null', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['description' => 'Some notes.']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'description' => 'Some notes.',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$milestone->id}", ['description' => null])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => null])
             ->assertStatus(200);
 
         $this->assertDatabaseHas('milestones', [
@@ -377,76 +523,98 @@ describe('update', function () {
     });
 
     test('a request can never change the project or completed_at', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
-        $other = Project::factory()->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$milestone->id}", [
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", [
                 'title' => 'Still here',
-                'project_id' => $other->id,
+                'project_id' => $otherProject->id,
                 'completed_at' => '2026-12-01 10:00:00',
             ])
             ->assertStatus(200);
 
         $milestone->refresh();
 
-        expect($milestone->project_id)->toBe($this->project->id)
+        expect($milestone->project_id)->toBe($project->id)
             ->and($milestone->completed_at)->toBeNull();
     });
 
     test('the due date can be moved inside the project dates', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['due_date' => '2026-12-18']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'due_date' => '2026-12-18',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$milestone->id}", ['due_date' => '2027-01-15'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['due_date' => '2027-01-15'])
             ->assertStatus(200);
 
         expect($milestone->refresh()->due_date->toDateString())->toBe('2027-01-15');
     });
 
     test('update fails validation when the due date moves outside the project dates', function () {
-        $milestone = Milestone::factory()->for($this->project)->create(['due_date' => '2026-12-18']);
-        $admin = $this->superAdminUser();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'due_date' => '2026-12-18',
+        ]);
 
-        $this->actingAs($admin)
-            ->putJson("{$this->base}/{$milestone->id}", ['due_date' => '2026-11-01'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['due_date' => '2026-11-01'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
 
-        $this->actingAs($admin)
-            ->putJson("{$this->base}/{$milestone->id}", ['due_date' => '2027-06-01'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['due_date' => '2027-06-01'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['due_date']);
     });
 
     test('user without permission cannot update a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->putJson("{$this->base}/{$milestone->id}", ['description' => 'Nope'])
+        $this->actingAs($user)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => 'Blocked update'])
             ->assertStatus(403);
     });
 
-    test('a milestone of another project cannot be updated through this project', function () {
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->create(['description' => 'Original']);
+    test('update returns 404 when the milestone belongs to a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $otherProject->id,
+            'description' => 'Original',
+        ]);
 
-        $this->actingAs($this->superAdminUser())
-            ->putJson("{$this->base}/{$foreign->id}", ['description' => 'Changed'])
+        $this->actingAs($superAdmin)
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => 'Should not apply'])
             ->assertStatus(404);
 
         $this->assertDatabaseHas('milestones', [
-            'id' => $foreign->id,
+            'id' => $milestone->id,
             'description' => 'Original',
         ]);
     });
 
     test('logs milestone updates with actor id', function () {
         $actor = $this->adminUser();
-        $milestone = Milestone::factory()->for($this->project)->create(['description' => 'Old']);
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'description' => 'Old description',
+        ]);
 
         $this->actingAs($actor)
-            ->putJson("{$this->base}/{$milestone->id}", ['description' => 'New'])
+            ->putJson("/projects/{$project->id}/milestones/{$milestone->id}", ['description' => 'New description'])
             ->assertOk();
 
         $log = Log::query()
@@ -461,50 +629,61 @@ describe('update', function () {
 
 describe('destroy', function () {
     test('authenticated user with permission can soft delete a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->deleteJson("{$this->base}/{$milestone->id}")
+        $this->actingAs($superAdmin)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(204);
 
         $this->assertSoftDeleted('milestones', ['id' => $milestone->id]);
     });
 
     test('user without permission cannot soft delete a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->deleteJson("{$this->base}/{$milestone->id}")
+        $this->actingAs($user)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(403);
     });
 
-    test('a milestone of another project cannot be deleted through this project', function () {
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->create();
+    test('destroy returns 404 for a non-existent milestone', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($this->superAdminUser())
-            ->deleteJson("{$this->base}/{$foreign->id}")
+        $this->actingAs($superAdmin)
+            ->deleteJson("/projects/{$project->id}/milestones/99999")
+            ->assertStatus(404);
+    });
+
+    test('destroy returns 404 when the milestone belongs to a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(404);
 
         $this->assertDatabaseHas('milestones', [
-            'id' => $foreign->id,
+            'id' => $milestone->id,
             'deleted_at' => null,
         ]);
-    });
-
-    test('destroy returns 404 for a non-existent milestone', function () {
-        $this->actingAs($this->superAdminUser())
-            ->deleteJson("{$this->base}/99999")
-            ->assertStatus(404);
     });
 });
 
 describe('restore', function () {
     test('authenticated user with permission can restore a soft-deleted milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->deleted()->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/{$milestone->id}/restore")
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/{$milestone->id}/restore")
             ->assertStatus(204);
 
         $this->assertDatabaseHas('milestones', [
@@ -514,123 +693,164 @@ describe('restore', function () {
     });
 
     test('user without permission cannot restore a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->deleted()->create();
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->postJson("{$this->base}/{$milestone->id}/restore")
+        $this->actingAs($user)
+            ->postJson("/projects/{$project->id}/milestones/{$milestone->id}/restore")
             ->assertStatus(403);
     });
 
     test('restore returns 404 for a milestone that is not soft-deleted', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/{$milestone->id}/restore")
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/{$milestone->id}/restore")
             ->assertStatus(404);
     });
 
-    test('restore returns 404 for a soft-deleted milestone of another project', function () {
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->deleted()->create();
+    test('restore returns 404 for a soft-deleted milestone of a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $otherProject->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/{$foreign->id}/restore")
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/{$milestone->id}/restore")
             ->assertStatus(404);
     });
 });
 
 describe('force delete', function () {
     test('authenticated user with permission can force delete a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->deleted()->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->deleteJson("{$this->base}/{$milestone->id}/force")
+        $this->actingAs($superAdmin)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}/force")
             ->assertStatus(204);
 
         $this->assertDatabaseMissing('milestones', ['id' => $milestone->id]);
     });
 
     test('user without permission cannot force delete a milestone', function () {
-        $milestone = Milestone::factory()->for($this->project)->deleted()->create();
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->deleteJson("{$this->base}/{$milestone->id}/force")
+        $this->actingAs($user)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}/force")
             ->assertStatus(403);
     });
 
     test('force delete returns 404 for a milestone that is not soft-deleted', function () {
-        $milestone = Milestone::factory()->for($this->project)->create();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->superAdminUser())
-            ->deleteJson("{$this->base}/{$milestone->id}/force")
+        $this->actingAs($superAdmin)
+            ->deleteJson("/projects/{$project->id}/milestones/{$milestone->id}/force")
             ->assertStatus(404);
     });
 });
 
 describe('bulk delete', function () {
     test('authenticated user with permission can bulk soft delete milestones', function () {
-        $ids = Milestone::factory()->count(3)->for($this->project)->create()->pluck('id')->all();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestones = Milestone::factory()->count(3)->create(['project_id' => $project->id]);
+        $ids = $milestones->pluck('id')->all();
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/delete", ['ids' => $ids])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/delete", ['ids' => $ids])
             ->assertStatus(200)
-            ->assertJson(['deleted' => $ids, 'skipped' => []]);
+            ->assertJson([
+                'deleted' => $ids,
+                'skipped' => [],
+            ]);
 
         foreach ($ids as $id) {
             $this->assertSoftDeleted('milestones', ['id' => $id]);
         }
     });
 
-    test('bulk delete skips milestones of another project', function () {
-        $mine = Milestone::factory()->for($this->project)->create();
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->create();
-
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/delete", ['ids' => [$mine->id, $foreign->id]])
-            ->assertStatus(200)
-            ->assertJson([
-                'deleted' => [$mine->id],
-                'skipped' => [$foreign->id],
-            ]);
-
-        $this->assertDatabaseHas('milestones', [
-            'id' => $foreign->id,
-            'deleted_at' => null,
-        ]);
-    });
-
     test('bulk delete fails validation with empty ids array', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/delete", ['ids' => []])
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/delete", ['ids' => []])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['ids']);
     });
 
     test('bulk delete skips non-existent ids', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/delete", ['ids' => [99999]])
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/delete", ['ids' => [99999]])
             ->assertStatus(200)
-            ->assertJson(['deleted' => [], 'skipped' => [99999]]);
+            ->assertJson([
+                'deleted' => [],
+                'skipped' => [99999],
+            ]);
+    });
+
+    test('bulk delete skips ids belonging to a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $mine = Milestone::factory()->create(['project_id' => $project->id]);
+        $foreignMilestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/delete", [
+                'ids' => [$mine->id, $foreignMilestone->id],
+            ])
+            ->assertStatus(200)
+            ->assertJson([
+                'deleted' => [$mine->id],
+                'skipped' => [$foreignMilestone->id],
+            ]);
+
+        $this->assertDatabaseHas('milestones', [
+            'id' => $foreignMilestone->id,
+            'deleted_at' => null,
+        ]);
     });
 
     test('user without permission cannot bulk delete milestones', function () {
-        $ids = Milestone::factory()->count(2)->for($this->project)->create()->pluck('id')->all();
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestones = Milestone::factory()->count(2)->create(['project_id' => $project->id]);
 
-        $this->actingAs($this->normalUser())
-            ->postJson("{$this->base}/bulk/delete", ['ids' => $ids])
+        $this->actingAs($user)
+            ->postJson("/projects/{$project->id}/milestones/bulk/delete", [
+                'ids' => $milestones->pluck('id')->all(),
+            ])
             ->assertStatus(403);
     });
 });
 
 describe('bulk restore', function () {
     test('authenticated user with permission can bulk restore milestones', function () {
-        $ids = Milestone::factory()->count(3)->for($this->project)->deleted()->create()->pluck('id')->all();
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestones = Milestone::factory()->count(3)->deleted()->create(['project_id' => $project->id]);
+        $ids = $milestones->pluck('id')->all();
 
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/restore", ['ids' => $ids])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/restore", ['ids' => $ids])
             ->assertStatus(200)
-            ->assertJson(['restored' => $ids, 'skipped' => []]);
+            ->assertJson([
+                'restored' => $ids,
+                'skipped' => [],
+            ]);
 
         foreach ($ids as $id) {
             $this->assertDatabaseHas('milestones', [
@@ -640,52 +860,86 @@ describe('bulk restore', function () {
         }
     });
 
-    test('bulk restore skips milestones of another project', function () {
-        $other = Project::factory()->create();
-        $foreign = Milestone::factory()->for($other)->deleted()->create();
-
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/restore", ['ids' => [$foreign->id]])
-            ->assertStatus(200)
-            ->assertJson(['restored' => [], 'skipped' => [$foreign->id]]);
-
-        $this->assertSoftDeleted('milestones', ['id' => $foreign->id]);
-    });
-
     test('bulk restore fails validation with empty ids array', function () {
-        $this->actingAs($this->superAdminUser())
-            ->postJson("{$this->base}/bulk/restore", ['ids' => []])
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/restore", ['ids' => []])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['ids']);
     });
 
-    test('user without permission cannot bulk restore milestones', function () {
-        $ids = Milestone::factory()->count(2)->for($this->project)->deleted()->create()->pluck('id')->all();
+    test('bulk restore skips non-existent ids', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $this->actingAs($this->normalUser())
-            ->postJson("{$this->base}/bulk/restore", ['ids' => $ids])
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/restore", ['ids' => [99999]])
+            ->assertStatus(200)
+            ->assertJson([
+                'restored' => [],
+                'skipped' => [99999],
+            ]);
+    });
+
+    test('bulk restore skips ids belonging to a different project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
+        $foreignMilestone = Milestone::factory()->deleted()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/bulk/restore", ['ids' => [$foreignMilestone->id]])
+            ->assertStatus(200)
+            ->assertJson([
+                'restored' => [],
+                'skipped' => [$foreignMilestone->id],
+            ]);
+
+        $this->assertSoftDeleted('milestones', ['id' => $foreignMilestone->id]);
+    });
+
+    test('user without permission cannot bulk restore milestones', function () {
+        $user = $this->normalUser();
+        $project = milestoneProject();
+        $milestones = Milestone::factory()->count(2)->deleted()->create(['project_id' => $project->id]);
+
+        $this->actingAs($user)
+            ->postJson("/projects/{$project->id}/milestones/bulk/restore", [
+                'ids' => $milestones->pluck('id')->all(),
+            ])
             ->assertStatus(403);
     });
 });
 
 describe('export', function () {
     test('authenticated user with permission can export milestones', function () {
-        Milestone::factory()->for($this->project)->create(['title' => 'Exported Milestone']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $response = $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/export")
+        Milestone::factory()->create([
+            'project_id' => $project->id,
+            'title' => 'Exported Milestone',
+        ]);
+
+        $response = $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/export")
             ->assertStatus(200);
 
         expect($response->streamedContent())->toContain('Exported Milestone');
     });
 
     test('the export only contains the milestones of this project', function () {
-        Milestone::factory()->for($this->project)->create(['title' => 'In this project']);
-        $other = Project::factory()->create();
-        Milestone::factory()->for($other)->create(['title' => 'In another project']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $otherProject = Project::factory()->create();
 
-        $content = $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/export")
+        Milestone::factory()->create(['project_id' => $project->id, 'title' => 'In this project']);
+        Milestone::factory()->create(['project_id' => $otherProject->id, 'title' => 'In another project']);
+
+        $content = $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/export")
             ->assertStatus(200)
             ->streamedContent();
 
@@ -694,30 +948,78 @@ describe('export', function () {
     });
 
     test('exported cells that start with a formula character are neutralised', function () {
-        Milestone::factory()->for($this->project)->create(['title' => '=HYPERLINK("http://example.test")']);
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
 
-        $response = $this->actingAs($this->superAdminUser())
-            ->get("{$this->base}/export")
+        Milestone::factory()->create([
+            'project_id' => $project->id,
+            'title' => '=HYPERLINK("http://example.test")',
+        ]);
+
+        $response = $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/export")
             ->assertStatus(200);
 
         expect($response->streamedContent())->toContain("'=HYPERLINK");
     });
 
     test('user without permission cannot export milestones', function () {
-        $this->actingAs($this->normalUser())
-            ->get("{$this->base}/export")
+        $user = $this->normalUser();
+        $project = milestoneProject();
+
+        $this->actingAs($user)
+            ->get("/projects/{$project->id}/milestones/export")
             ->assertStatus(403);
+    });
+});
+
+describe('soft delete scoping', function () {
+    test('index does not return soft-deleted milestones', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+
+        Milestone::factory()->count(2)->create(['project_id' => $project->id]);
+        $trashed = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones")
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Milestones/Index', false)
+                ->has('milestones.data', 2)
+            );
+
+        $this->assertSoftDeleted('milestones', ['id' => $trashed->id]);
+    });
+
+    test('show returns 404 for a soft-deleted milestone', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = milestoneProject();
+        $milestone = Milestone::factory()->deleted()->create(['project_id' => $project->id]);
+
+        $this->actingAs($superAdmin)
+            ->get("/projects/{$project->id}/milestones/{$milestone->id}")
+            ->assertStatus(404);
     });
 });
 
 describe('state', function () {
     test('state is derived from completed_at and due_date', function () {
-        $undated = Project::factory()->create(['start_date' => null, 'due_date' => null]);
+        $project = Project::factory()->create(['start_date' => null, 'due_date' => null]);
 
-        $completed = Milestone::factory()->for($undated)->completed()->create(['due_date' => now()->subDays(3)->toDateString()]);
-        $overdue = Milestone::factory()->for($undated)->overdue()->create();
-        $dueToday = Milestone::factory()->for($undated)->create(['due_date' => now()->toDateString()]);
-        $upcoming = Milestone::factory()->for($undated)->create(['due_date' => now()->addDays(10)->toDateString()]);
+        $completed = Milestone::factory()->completed()->create([
+            'project_id' => $project->id,
+            'due_date' => now()->subDays(3)->toDateString(),
+        ]);
+        $overdue = Milestone::factory()->overdue()->create(['project_id' => $project->id]);
+        $dueToday = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'due_date' => now()->toDateString(),
+        ]);
+        $upcoming = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'due_date' => now()->addDays(10)->toDateString(),
+        ]);
 
         expect($completed->state())->toBe(Milestone::STATE_COMPLETED)
             ->and($overdue->state())->toBe(Milestone::STATE_OVERDUE)
@@ -726,16 +1028,19 @@ describe('state', function () {
     });
 
     test('a project exposes its milestones ordered by due date', function () {
-        $late = Milestone::factory()->for($this->project)->create(['due_date' => '2027-02-01']);
-        $early = Milestone::factory()->for($this->project)->create(['due_date' => '2026-12-05']);
+        $project = milestoneProject();
 
-        expect($this->project->milestones->pluck('id')->all())->toBe([$early->id, $late->id]);
+        $late = Milestone::factory()->create(['project_id' => $project->id, 'due_date' => '2027-02-01']);
+        $early = Milestone::factory()->create(['project_id' => $project->id, 'due_date' => '2026-12-05']);
+
+        expect($project->milestones->pluck('id')->all())->toBe([$early->id, $late->id]);
     });
 });
 
 describe('seeder', function () {
     test('the project seeder creates milestones inside each project and is idempotent', function () {
         $this->superAdminUser();
+        app(ProjectStatusSeeder::class)->seedForOrganisation($this->testOrganisation);
 
         $seeder = app(ProjectSeeder::class);
 
@@ -747,7 +1052,10 @@ describe('seeder', function () {
         expect(Milestone::count())->toBe(6)
             ->and(Milestone::orderBy('id')->pluck('id')->all())->toBe($ids);
 
-        Project::query()->with('milestones')->whereIn('name', ['Website Refresh', 'Customer Onboarding Programme'])->get()
+        Project::query()
+            ->with('milestones')
+            ->whereIn('name', ['Website Refresh', 'Customer Onboarding Programme'])
+            ->get()
             ->each(function (Project $project): void {
                 expect($project->milestones)->toHaveCount(3);
 
@@ -761,6 +1069,7 @@ describe('seeder', function () {
 
     test('re-seeding never un-completes a milestone', function () {
         $this->superAdminUser();
+        app(ProjectStatusSeeder::class)->seedForOrganisation($this->testOrganisation);
 
         $seeder = app(ProjectSeeder::class);
         $seeder->seedForOrganisation($this->testOrganisation);

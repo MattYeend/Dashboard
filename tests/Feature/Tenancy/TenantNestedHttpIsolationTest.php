@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Milestone;
 use App\Models\Organisation;
 use App\Models\Pipeline;
 use App\Models\PipelineStage;
+use App\Models\Project;
 use App\Models\Quote;
 use App\Models\QuoteItem;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -477,6 +479,159 @@ describe('quote items', function () {
                     route(
                         'quotes.show',
                         $quote->id,
+                    ),
+                )
+                ->assertStatus(404);
+        },
+    );
+});
+
+describe('milestones', function () {
+    test(
+        'returns 404 when another organisation\'s milestone is requested',
+        function () {
+            $project = $this->organisationA->execute(
+                fn () => Project::factory()->create(),
+            );
+
+            $milestone = $this->organisationA->execute(
+                fn () => Milestone::factory()->create([
+                    'project_id' => $project->id,
+                ]),
+            );
+
+            $userB = $this->memberOf($this->organisationB);
+
+            $responses = [
+                'show' => $this
+                    ->actingAsMemberOf(
+                        $this->organisationB,
+                        $userB,
+                    )
+                    ->get(
+                        route(
+                            'projects.milestones.show',
+                            [$project->id, $milestone->id],
+                        ),
+                    )
+                    ->status(),
+
+                'edit' => $this
+                    ->actingAsMemberOf(
+                        $this->organisationB,
+                        $userB,
+                    )
+                    ->get(
+                        route(
+                            'projects.milestones.edit',
+                            [$project->id, $milestone->id],
+                        ),
+                    )
+                    ->status(),
+
+                'update' => $this
+                    ->actingAsMemberOf(
+                        $this->organisationB,
+                        $userB,
+                    )
+                    ->put(
+                        route(
+                            'projects.milestones.update',
+                            [$project->id, $milestone->id],
+                        ),
+                        [],
+                    )
+                    ->status(),
+
+                'destroy' => $this
+                    ->actingAsMemberOf(
+                        $this->organisationB,
+                        $userB,
+                    )
+                    ->delete(
+                        route(
+                            'projects.milestones.destroy',
+                            [$project->id, $milestone->id],
+                        ),
+                    )
+                    ->status(),
+            ];
+
+            expect($responses)->toBe([
+                'show' => 404,
+                'edit' => 404,
+                'update' => 404,
+                'destroy' => 404,
+            ]);
+
+            expect(
+                Milestone::withoutGlobalScopes()
+                    ->whereKey($milestone->id)
+                    ->exists(),
+            )->toBeTrue();
+        },
+    );
+
+    test(
+        'does not bulk delete another organisation\'s milestones',
+        function () {
+            $project = $this->organisationA->execute(
+                fn () => Project::factory()->create(),
+            );
+
+            $milestone = $this->organisationA->execute(
+                fn () => Milestone::factory()->create([
+                    'project_id' => $project->id,
+                ]),
+            );
+
+            $userB = $this->memberOf($this->organisationB);
+
+            $this
+                ->actingAsMemberOf(
+                    $this->organisationB,
+                    $userB,
+                )
+                ->post(
+                    route(
+                        'projects.milestones.bulk.delete',
+                        $project->id,
+                    ),
+                    [
+                        'ids' => [$milestone->id],
+                    ],
+                );
+
+            expect(
+                Milestone::withoutGlobalScopes()
+                    ->whereKey($milestone->id)
+                    ->whereNull('deleted_at')
+                    ->exists(),
+            )->toBeTrue();
+        },
+    );
+
+    test(
+        'cannot even reach the milestone through its own project from a different organisation',
+        function () {
+            $project = $this->organisationA->execute(
+                fn () => Project::factory()->create(),
+            );
+
+            $userB = $this->memberOf($this->organisationB);
+
+            // The parent project itself should already 404 for organisation B,
+            // independent of the milestone route - confirms the leak isn't
+            // only caught at the child level.
+            $this
+                ->actingAsMemberOf(
+                    $this->organisationB,
+                    $userB,
+                )
+                ->get(
+                    route(
+                        'projects.show',
+                        $project->id,
                     ),
                 )
                 ->assertStatus(404);
