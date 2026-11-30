@@ -21,7 +21,7 @@ class FormatterService
             'project_id' => $milestone->project_id,
             'title' => $milestone->title,
             'description' => $milestone->description,
-            'due_date' => $milestone->due_date?->format('Y-m-d'),
+            'due_date' => $milestone->due_date->format('Y-m-d'),
             'completed_at' => $milestone->completed_at?->format('Y-m-d\TH:i'),
             'state' => $milestone->state(),
             'is_completed' => $milestone->isCompleted(),

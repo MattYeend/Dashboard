@@ -80,10 +80,10 @@ class MilestoneFactory extends Factory
      */
     private function dueDateWithin(int $projectId): string
     {
-        $project = Project::query()->find($projectId);
+        $project = Project::query()->findOrFail($projectId);
 
-        $from = $project?->start_date ?? CarbonImmutable::today();
-        $to = $project?->due_date ?? $from->addDays(90);
+        $from = $project->start_date ?? CarbonImmutable::today();
+        $to = $project->due_date ?? $from->addDays(90);
 
         if ($to->lt($from)) {
             $to = $from;
