@@ -44,7 +44,7 @@ class ProjectFactory extends Factory
             'due_date' => $due->format('Y-m-d'),
             'completed_at' => null,
             'budget_hours' => $this->faker->randomFloat(2, 1, 500),
-            'status_id' => fn (): int => ProjectStatus::idForKey(ProjectStatus::KEY_PLANNING),
+            'status_id' => fn (): int => $this->statusId(ProjectStatus::KEY_PLANNING),
         ];
     }
 
@@ -54,7 +54,7 @@ class ProjectFactory extends Factory
     public function withStatus(string $key): static
     {
         return $this->state(fn (array $attributes) => [
-            'status_id' => fn (): int => ProjectStatus::idForKey($key),
+            'status_id' => fn (): int => $this->statusId($key),
         ]);
     }
 
@@ -100,5 +100,26 @@ class ProjectFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'deleted_at' => now(),
         ]);
+    }
+
+    /**
+     * Resolve the ID of a system status for the current organisation.
+     *
+     * Uses the seeded status when it exists, and otherwise creates it, so the
+     * factory works in any tenant (the tenancy isolation tests create records
+     * in organisations that have not run ProjectStatusSeeder).
+     */
+    private function statusId(string $key): int
+    {
+        $id = ProjectStatus::query()->where('system_key', $key)->value('id');
+
+        if ($id !== null) {
+            return (int) $id;
+        }
+
+        return ProjectStatus::factory()
+            ->system($key)
+            ->create(['title' => ucwords(str_replace('_', ' ', $key))])
+            ->id;
     }
 }

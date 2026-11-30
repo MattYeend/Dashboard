@@ -270,7 +270,7 @@ describe('edit', function () {
     test('a completed project cannot be edited', function () {
         $project = Project::factory()->completed()->create();
 
-        $this->actingAs($this->superAdminUser())
+        $this->actingAs($this->adminUser())
             ->get("/projects/{$project->id}/edit")
             ->assertStatus(403);
     });
@@ -503,6 +503,19 @@ describe('destroy', function () {
         $this->actingAs($this->superAdminUser())
             ->deleteJson('/projects/99999')
             ->assertStatus(404);
+    });
+
+    test('the policy hides delete for an admin when the status does not allow it', function () {
+        $project = Project::factory()->active()->create();
+
+        $this->actingAs($this->adminUser())
+            ->deleteJson("/projects/{$project->id}")
+            ->assertStatus(403);
+
+        $this->assertDatabaseHas('projects', [
+            'id' => $project->id,
+            'deleted_at' => null,
+        ]);
     });
 });
 
