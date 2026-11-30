@@ -111,6 +111,7 @@ class ManagementService
         $milestones = Milestone::onlyTrashed()
             ->where('project_id', $project->id)
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -148,6 +149,7 @@ class ManagementService
         $milestones = Milestone::query()
             ->where('project_id', $project->id)
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $deleted = [];
