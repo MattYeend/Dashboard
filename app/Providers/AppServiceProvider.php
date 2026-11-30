@@ -29,6 +29,7 @@ use App\Models\InvoiceStatus;
 use App\Models\Label;
 use App\Models\Lesson;
 use App\Models\Log;
+use App\Models\Milestone;
 use App\Models\NotificationBroadcast;
 use App\Models\Order;
 use App\Models\OrderStatus;
@@ -84,6 +85,7 @@ use App\Policies\InvoiceStatusPolicy;
 use App\Policies\LabelPolicy;
 use App\Policies\LessonPolicy;
 use App\Policies\LogPolicy;
+use App\Policies\MilestonePolicy;
 use App\Policies\NotificationBroadcastPolicy;
 use App\Policies\OrderPolicy;
 use App\Policies\OrderStatusPolicy;
@@ -186,6 +188,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Label::class, LabelPolicy::class);
         Gate::policy(Lesson::class, LessonPolicy::class);
         Gate::policy(Log::class, LogPolicy::class);
+        Gate::policy(Milestone::class, MilestonePolicy::class);
         Gate::policy(NotificationBroadcast::class, NotificationBroadcastPolicy::class);
         Gate::policy(Order::class, OrderPolicy::class);
         Gate::policy(OrderStatus::class, OrderStatusPolicy::class);
@@ -236,6 +239,14 @@ class AppServiceProvider extends ServiceProvider
             $campaignId = $campaign instanceof Campaign ? $campaign->getKey() : $campaign;
 
             return CampaignRecipient::where('campaign_id', $campaignId)
+                ->findOrFail($value);
+        });
+
+        Route::bind('milestone', function (string $value, $route): Milestone {
+            $project = $route->parameter('project');
+            $projectId = $project instanceof Project ? $project->getKey() : $project;
+
+            return Milestone::where('project_id', $projectId)
                 ->findOrFail($value);
         });
 
