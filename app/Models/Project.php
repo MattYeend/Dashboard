@@ -9,6 +9,7 @@ use App\Traits\BelongsToOrganisation;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,7 +44,7 @@ use Illuminate\Support\Str;
  * @property-read User|null $owner
  * @property-read Company|null $company
  * @property-read ProjectStatus|null $status
-
+ * @property-read Collection<int, Milestone> $milestones
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
@@ -116,17 +117,17 @@ class Project extends Model implements Auditable
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    // /**
-    //  * Get the milestones.
-    //  *
-    //  * The Milestone model is added in its own issue.
-    //  *
-    //  * @return HasMany<Milestone, $this>
-    //  */
-    // public function milestones(): HasMany
-    // {
-    //     return $this->hasMany(Milestone::class)->orderBy('due_date');
-    // }
+    /**
+     * Get the milestones.
+     *
+     * The Milestone model is added in its own issue.
+     *
+     * @return HasMany<Milestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class)->orderBy('due_date');
+    }
 
     /**
      * Get the user who created this project.
