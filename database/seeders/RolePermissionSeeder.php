@@ -672,6 +672,17 @@ class RolePermissionSeeder extends Seeder
             'force delete project statuses',
             'import project statuses',
             'export project statuses',
+
+            // Project management
+            'view any project',
+            'create project',
+            'view project',
+            'edit project',
+            'delete project',
+            'restore project',
+            'force delete project',
+            'import project',
+            'export project',
         ];
 
         foreach ($permissions as $permission) {
@@ -1186,6 +1197,15 @@ class RolePermissionSeeder extends Seeder
             'force delete project statuses',
             'import project statuses',
             'export project statuses',
+            'view any project',
+            'create project',
+            'view project',
+            'edit project',
+            'delete project',
+            'restore project',
+            'force delete project',
+            'import project',
+            'export project',
         ];
         $admin->givePermissionTo($adminPermissions);
         $admin->revokePermissionTo('view logs');
@@ -1561,6 +1581,8 @@ class RolePermissionSeeder extends Seeder
             'view any email suppression',
             'view email suppression',
             'view project statuses',
+            'view any project',
+            'view project',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -1813,6 +1835,8 @@ class RolePermissionSeeder extends Seeder
             'view any email suppression',
             'view email suppression',
             'view project statuses',
+            'view any project',
+            'view project',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -1891,6 +1915,8 @@ class RolePermissionSeeder extends Seeder
             'view any email suppression',
             'view email suppression',
             'view project statuses',
+            'view any project',
+            'view project',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
