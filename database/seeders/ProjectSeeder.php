@@ -25,7 +25,7 @@ class ProjectSeeder extends Seeder
     }
 
     /**
-     * Seed the projects for the given organisation.
+     * Seed the projects, and their milestones, for the given organisation.
      */
     public function seedForOrganisation(Organisation $organisation): void
     {
@@ -61,6 +61,26 @@ class ProjectSeeder extends Seeder
                 'due_date' => '2027-02-26',
                 'budget_hours' => 120,
                 'status_key' => ProjectStatus::KEY_PLANNING,
+                'milestones' => [
+                    [
+                        'title' => 'Design sign-off',
+                        'description' => 'New page designs approved by the client.',
+                        'due_date' => '2026-12-18',
+                        'position' => 1,
+                    ],
+                    [
+                        'title' => 'Content migrated',
+                        'description' => 'All existing pages moved to the new templates.',
+                        'due_date' => '2027-01-29',
+                        'position' => 2,
+                    ],
+                    [
+                        'title' => 'Go live',
+                        'description' => 'New website published and old site retired.',
+                        'due_date' => '2027-02-26',
+                        'position' => 3,
+                    ],
+                ],
             ],
             [
                 'name' => 'Customer Onboarding Programme',
@@ -69,8 +89,31 @@ class ProjectSeeder extends Seeder
                 'due_date' => '2027-01-29',
                 'budget_hours' => 60,
                 'status_key' => ProjectStatus::KEY_ACTIVE,
+                'milestones' => [
+                    [
+                        'title' => 'Process mapped',
+                        'description' => 'Current onboarding steps documented and agreed.',
+                        'due_date' => '2026-11-20',
+                        'completed_at' => '2026-11-19 16:30:00',
+                        'position' => 1,
+                    ],
+                    [
+                        'title' => 'Onboarding guide published',
+                        'description' => 'Customer facing onboarding guide released.',
+                        'due_date' => '2026-12-18',
+                        'position' => 2,
+                    ],
+                    [
+                        'title' => 'First cohort onboarded',
+                        'description' => 'First group of customers onboarded using the new process.',
+                        'due_date' => '2027-01-29',
+                        'position' => 3,
+                    ],
+                ],
             ],
         ];
+
+        $milestoneSeeder = app(MilestoneSeeder::class);
 
         foreach ($rows as $row) {
             $statusId = $statuses->get($row['status_key']);
@@ -95,6 +138,8 @@ class ProjectSeeder extends Seeder
                 'budget_hours' => $row['budget_hours'],
                 'status_id' => $statusId,
             ])->save();
+
+            $milestoneSeeder->seedForProject($organisation, $project, $row['milestones']);
         }
     }
 }
