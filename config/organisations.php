@@ -37,6 +37,7 @@ use App\Models\PipelineStage;
 use App\Models\PipelineStatus;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -94,6 +95,7 @@ return [
         Quote::class,
         QuoteItem::class,
         QuoteStatus::class,
+        Project::class,
         ProjectStatus::class,
         PaymentStatus::class,
         Payment::class,
