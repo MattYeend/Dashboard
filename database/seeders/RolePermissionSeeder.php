@@ -683,6 +683,17 @@ class RolePermissionSeeder extends Seeder
             'force delete project',
             'import project',
             'export project',
+
+            // Milestone management
+            'view any milestone',
+            'create milestone',
+            'view milestone',
+            'edit milestone',
+            'delete milestone',
+            'restore milestone',
+            'force delete milestone',
+            'import milestone',
+            'export milestone',
         ];
 
         foreach ($permissions as $permission) {
@@ -1206,6 +1217,15 @@ class RolePermissionSeeder extends Seeder
             'force delete project',
             'import project',
             'export project',
+            'view any milestone',
+            'create milestone',
+            'view milestone',
+            'edit milestone',
+            'delete milestone',
+            'restore milestone',
+            'force delete milestone',
+            'import milestone',
+            'export milestone',
         ];
         $admin->givePermissionTo($adminPermissions);
         $admin->revokePermissionTo('view logs');
@@ -1583,6 +1603,8 @@ class RolePermissionSeeder extends Seeder
             'view project statuses',
             'view any project',
             'view project',
+            'view any milestone',
+            'view milestone',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -1837,6 +1859,8 @@ class RolePermissionSeeder extends Seeder
             'view project statuses',
             'view any project',
             'view project',
+            'view any milestone',
+            'view milestone',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -1917,6 +1941,8 @@ class RolePermissionSeeder extends Seeder
             'view project statuses',
             'view any project',
             'view project',
+            'view any milestone',
+            'view milestone',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
