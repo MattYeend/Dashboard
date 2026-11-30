@@ -35,6 +35,7 @@ use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\Logs\LogController;
 use App\Http\Controllers\Logs\LogExportController;
+use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\NotificationBroadcastController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
@@ -1422,6 +1423,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{project}/edit', [ProjectController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{project}', [ProjectController::class, 'update'])->name('update');
             Route::delete('/{project}', [ProjectController::class, 'destroy'])->name('destroy');
+
+            Route::prefix('/{project}/milestones')->name('milestones.')->scopeBindings()->group(function () {
+                Route::post('/bulk/delete', [MilestoneController::class, 'bulkDelete'])->name('bulk.delete');
+                Route::post('/bulk/restore', [MilestoneController::class, 'bulkRestore'])->name('bulk.restore');
+                Route::post('/{id}/restore', [MilestoneController::class, 'restore'])->name('restore');
+                Route::delete('/{id}/force', [MilestoneController::class, 'forceDelete'])->name('force-delete');
+
+                Route::post('/import', [MilestoneController::class, 'import'])->name('import');
+                Route::post('/import/preview', [MilestoneController::class, 'importPreview'])
+                    ->middleware('throttle:10,1')
+                    ->name('import.preview');
+                Route::post('/import/commit', [MilestoneController::class, 'importCommit'])
+                    ->middleware('throttle:10,1')
+                    ->name('import.commit');
+                Route::get('/export', [MilestoneController::class, 'export'])
+                    ->middleware('throttle:10,1')
+                    ->name('export');
+
+                Route::get('/', [MilestoneController::class, 'index'])->name('index');
+                Route::get('/create', [MilestoneController::class, 'create'])->name('create');
+                Route::post('/', [MilestoneController::class, 'store'])
+                    ->middleware('throttle:60,1')
+                    ->name('store');
+                Route::get('/{milestone}', [MilestoneController::class, 'show'])->name('show');
+                Route::get('/{milestone}/edit', [MilestoneController::class, 'edit'])->name('edit');
+                Route::match(['put', 'patch'], '/{milestone}', [MilestoneController::class, 'update'])->name('update');
+                Route::delete('/{milestone}', [MilestoneController::class, 'destroy'])->name('destroy');
+            });
         });
     });
 });
