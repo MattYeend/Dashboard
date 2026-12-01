@@ -22,6 +22,7 @@ export * from './invoice-form-data';
 export * from './invoice-item-form-data';
 export * from './invoice-status-form-data';
 export * from './label-form-data';
+export * from './milestone-form-data';
 export * from './notification-broadcast-form-data';
 export * from './order-basic-form-data';
 export * from './order-form-data';
