@@ -694,6 +694,7 @@ class RolePermissionSeeder extends Seeder
             'force delete milestone',
             'import milestone',
             'export milestone',
+            'complete milestone',
         ];
 
         foreach ($permissions as $permission) {
@@ -1226,6 +1227,7 @@ class RolePermissionSeeder extends Seeder
             'force delete milestone',
             'import milestone',
             'export milestone',
+            'complete milestone',
         ];
         $admin->givePermissionTo($adminPermissions);
         $admin->revokePermissionTo('view logs');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Milestones\CompleteMilestone;
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Milestones\ImportMilestoneRequest;
 use App\Http\Requests\Milestones\StoreMilestoneRequest;
@@ -372,6 +373,29 @@ class MilestoneController extends Controller
         return response()->json(
             $this->management->importer($project)->commit($request->input('token'), $request->user()->id)
         );
+    }
+
+    /**
+     * Mark a milestone as completed.
+     *
+     * Authorises via the 'update' policy before proceeding. Scoped route
+     * binding guarantees the milestone belongs to the given project.
+     */
+    public function complete(
+        Project $project,
+        Milestone $milestone,
+        Request $request,
+        CompleteMilestone $action
+    ): JsonResponse|RedirectResponse {
+        $this->authorize('update', $milestone);
+
+        $milestone = $action($milestone, $request->user());
+
+        if ($request->wantsJson()) {
+            return response()->json($milestone);
+        }
+
+        return redirect()->route('projects.show', $project);
     }
 
     /**

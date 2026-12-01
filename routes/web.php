@@ -1450,6 +1450,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/{milestone}/edit', [MilestoneController::class, 'edit'])->name('edit');
                 Route::match(['put', 'patch'], '/{milestone}', [MilestoneController::class, 'update'])->name('update');
                 Route::delete('/{milestone}', [MilestoneController::class, 'destroy'])->name('destroy');
+
+                Route::post('/{milestone}/complete', [MilestoneController::class, 'complete'])
+                    ->middleware('throttle:20,1')
+                    ->name('complete');
             });
         });
     });
