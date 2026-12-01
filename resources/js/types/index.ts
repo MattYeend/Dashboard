@@ -28,6 +28,7 @@ export * from './invoice-item';
 export * from './invoice-status';
 export * from './label';
 export * from './lesson';
+export * from './milestone';
 export * from './navigation';
 export * from './notification';
 export * from './order';
