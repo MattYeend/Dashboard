@@ -32,7 +32,7 @@ describe('index', function () {
             ->get('/projects')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Projects/Index', false)
+                ->component('Projects/Index')
                 ->has('projects')
             );
     });
@@ -55,7 +55,7 @@ describe('create', function () {
             ->get('/projects/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Projects/Create', false)
+                ->component('Projects/Create')
             );
     });
 
@@ -226,7 +226,7 @@ describe('show', function () {
             ->get("/projects/{$project->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Projects/Show', false)
+                ->component('Projects/Show')
                 ->has('project')
             );
     });
@@ -262,7 +262,7 @@ describe('edit', function () {
             ->get("/projects/{$project->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Projects/Edit', false)
+                ->component('Projects/Edit')
                 ->has('project')
             );
     });
