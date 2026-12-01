@@ -45,6 +45,7 @@ use Illuminate\Support\Str;
  * @property-read Company|null $company
  * @property-read ProjectStatus|null $status
  * @property-read Collection<int, Milestone> $milestones
+ * @property-read Collection<int, Task> $tasks
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
@@ -127,6 +128,16 @@ class Project extends Model implements Auditable
     public function milestones(): HasMany
     {
         return $this->hasMany(Milestone::class)->orderBy('due_date');
+    }
+
+    /**
+     * Get the tasks in this project.
+     *
+     * @return HasMany<Task, $this>
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
     }
 
     /**

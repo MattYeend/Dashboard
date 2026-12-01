@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $assigned_date
  * @property int|null $assigned_to
  * @property int|null $status_id
+ * @property int|null $project_id
+ * @property int|null $milestone_id
  * @property array|null $meta
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -36,6 +38,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read User|null $assignee
  * @property-read TaskStatus|null $status
+ * @property-read Project|null $project
+ * @property-read Milestone|null $milestone
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
@@ -48,6 +52,8 @@ use Illuminate\Support\Carbon;
     'assigned_date',
     'assigned_to',
     'status_id',
+    'project_id',
+    'milestone_id',
     'meta',
     'created_by',
     'created_at',
@@ -91,6 +97,26 @@ class Task extends Model implements Auditable
     public function status(): BelongsTo
     {
         return $this->belongsTo(TaskStatus::class, 'status_id');
+    }
+
+    /**
+     * Get the project this task belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Get the milestone this task contributes to.
+     *
+     * @return BelongsTo<Milestone, $this>
+     */
+    public function milestone(): BelongsTo
+    {
+        return $this->belongsTo(Milestone::class);
     }
 
     /**
@@ -173,6 +199,8 @@ class Task extends Model implements Auditable
             'assigned_date',
             'assigned_to',
             'status_id',
+            'project_id',
+            'milestone_id',
             'meta',
         ]);
     }
