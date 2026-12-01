@@ -67,7 +67,8 @@ function destroy(): void {
                 </h1>
                 <div class="ml-auto flex flex-wrap gap-2">
                     <Button as-child variant="outline">
-                        <Link :href="milestonesIndex.url({ project: project.id })"
+                        <Link
+                            :href="milestonesIndex.url({ project: project.id })"
                             >Back</Link
                         >
                     </Button>
