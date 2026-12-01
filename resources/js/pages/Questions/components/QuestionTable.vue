@@ -78,8 +78,7 @@ const selected = defineModel<Array<number | string>>('selected', {
                     <td class="p-2">
                         <span class="capitalize">{{
                             question.questionable_type
-                        }}</span
-                        >:
+                        }}</span>:
                         {{
                             question.questionable?.label ??
                             `#${question.questionable_id}`
