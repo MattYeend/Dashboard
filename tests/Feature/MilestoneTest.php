@@ -39,7 +39,7 @@ describe('index', function () {
             ->get("/projects/{$project->id}/milestones")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Index', false)
+                ->component('Milestones/Index')
                 ->has('milestones')
                 ->has('project')
             );
@@ -57,7 +57,7 @@ describe('index', function () {
             ->get("/projects/{$project->id}/milestones")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Index', false)
+                ->component('Milestones/Index')
                 ->has('milestones.data', 1)
                 ->where('milestones.data.0.id', $mine->id)
             );
@@ -74,7 +74,7 @@ describe('index', function () {
             ->get("/projects/{$project->id}/milestones?state=overdue")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Index', false)
+                ->component('Milestones/Index')
                 ->has('milestones.data', 1)
                 ->where('milestones.data.0.id', $overdue->id)
             );
@@ -114,7 +114,7 @@ describe('create', function () {
             ->get("/projects/{$project->id}/milestones/create")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Create', false)
+                ->component('Milestones/Create')
                 ->where('project.start_date', '2026-12-01')
                 ->where('project.due_date', '2027-02-28')
             );
@@ -368,7 +368,7 @@ describe('show', function () {
             ->get("/projects/{$project->id}/milestones/{$milestone->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Show', false)
+                ->component('Milestones/Show')
                 ->has('milestone')
             );
     });
@@ -422,7 +422,7 @@ describe('edit', function () {
             ->get("/projects/{$project->id}/milestones/{$milestone->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Edit', false)
+                ->component('Milestones/Edit')
                 ->has('milestone')
                 ->has('project')
             );
@@ -985,7 +985,7 @@ describe('soft delete scoping', function () {
             ->get("/projects/{$project->id}/milestones")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Milestones/Index', false)
+                ->component('Milestones/Index')
                 ->has('milestones.data', 2)
             );
 
