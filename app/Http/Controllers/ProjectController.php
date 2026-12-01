@@ -9,7 +9,9 @@ use App\Http\Requests\Projects\ImportProjectRequest;
 use App\Http\Requests\Projects\StoreProjectRequest;
 use App\Http\Requests\Projects\UpdateProjectRequest;
 use App\Models\Project;
+use App\Models\Task;
 use App\Services\Projects\ManagementService;
+use App\Services\Projects\ProgressService;
 use App\Services\Projects\QueryService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +31,7 @@ class ProjectController extends Controller
     public function __construct(
         private readonly QueryService $query,
         private readonly ManagementService $management,
+        private readonly ProgressService $progress,
     ) {}
 
     /**
@@ -95,6 +98,10 @@ class ProjectController extends Controller
      * Display the specified resource.
      *
      * Authorises via the 'view' policy before rendering.
+     *
+     * Also passes the project's task progress and its linked tasks. The task
+     * list is only included when the user may view tasks, so linking tasks to
+     * projects does not widen what a user can see.
      */
     public function show(
         Project $project,
@@ -102,10 +109,31 @@ class ProjectController extends Controller
     ): InertiaResponse {
         $this->authorize('view', $project);
 
+        $user = $request->user();
+
         $data = $this->query->getById(
-            $request->user(),
+            $user,
             $project
         );
+
+        $data['progress'] = $this->progress->for($project);
+        $data['tasks'] = $user->can('viewAny', Task::class)
+            ? $project->tasks()
+                ->with([
+                    'status:id,title,system_key',
+                    'assignee:id,name',
+                ])
+                ->orderBy('due_date')
+                ->limit(100)
+                ->get([
+                    'id',
+                    'title',
+                    'due_date',
+                    'status_id',
+                    'assigned_to',
+                    'project_id',
+                ])
+            : [];
 
         return Inertia::render('Projects/Show', $data);
     }
