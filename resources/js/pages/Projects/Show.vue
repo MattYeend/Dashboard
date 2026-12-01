@@ -65,7 +65,8 @@ function destroy(): void {
                         <Link :href="projectsIndex.url()">Back</Link>
                     </Button>
                     <Button as-child variant="outline">
-                        <Link :href="milestonesIndex.url({ project: project.id })"
+                        <Link
+                            :href="milestonesIndex.url({ project: project.id })"
                             >Milestones</Link
                         >
                     </Button>

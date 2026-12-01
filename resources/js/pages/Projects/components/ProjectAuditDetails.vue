@@ -27,7 +27,9 @@ function formatDateTime(value: string | null): string {
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Created at</dt>
-                <dd class="text-sm">{{ formatDateTime(project.created_at) }}</dd>
+                <dd class="text-sm">
+                    {{ formatDateTime(project.created_at) }}
+                </dd>
             </div>
 
             <div>
@@ -36,7 +38,9 @@ function formatDateTime(value: string | null): string {
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Last updated at</dt>
-                <dd class="text-sm">{{ formatDateTime(project.updated_at) }}</dd>
+                <dd class="text-sm">
+                    {{ formatDateTime(project.updated_at) }}
+                </dd>
             </div>
 
             <template v-if="project.deleted_at">
