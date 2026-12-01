@@ -302,7 +302,11 @@ class EmailSuppressionController extends Controller
         $this->authorize('export', EmailSuppression::class);
 
         return $this->management->export(
-            $request->only(['search', 'reason', 'trashed'])
+            $request->only([
+                'search',
+                'reason',
+                'trashed',
+            ])
         );
     }
 

@@ -336,7 +336,13 @@ class LessonController extends Controller
         $this->authorize('export', Lesson::class);
 
         return $this->management->export(
-            $request->only(['search', 'course_id', 'is_preview', 'status', 'trashed']),
+            $request->only([
+                'search',
+                'course_id',
+                'is_preview',
+                'status',
+                'trashed',
+            ]),
             $request->user()
         );
     }

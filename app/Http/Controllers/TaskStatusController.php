@@ -305,7 +305,10 @@ class TaskStatusController extends Controller
         $this->authorize('export', TaskStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

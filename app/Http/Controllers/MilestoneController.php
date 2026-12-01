@@ -335,7 +335,11 @@ class MilestoneController extends Controller
 
         return $this->management->export(
             $project,
-            $request->only(['search', 'state', 'trashed'])
+            $request->only([
+                'search',
+                'state',
+                'trashed',
+            ])
         );
     }
 

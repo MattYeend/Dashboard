@@ -52,6 +52,7 @@ class TaskController extends Controller
                 'per_page',
                 'status_id',
                 'assigned_to',
+                'project_id',
             ])
         );
 
@@ -314,7 +315,13 @@ class TaskController extends Controller
         $this->authorize('export', Task::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed', 'status_id', 'assigned_to'])
+            $request->only([
+                'search',
+                'trashed',
+                'status_id',
+                'assigned_to',
+                'project_id',
+            ])
         );
     }
 

@@ -299,7 +299,11 @@ class CourseController extends Controller
         $this->authorize('export', Course::class);
 
         return $this->management->export(
-            $request->only(['search', 'difficulty', 'trashed'])
+            $request->only([
+                'search',
+                'difficulty',
+                'trashed',
+            ])
         );
     }
 

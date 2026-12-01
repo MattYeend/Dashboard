@@ -47,6 +47,15 @@ class FormatterService
                 'background_colour' => $task->status->background_colour,
                 'text_colour' => $task->status->text_colour,
             ] : null,
+            'project' => $task->project === null ? null : [
+                'id' => $task->project->id,
+                'name' => $task->project->name,
+                'code' => $task->project->code,
+            ],
+            'milestone' => $task->milestone === null ? null : [
+                'id' => $task->milestone->id,
+                'title' => $task->milestone->title,
+            ],
         ];
     }
 

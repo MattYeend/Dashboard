@@ -326,7 +326,10 @@ class PostController extends Controller
         $this->authorize('export', Post::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

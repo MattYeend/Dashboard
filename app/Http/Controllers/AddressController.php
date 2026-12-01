@@ -296,7 +296,10 @@ class AddressController extends Controller
         $this->authorize('export', Address::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

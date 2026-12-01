@@ -305,7 +305,10 @@ class OrderStatusController extends Controller
         $this->authorize('export', OrderStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

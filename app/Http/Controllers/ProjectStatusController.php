@@ -303,7 +303,10 @@ class ProjectStatusController extends Controller
         $this->authorize('export', ProjectStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

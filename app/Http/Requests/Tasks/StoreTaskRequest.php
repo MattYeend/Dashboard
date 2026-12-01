@@ -8,6 +8,7 @@ use App\Models\Task;
 use App\Rules\TenantRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTaskRequest extends FormRequest
 {
@@ -33,6 +34,8 @@ class StoreTaskRequest extends FormRequest
             'assigned_date' => $this->assignedDateRules(),
             'assigned_to' => $this->assignedToRules(),
             'status_id' => $this->statusIdRules(),
+            'project_id' => $this->projectIdRules(),
+            'milestone_id' => $this->milestoneIdRules(),
             'meta' => $this->metaRules(),
             'tag_ids' => $this->tagIdsRules(),
             'tag_ids.*' => $this->tagIdRules(),
@@ -54,6 +57,8 @@ class StoreTaskRequest extends FormRequest
             'assigned_date.date' => 'The assigned date must be a valid date.',
             'assigned_to.exists' => 'The selected user does not exist.',
             'status_id.exists' => 'The selected status does not exist.',
+            'project_id.exists' => 'The selected project does not exist.',
+            'milestone_id.exists' => 'The selected milestone does not belong to the selected project.',
             'tag_ids.array' => 'Tags must be provided as a list.',
             'tag_ids.*.exists' => 'One or more selected tags are invalid.',
         ];
@@ -137,6 +142,39 @@ class StoreTaskRequest extends FormRequest
             'nullable',
             'integer',
             TenantRules::exists('task_statuses'),
+        ];
+    }
+
+    /**
+     * Get validation rules for the project_id field.
+     *
+     * @return array<mixed>
+     */
+    protected function projectIdRules(): array
+    {
+        return [
+            'nullable',
+            'integer',
+            TenantRules::exists('projects'),
+        ];
+    }
+
+    /**
+     * Get validation rules for the milestone_id field.
+     *
+     * The milestone must belong to the chosen project. When no project is
+     * chosen the milestone lookup matches nothing, so it is rejected.
+     *
+     * @return array<mixed>
+     */
+    protected function milestoneIdRules(): array
+    {
+        return [
+            'nullable',
+            'integer',
+            Rule::exists('milestones', 'id')
+                ->where('project_id', (int) $this->input('project_id'))
+                ->whereNull('deleted_at'),
         ];
     }
 

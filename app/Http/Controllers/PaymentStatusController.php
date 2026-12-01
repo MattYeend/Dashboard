@@ -269,7 +269,10 @@ class PaymentStatusController extends Controller
         $this->authorize('export', PaymentStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

@@ -305,7 +305,10 @@ class InvoiceStatusController extends Controller
         $this->authorize('export', InvoiceStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

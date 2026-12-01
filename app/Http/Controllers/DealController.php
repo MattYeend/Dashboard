@@ -317,7 +317,10 @@ class DealController extends Controller
         $this->authorize('export', Deal::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

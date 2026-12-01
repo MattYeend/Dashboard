@@ -304,7 +304,10 @@ class TicketStatusController extends Controller
         $this->authorize('export', TicketStatus::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

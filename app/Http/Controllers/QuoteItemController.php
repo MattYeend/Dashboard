@@ -280,7 +280,10 @@ class QuoteItemController extends Controller
         $this->authorize('export', [QuoteItem::class, $quote]);
 
         return $this->management->export(
-            $request->only(['search', 'trashed']),
+            $request->only([
+                'search',
+                'trashed',
+            ]),
             $quote
         );
     }

@@ -345,7 +345,10 @@ class UserController extends Controller
         $this->authorize('export', User::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

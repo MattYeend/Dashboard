@@ -296,7 +296,10 @@ class IndustryController extends Controller
         $this->authorize('export', Industry::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

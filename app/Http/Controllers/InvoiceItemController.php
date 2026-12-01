@@ -325,7 +325,10 @@ class InvoiceItemController extends Controller
 
         return $this->management->export(
             $invoice,
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

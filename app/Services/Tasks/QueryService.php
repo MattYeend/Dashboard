@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Tasks;
 
+use App\Models\Milestone;
 use App\Models\Organisation;
+use App\Models\Project;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\TaskStatus;
@@ -42,6 +44,7 @@ class QueryService
             $paginated,
             $this->getPermissions($user),
             $this->baseData(),
+            ['projectOptions' => $this->projectOptions()],
         );
     }
 
@@ -53,6 +56,8 @@ class QueryService
         $task->loadMissing([
             'assignee',
             'status',
+            'project:id,name,code',
+            'milestone:id,title',
             'tags',
             'creator',
             'updater',
@@ -69,9 +74,15 @@ class QueryService
 
     /**
      * Get data needed to populate create and edit forms.
+     *
+     * Project and milestone options are tenant scoped through the models.
+     * The milestone list is limited to the projects returned, so a milestone
+     * can never be offered for a project the user cannot see.
      */
     public function getFormData(): array
     {
+        $projects = $this->projectOptions();
+
         return [
             'statuses' => TaskStatus::orderBy('title')->get([
                 'id',
@@ -88,6 +99,10 @@ class QueryService
                 ?? User::query()->whereRaw('1 = 0'))
                 ->orderBy('users.name')
                 ->get(['users.id', 'users.name']),
+            'projectOptions' => $projects,
+            'milestoneOptions' => $this->milestoneOptions(
+                array_column($projects, 'id')
+            ),
         ];
     }
 
@@ -113,6 +128,8 @@ class QueryService
         $query = Task::query()->with([
             'assignee',
             'status',
+            'project:id,name,code',
+            'milestone:id,title',
             'tags',
             'creator',
             'updater',
@@ -178,6 +195,49 @@ class QueryService
             'sort_fields' => $this->sortingService->getAvailableSortFields(),
             'trash_filters' => $this->trashFilterService->getFilterOptions(),
         ];
+    }
+
+    /**
+     * Get tenant scoped project options for selects and filters.
+     *
+     * @return array<int, array{id: int, label: string}>
+     */
+    protected function projectOptions(): array
+    {
+        return Project::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'code'])
+            ->map(fn (Project $project): array => [
+                'id' => $project->id,
+                'label' => $project->code.' '.$project->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Get milestone options limited to the given project ids.
+     *
+     * @param  array<int, int>  $projectIds
+     * @return array<int, array{id: int, label: string, project_id: int}>
+     */
+    protected function milestoneOptions(array $projectIds): array
+    {
+        if ($projectIds === []) {
+            return [];
+        }
+
+        return Milestone::query()
+            ->whereIn('project_id', $projectIds)
+            ->orderBy('due_date')
+            ->get(['id', 'title', 'project_id'])
+            ->map(fn (Milestone $milestone): array => [
+                'id' => $milestone->id,
+                'label' => $milestone->title,
+                'project_id' => $milestone->project_id,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

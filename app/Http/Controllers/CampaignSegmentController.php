@@ -301,7 +301,10 @@ class CampaignSegmentController extends Controller
         $this->authorize('export', CampaignSegment::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

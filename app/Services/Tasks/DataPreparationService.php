@@ -40,6 +40,8 @@ class DataPreparationService
             'assigned_date',
             'assigned_to',
             'status_id',
+            'project_id',
+            'milestone_id',
             'meta',
         ];
 

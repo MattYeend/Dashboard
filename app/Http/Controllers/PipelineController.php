@@ -306,7 +306,10 @@ class PipelineController extends Controller
         $this->authorize('export', Pipeline::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

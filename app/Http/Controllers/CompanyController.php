@@ -313,7 +313,10 @@ class CompanyController extends Controller
         $this->authorize('export', Company::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

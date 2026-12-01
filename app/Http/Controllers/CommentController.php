@@ -235,7 +235,12 @@ class CommentController extends Controller
         $this->authorize('export', Comment::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed', 'commentable_type', 'commentable_id'])
+            $request->only([
+                'search',
+                'trashed',
+                'commentable_type',
+                'commentable_id',
+            ])
         );
     }
 

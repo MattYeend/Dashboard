@@ -305,7 +305,10 @@ class TicketPriorityController extends Controller
         $this->authorize('export', TicketPriority::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

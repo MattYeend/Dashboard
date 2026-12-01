@@ -207,7 +207,10 @@ class RegistrationInterestController extends Controller
         $this->authorize('export', RegistrationInterest::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 }

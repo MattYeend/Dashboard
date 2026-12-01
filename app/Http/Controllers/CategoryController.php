@@ -299,7 +299,10 @@ class CategoryController extends Controller
         $this->authorize('export', Category::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

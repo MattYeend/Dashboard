@@ -221,7 +221,11 @@ class CampaignRecipientController extends Controller
 
         return $this->management->export(
             $campaign,
-            $request->only(['search', 'status', 'trashed'])
+            $request->only([
+                'search',
+                'status',
+                'trashed',
+            ])
         );
     }
 }

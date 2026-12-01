@@ -294,7 +294,10 @@ class LabelController extends Controller
         $this->authorize('export', Label::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

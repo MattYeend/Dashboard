@@ -270,7 +270,11 @@ class QuoteController extends Controller
         $this->authorize('export', Quote::class);
 
         return $this->management->export(
-            $request->only(['search', 'status_id', 'trashed'])
+            $request->only([
+                'search',
+                'status_id',
+                'trashed',
+            ])
         );
     }
 

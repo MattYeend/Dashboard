@@ -313,7 +313,13 @@ class QuizController extends Controller
         $this->authorize('export', Quiz::class);
 
         return $this->management->export(
-            $request->only(['search', 'course_id', 'lesson_id', 'status', 'trashed'])
+            $request->only([
+                'search',
+                'course_id',
+                'lesson_id',
+                'status',
+                'trashed',
+            ])
         );
     }
 

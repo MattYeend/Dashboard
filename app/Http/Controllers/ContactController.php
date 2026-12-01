@@ -311,7 +311,10 @@ class ContactController extends Controller
         $this->authorize('export', Contact::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

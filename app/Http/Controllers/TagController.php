@@ -294,7 +294,10 @@ class TagController extends Controller
         $this->authorize('export', Tag::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

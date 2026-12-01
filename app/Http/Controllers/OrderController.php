@@ -303,7 +303,10 @@ class OrderController extends Controller
         $this->authorize('export', Order::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

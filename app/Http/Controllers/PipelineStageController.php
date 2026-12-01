@@ -330,7 +330,10 @@ class PipelineStageController extends Controller
 
         return $this->management->export(
             $pipeline,
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 

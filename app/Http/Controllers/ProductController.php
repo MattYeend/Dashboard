@@ -270,7 +270,10 @@ class ProductController extends Controller
         $this->authorize('export', Product::class);
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 
