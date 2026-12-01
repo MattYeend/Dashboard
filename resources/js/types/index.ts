@@ -45,6 +45,7 @@ export * from './plan';
 export * from './platform-reporting-metrics';
 export * from './post';
 export * from './product';
+export * from './project';
 export * from './project-status';
 export * from './question';
 export * from './quiz';
