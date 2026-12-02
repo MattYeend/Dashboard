@@ -21,6 +21,9 @@ class CompleteMilestone
      *
      * Completing an already completed milestone is a no-op, so the original
      * completion time is kept and no duplicate audit entry is written.
+     *
+     * The attributes are assigned directly rather than mass assigned, so
+     * completed_at never has to be fillable on the model.
      */
     public function __invoke(Milestone $milestone, User $actor): Milestone
     {
@@ -30,10 +33,9 @@ class CompleteMilestone
 
         $before = $this->audit->snapshot($milestone);
 
-        $milestone->update([
-            'completed_at' => now(),
-            'updated_by' => $actor->id,
-        ]);
+        $milestone->completed_at = now();
+        $milestone->updated_by = $actor->id;
+        $milestone->save();
 
         $this->audit->record(
             Log::ACTION_UPDATE_MILESTONE,

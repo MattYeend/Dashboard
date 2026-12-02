@@ -701,9 +701,13 @@ describe('project and milestone linking', function () {
 
     test('a project from another organisation is rejected', function () {
         $superAdmin = $this->superAdminUser();
-        $foreignProject = Project::factory()->create([
-            'organisation_id' => Organisation::factory()->create()->id,
-        ]);
+
+        $foreignProject = Project::withoutEvents(
+            fn () => Project::factory()->create([
+                'organisation_id' => Organisation::factory()->create()->id,
+                'code' => 'PRJ-FOREIGN',
+            ])
+        );
 
         $this->actingAs($superAdmin)
             ->postJson('/tasks', [
