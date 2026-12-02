@@ -47,6 +47,7 @@ export * from './platform-reporting-metrics';
 export * from './post';
 export * from './product';
 export * from './project';
+export * from './project-milestone';
 export * from './project-status';
 export * from './question';
 export * from './quiz';
@@ -312,4 +313,15 @@ export interface NotificationBroadcast {
     deleter?: { name: string };
     restorer?: { name: string };
     sender?: { name: string };
+}
+
+export interface ProjectOption {
+    id: number;
+    label: string;
+}
+
+export interface MilestoneOption {
+    id: number;
+    label: string;
+    project_id: number;
 }

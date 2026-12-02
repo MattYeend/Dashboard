@@ -7,6 +7,7 @@ import TaskAssignmentDetails from '@/pages/Tasks/components/TaskAssignmentDetail
 import TaskAuditDetails from '@/pages/Tasks/components/TaskAuditDetails.vue';
 import TaskBasicDetails from '@/pages/Tasks/components/TaskBasicDetails.vue';
 import TaskDateDetails from '@/pages/Tasks/components/TaskDateDetails.vue';
+import TaskProjectDetails from '@/pages/Tasks/components/TaskProjectDetails.vue';
 import {
     edit as tasksEdit,
     destroy as tasksDestroy,
@@ -78,6 +79,7 @@ function destroy(): void {
                 <TaskBasicDetails :task="task" />
                 <TaskAssignmentDetails :task="task" />
                 <TaskDateDetails :task="task" />
+                <TaskProjectDetails :task="task" />
                 <TaskAuditDetails :task="task" />
             </div>
         </div>

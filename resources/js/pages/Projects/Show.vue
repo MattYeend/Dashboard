@@ -7,17 +7,34 @@ import ProjectAuditDetails from '@/pages/Projects/components/ProjectAuditDetails
 import ProjectBasicDetails from '@/pages/Projects/components/ProjectBasicDetails.vue';
 import ProjectBudgetDetails from '@/pages/Projects/components/ProjectBudgetDetails.vue';
 import ProjectDateDetails from '@/pages/Projects/components/ProjectDateDetails.vue';
+import ProjectMilestones from '@/pages/Projects/components/ProjectMilestones.vue';
+import ProjectProgress from '@/pages/Projects/components/ProjectProgress.vue';
+import ProjectTasks from '@/pages/Projects/components/ProjectTasks.vue';
 import {
     edit as projectsEdit,
     destroy as projectsDestroy,
     index as projectsIndex,
 } from '@/routes/projects';
 import { index as milestonesIndex } from '@/routes/projects/milestones';
-import type { PermissionsMeta, Project } from '@/types';
+import type {
+    PermissionsMeta,
+    Project,
+    ProjectMilestone,
+    Task,
+} from '@/types';
+
+interface ProjectProgressData {
+    total: number;
+    completed: number;
+    percentage: number;
+    overdue_milestones: number;
+}
 
 interface Props {
-    project: Project;
+    project: Project & { milestones?: ProjectMilestone[] };
     permissions_meta: PermissionsMeta;
+    progress: ProjectProgressData;
+    tasks: Task[];
 }
 
 const props = defineProps<Props>();
@@ -86,6 +103,13 @@ function destroy(): void {
 
             <div class="space-y-6">
                 <ProjectBasicDetails :project="project" />
+                <ProjectProgress :progress="progress" />
+                <ProjectMilestones
+                    :project-id="project.id"
+                    :milestones="project.milestones ?? []"
+                    :can-complete="permissions_meta.can_update ?? false"
+                />
+                <ProjectTasks :tasks="tasks" />
                 <ProjectDateDetails :project="project" />
                 <ProjectBudgetDetails :project="project" />
                 <ProjectAuditDetails :project="project" />

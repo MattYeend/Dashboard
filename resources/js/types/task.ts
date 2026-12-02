@@ -7,6 +7,8 @@ export interface Task {
     assigned_date: string | null;
     assigned_to: number | null;
     status_id: number | null;
+    project_id: number | null;
+    milestone_id: number | null;
     meta: Record<string, unknown> | null;
     created_by: number | null;
     updated_by: number | null;
@@ -24,6 +26,8 @@ export interface Task {
         background_colour: string | null;
         text_colour: string | null;
     } | null;
+    project?: { id: number; name: string; code: string } | null;
+    milestone?: { id: number; title: string } | null;
     tags?: { id: number; name: string }[];
     creator?: { name: string };
     updater?: { name: string };

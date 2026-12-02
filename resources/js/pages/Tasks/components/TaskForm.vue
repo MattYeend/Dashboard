@@ -5,9 +5,15 @@ import { Button } from '@/components/ui/button';
 import TaskAssignmentDetailsForm from '@/pages/Tasks/components/TaskAssignmentDetailsForm.vue';
 import TaskBasicDetailsForm from '@/pages/Tasks/components/TaskBasicDetailsForm.vue';
 import TaskDateDetailsForm from '@/pages/Tasks/components/TaskDateDetailsForm.vue';
+import TaskProjectDetailsForm from '@/pages/Tasks/components/TaskProjectDetailsForm.vue';
 import TaskTagsForm from '@/pages/Tasks/components/TaskTagsForm.vue';
 import { index as tasksIndex } from '@/routes/tasks';
-import type { TaskStatus, UserOption } from '@/types';
+import type {
+    MilestoneOption,
+    ProjectOption,
+    TaskStatus,
+    UserOption,
+} from '@/types';
 import type { TaskFormData } from '@/types/forms';
 
 interface Props {
@@ -17,6 +23,8 @@ interface Props {
     users: UserOption[];
     errors: Partial<InertiaFormProps<TaskFormData>['errors']>;
     tags: { id: number; name: string }[];
+    projectOptions: ProjectOption[];
+    milestoneOptions: MilestoneOption[];
 }
 
 defineProps<Props>();
@@ -32,6 +40,10 @@ const assignedDate = defineModel<string | null>('assignedDate', {
 });
 const assignedTo = defineModel<number | null>('assignedTo', { default: null });
 const statusId = defineModel<number | null>('statusId', { default: null });
+const projectId = defineModel<number | null>('projectId', { default: null });
+const milestoneId = defineModel<number | null>('milestoneId', {
+    default: null,
+});
 const tagIds = defineModel<number[]>('tagIds', { default: () => [] });
 </script>
 
@@ -42,6 +54,13 @@ const tagIds = defineModel<number[]>('tagIds', { default: () => [] });
             v-model:description="description"
             v-model:status-id="statusId"
             :statuses="statuses"
+            :errors="errors"
+        />
+        <TaskProjectDetailsForm
+            v-model:project-id="projectId"
+            v-model:milestone-id="milestoneId"
+            :project-options="projectOptions"
+            :milestone-options="milestoneOptions"
             :errors="errors"
         />
         <TaskAssignmentDetailsForm
