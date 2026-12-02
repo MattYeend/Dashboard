@@ -9,6 +9,7 @@ import {
     CalendarDays,
     ClipboardCheck,
     ClipboardList,
+    Clock,
     Contact2,
     CreditCard,
     FileBarChart,
@@ -221,6 +222,11 @@ const navGroups: NavGroup[] = [
                     { title: 'All Tasks', href: '/tasks' },
                     { title: 'Task Statuses', href: '/task-statuses' },
                 ],
+            },
+            {
+                title: 'Timesheet Statuses',
+                href: '/timesheet-statuses',
+                icon: Clock,
             },
             {
                 title: 'Projects',
