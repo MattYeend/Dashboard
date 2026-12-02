@@ -24,7 +24,7 @@ describe('index', function () {
             ->get('/timesheet-statuses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('TimesheetStatuses/Index', false)
+                ->component('TimesheetStatuses/Index')
                 ->has('timesheetStatuses')
             );
     });
@@ -49,7 +49,7 @@ describe('create', function () {
             ->get('/timesheet-statuses/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('TimesheetStatuses/Create', false)
+                ->component('TimesheetStatuses/Create')
             );
     });
 
@@ -191,7 +191,7 @@ describe('show', function () {
             ->get("/timesheet-statuses/{$timesheetStatus->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('TimesheetStatuses/Show', false)
+                ->component('TimesheetStatuses/Show')
                 ->has('timesheetStatus')
             );
     });
@@ -227,7 +227,7 @@ describe('edit', function () {
             ->get("/timesheet-statuses/{$timesheetStatus->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('TimesheetStatuses/Edit', false)
+                ->component('TimesheetStatuses/Edit')
                 ->has('timesheetStatus')
             );
     });
