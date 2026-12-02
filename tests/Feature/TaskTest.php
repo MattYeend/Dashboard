@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Actions\Milestones\CompleteMilestone;
 use App\Models\Log;
+use App\Models\Milestone;
+use App\Models\Organisation;
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskStatus;
 use App\Models\User;
+use App\Services\Projects\ProgressService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesUsers;
@@ -642,5 +647,142 @@ describe('soft delete scoping', function () {
         $this->actingAs($superAdmin)
             ->get("/tasks/{$task->id}")
             ->assertStatus(404);
+    });
+});
+
+describe('project and milestone linking', function () {
+    test('a task can be assigned to a project and milestone', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $project->id]);
+
+        $this->actingAs($superAdmin)
+            ->postJson('/tasks', [
+                'title' => 'Linked task',
+                'project_id' => $project->id,
+                'milestone_id' => $milestone->id,
+            ])
+            ->assertStatus(201);
+
+        $this->assertDatabaseHas('tasks', [
+            'title' => 'Linked task',
+            'project_id' => $project->id,
+            'milestone_id' => $milestone->id,
+        ]);
+    });
+
+    test('a milestone from another project is rejected', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->postJson('/tasks', [
+                'title' => 'Mismatched task',
+                'project_id' => $project->id,
+                'milestone_id' => $milestone->id,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['milestone_id']);
+    });
+
+    test('a milestone without a project is rejected', function () {
+        $superAdmin = $this->superAdminUser();
+        $milestone = Milestone::factory()->create();
+
+        $this->actingAs($superAdmin)
+            ->postJson('/tasks', [
+                'title' => 'Orphan milestone task',
+                'milestone_id' => $milestone->id,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['milestone_id']);
+    });
+
+    test('a project from another organisation is rejected', function () {
+        $superAdmin = $this->superAdminUser();
+        $foreignProject = Project::factory()->create([
+            'organisation_id' => Organisation::factory()->create()->id,
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->postJson('/tasks', [
+                'title' => 'Cross organisation task',
+                'project_id' => $foreignProject->id,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['project_id']);
+    });
+
+    test('update validates a milestone against the existing project when project_id is omitted', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create();
+        $otherProject = Project::factory()->create();
+        $task = Task::factory()->create(['project_id' => $project->id]);
+        $foreignMilestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->putJson("/tasks/{$task->id}", ['milestone_id' => $foreignMilestone->id])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['milestone_id']);
+    });
+
+    test('completing a milestone twice is idempotent', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create();
+        $milestone = Milestone::factory()->create([
+            'project_id' => $project->id,
+            'completed_at' => null,
+        ]);
+
+        $url = "/projects/{$project->id}/milestones/{$milestone->id}/complete";
+
+        $this->actingAs($superAdmin)->postJson($url)->assertOk();
+        $firstCompletedAt = $milestone->fresh()->completed_at;
+
+        $this->travel(5)->minutes();
+
+        $this->actingAs($superAdmin)->postJson($url)->assertOk();
+
+        expect($milestone->fresh()->completed_at->equalTo($firstCompletedAt))->toBeTrue();
+    });
+
+    test('a milestone cannot be completed through another project', function () {
+        $superAdmin = $this->superAdminUser();
+        $project = Project::factory()->create();
+        $otherProject = Project::factory()->create();
+        $milestone = Milestone::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->actingAs($superAdmin)
+            ->postJson("/projects/{$project->id}/milestones/{$milestone->id}/complete")
+            ->assertStatus(404);
+    });
+
+    test('progress returns zero for a project with no tasks', function () {
+        $project = Project::factory()->create();
+
+        $progress = app(ProgressService::class)->for($project);
+
+        expect($progress)->toMatchArray([
+            'total' => 0,
+            'completed' => 0,
+            'percentage' => 0,
+        ]);
+    });
+
+    test('progress counts completed tasks', function () {
+        $project = Project::factory()->create();
+        $done = TaskStatus::factory()->create(['system_key' => 'completed']);
+        $open = TaskStatus::factory()->create(['system_key' => 'open']);
+
+        Task::factory()->create(['project_id' => $project->id, 'status_id' => $done->id]);
+        Task::factory()->create(['project_id' => $project->id, 'status_id' => $open->id]);
+
+        $progress = app(ProgressService::class)->for($project);
+
+        expect($progress['total'])->toBe(2)
+            ->and($progress['completed'])->toBe(1)
+            ->and($progress['percentage'])->toBe(50);
     });
 });
