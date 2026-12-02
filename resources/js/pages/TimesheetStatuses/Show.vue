@@ -64,7 +64,9 @@ function destroy(): void {
                     </Button>
                     <Button v-if="canEdit" as-child>
                         <Link
-                            :href="timesheetStatusesEdit.url(timesheetStatus.id)"
+                            :href="
+                                timesheetStatusesEdit.url(timesheetStatus.id)
+                            "
                             >Edit</Link
                         >
                     </Button>
@@ -80,9 +82,15 @@ function destroy(): void {
             </div>
 
             <div class="space-y-6">
-                <TimesheetStatusBasicDetails :timesheet-status="timesheetStatus" />
-                <TimesheetStatusColoursDetails :timesheet-status="timesheetStatus" />
-                <TimesheetStatusAuditDetails :timesheet-status="timesheetStatus" />
+                <TimesheetStatusBasicDetails
+                    :timesheet-status="timesheetStatus"
+                />
+                <TimesheetStatusColoursDetails
+                    :timesheet-status="timesheetStatus"
+                />
+                <TimesheetStatusAuditDetails
+                    :timesheet-status="timesheetStatus"
+                />
             </div>
         </div>
 

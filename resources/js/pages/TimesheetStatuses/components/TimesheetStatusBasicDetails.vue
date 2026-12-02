@@ -23,11 +23,13 @@ defineProps<Props>();
             </div>
             <div v-if="timesheetStatus.is_system">
                 <dt class="text-xs text-gray-400">Type</dt>
-                <dd class="text-sm">System status (cannot be edited or deleted)</dd>
+                <dd class="text-sm">
+                    System status (cannot be edited or deleted)
+                </dd>
             </div>
             <div class="sm:col-span-2">
                 <dt class="text-xs text-gray-400">Description</dt>
-                <dd class="whitespace-pre-line text-sm">
+                <dd class="text-sm whitespace-pre-line">
                     {{ timesheetStatus.description ?? '-' }}
                 </dd>
             </div>
