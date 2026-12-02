@@ -16,12 +16,7 @@ import {
     index as projectsIndex,
 } from '@/routes/projects';
 import { index as milestonesIndex } from '@/routes/projects/milestones';
-import type {
-    PermissionsMeta,
-    Project,
-    ProjectMilestone,
-    Task,
-} from '@/types';
+import type { PermissionsMeta, Project, ProjectMilestone, Task } from '@/types';
 
 interface ProjectProgressData {
     total: number;
