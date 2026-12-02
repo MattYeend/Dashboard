@@ -53,6 +53,7 @@ use App\Models\TaskStatus;
 use App\Models\Ticket;
 use App\Models\TicketPriority;
 use App\Models\TicketStatus;
+use App\Models\TimesheetStatus;
 
 return [
     'scoped_models' => [
@@ -98,6 +99,7 @@ return [
         QuoteStatus::class,
         Project::class,
         ProjectStatus::class,
+        TimesheetStatus::class,
         Milestone::class,
         PaymentStatus::class,
         Payment::class,
