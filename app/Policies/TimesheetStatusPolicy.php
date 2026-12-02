@@ -1,19 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\TimesheetStatus;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Services\TimesheetStatuses\PolicyAuthorisationService;
 
 class TimesheetStatusPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Inject the required services into the policy.
+     */
+    public function __construct(
+        protected PolicyAuthorisationService $authorisationService
+    ) {}
+
+    /**
+     * Determine whether the user can view any timesheet statuses.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canViewAny($user);
     }
 
     /**
@@ -21,15 +30,15 @@ class TimesheetStatusPolicy
      */
     public function view(User $user, TimesheetStatus $timesheetStatus): bool
     {
-        return false;
+        return $this->authorisationService->canView($user, $timesheetStatus);
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can create timesheet statuses.
      */
     public function create(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canCreate($user);
     }
 
     /**
@@ -37,7 +46,7 @@ class TimesheetStatusPolicy
      */
     public function update(User $user, TimesheetStatus $timesheetStatus): bool
     {
-        return false;
+        return $this->authorisationService->canUpdate($user, $timesheetStatus);
     }
 
     /**
@@ -45,7 +54,7 @@ class TimesheetStatusPolicy
      */
     public function delete(User $user, TimesheetStatus $timesheetStatus): bool
     {
-        return false;
+        return $this->authorisationService->canDelete($user, $timesheetStatus);
     }
 
     /**
@@ -53,7 +62,7 @@ class TimesheetStatusPolicy
      */
     public function restore(User $user, TimesheetStatus $timesheetStatus): bool
     {
-        return false;
+        return $this->authorisationService->canRestore($user, $timesheetStatus);
     }
 
     /**
@@ -61,6 +70,38 @@ class TimesheetStatusPolicy
      */
     public function forceDelete(User $user, TimesheetStatus $timesheetStatus): bool
     {
-        return false;
+        return $this->authorisationService->canForceDelete($user, $timesheetStatus);
+    }
+
+    /**
+     * Determine whether the user can bulk delete timesheet statuses.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return $this->authorisationService->canBulkDelete($user);
+    }
+
+    /**
+     * Determine whether the user can bulk restore timesheet statuses.
+     */
+    public function bulkRestore(User $user): bool
+    {
+        return $this->authorisationService->canBulkRestore($user);
+    }
+
+    /**
+     * Determine whether the user can import timesheet statuses.
+     */
+    public function import(User $user): bool
+    {
+        return $this->authorisationService->canImport($user);
+    }
+
+    /**
+     * Determine whether the user can export timesheet statuses.
+     */
+    public function export(User $user): bool
+    {
+        return $this->authorisationService->canExport($user);
     }
 }
