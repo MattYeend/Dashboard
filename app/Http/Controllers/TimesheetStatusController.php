@@ -91,7 +91,8 @@ class TimesheetStatusController extends Controller
     /**
      * Display the specified resource.
      *
-     * Authorises via the 'view' policy before rendering.
+     * Authorises via the 'view' policy before rendering, and tells the page
+     * whether the user may edit or delete this record.
      */
     public function show(
         TimesheetStatus $timesheetStatus,
@@ -104,7 +105,10 @@ class TimesheetStatusController extends Controller
             $timesheetStatus
         );
 
-        return Inertia::render('TimesheetStatuses/Show', $data);
+        return Inertia::render('TimesheetStatuses/Show', array_merge($data, [
+            'canEdit' => $request->user()->can('update', $timesheetStatus),
+            'canDelete' => $request->user()->can('delete', $timesheetStatus),
+        ]));
     }
 
     /**
