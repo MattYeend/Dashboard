@@ -86,6 +86,9 @@ class ManagementService
 
     /**
      * Bulk restore tasks.
+     *
+     * Results are ordered by id so the response is deterministic on every
+     * database driver, as a bare whereIn() has no guaranteed order.
      */
     public function bulkRestore(
         array $ids,
@@ -97,6 +100,7 @@ class ManagementService
         $tasks = Task::onlyTrashed()
             ->with('creator')
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -119,6 +123,9 @@ class ManagementService
 
     /**
      * Bulk soft delete tasks.
+     *
+     * Results are ordered by id so the response is deterministic on every
+     * database driver, as a bare whereIn() has no guaranteed order.
      */
     public function bulkDelete(
         array $ids,
@@ -127,7 +134,10 @@ class ManagementService
     ): array {
         $requestedIds = collect($ids)->unique()->values();
 
-        $tasks = Task::with('creator')->whereIn('id', $requestedIds)->get();
+        $tasks = Task::with('creator')
+            ->whereIn('id', $requestedIds)
+            ->orderBy('id')
+            ->get();
 
         $deleted = [];
 

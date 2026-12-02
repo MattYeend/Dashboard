@@ -101,6 +101,7 @@ class ManagementService
 
         $projects = Project::onlyTrashed()
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -125,6 +126,9 @@ class ManagementService
      * Bulk soft delete projects. Projects whose status does not allow
      * deletion are skipped.
      *
+     * Results are ordered by id so the response is deterministic on every
+     * database driver, as a bare whereIn() has no guaranteed order.
+     *
      * @param  array<int, int>  $ids
      * @return array{deleted: array<int, int>, skipped: array<int, int>}
      */
@@ -135,7 +139,9 @@ class ManagementService
     ): array {
         $requestedIds = collect($ids)->unique()->values();
 
-        $projects = Project::whereIn('id', $requestedIds)->get();
+        $projects = Project::whereIn('id', $requestedIds)
+            ->orderBy('id')
+            ->get();
 
         $deleted = [];
 
