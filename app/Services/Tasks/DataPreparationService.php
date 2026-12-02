@@ -21,6 +21,8 @@ class DataPreparationService
             'assigned_date' => $data['assigned_date'] ?? null,
             'assigned_to' => $data['assigned_to'] ?? null,
             'status_id' => $data['status_id'] ?? null,
+            'project_id' => $data['project_id'] ?? null,
+            'milestone_id' => $data['milestone_id'] ?? null,
             'meta' => $data['meta'] ?? null,
         ];
     }
