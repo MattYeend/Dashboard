@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\Milestones\CompleteMilestone;
 use App\Models\Log;
 use App\Models\Milestone;
 use App\Models\Organisation;
