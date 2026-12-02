@@ -76,6 +76,7 @@ use App\Http\Controllers\TaskStatusController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketPriorityController;
 use App\Http\Controllers\TicketStatusController;
+use App\Http\Controllers\TimesheetStatusController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -1455,6 +1456,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     ->middleware('throttle:20,1')
                     ->name('complete');
             });
+        });
+
+        Route::prefix('timesheet-statuses')->name('timesheet-statuses.')->group(function () {
+            Route::post('/bulk/delete', [TimesheetStatusController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [TimesheetStatusController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [TimesheetStatusController::class, 'restore'])->name('restore');
+            Route::delete('/{id}/force', [TimesheetStatusController::class, 'forceDelete'])->name('force-delete');
+
+            Route::post('/import', [TimesheetStatusController::class, 'import'])->name('import');
+            Route::post('/import/preview', [TimesheetStatusController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [TimesheetStatusController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [TimesheetStatusController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [TimesheetStatusController::class, 'index'])->name('index');
+            Route::get('/create', [TimesheetStatusController::class, 'create'])->name('create');
+            Route::post('/', [TimesheetStatusController::class, 'store'])->name('store');
+            Route::get('/{timesheet_status}', [TimesheetStatusController::class, 'show'])->name('show');
+            Route::get('/{timesheet_status}/edit', [TimesheetStatusController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{timesheet_status}', [TimesheetStatusController::class, 'update'])->name('update');
+            Route::delete('/{timesheet_status}', [TimesheetStatusController::class, 'destroy'])->name('destroy');
         });
     });
 });
