@@ -1229,6 +1229,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_TIMESHEET_STATUS = 560;
 
+    // Timesheet
+    public const ACTION_CREATE_TIMESHEET = 561;
+
+    public const ACTION_UPDATE_TIMESHEET = 562;
+
+    public const ACTION_DELETE_TIMESHEET = 563;
+
+    public const ACTION_RESTORE_TIMESHEET = 564;
+
+    public const ACTION_FORCE_DELETE_TIMESHEET = 565;
+
+    public const ACTION_IMPORT_TIMESHEET = 566;
+
+    public const ACTION_EXPORT_TIMESHEET = 567;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
