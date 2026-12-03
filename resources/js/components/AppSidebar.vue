@@ -224,9 +224,16 @@ const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Timesheet Statuses',
-                href: '/timesheet-statuses',
+                title: 'Timesheets',
+                href: '/timesheets',
                 icon: Clock,
+                children: [
+                    { title: 'All Timesheets', href: '/timesheets' },
+                    {
+                        title: 'Timesheet Statuses',
+                        href: '/timesheet-statuses',
+                    },
+                ],
             },
             {
                 title: 'Projects',
