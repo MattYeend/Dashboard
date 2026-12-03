@@ -8,6 +8,7 @@ use App\Models\TimesheetStatus;
 use App\Models\User;
 use Database\Seeders\TimesheetSeeder;
 use Database\Seeders\TimesheetStatusSeeder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesUsers;
@@ -981,7 +982,7 @@ describe('model', function () {
         Timesheet::factory()->create(['user_id' => $user->id, 'week_start' => '2026-11-16']);
 
         expect(fn () => Timesheet::factory()->create(['user_id' => $user->id, 'week_start' => '2026-11-16']))
-            ->toThrow(Illuminate\Database\UniqueConstraintViolationException::class);
+            ->toThrow(UniqueConstraintViolationException::class);
     });
 });
 
