@@ -50,7 +50,7 @@ describe('index', function () {
             ->get('/timesheets')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets')
             );
     });
@@ -64,7 +64,7 @@ describe('index', function () {
             ->get('/timesheets')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 3)
                 ->where('permissions_meta.can_view_all', true)
             );
@@ -81,7 +81,7 @@ describe('index', function () {
             ->get('/timesheets')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 1)
                 ->where('timesheets.data.0.id', $mine->id)
                 ->where('permissions_meta.can_view_all', false)
@@ -98,7 +98,7 @@ describe('index', function () {
             ->get("/timesheets?user_id={$other->user_id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 0)
             );
     });
@@ -113,7 +113,7 @@ describe('index', function () {
             ->get("/timesheets?status_id={$submitted->status_id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 1)
                 ->where('timesheets.data.0.id', $submitted->id)
             );
@@ -130,7 +130,7 @@ describe('index', function () {
             ->get('/timesheets?search=Quillfeather')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 1)
                 ->where('timesheets.data.0.id', $match->id)
             );
@@ -147,7 +147,7 @@ describe('index', function () {
             ->get('/timesheets?week_from=2026-11-01&week_to=2026-11-30')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Index', false)
+                ->component('Timesheets/Index')
                 ->has('timesheets.data', 1)
                 ->where('timesheets.data.0.id', $inside->id)
             );
@@ -173,7 +173,7 @@ describe('create', function () {
             ->get('/timesheets/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Create', false)
+                ->component('Timesheets/Create')
             );
     });
 
@@ -379,7 +379,7 @@ describe('show', function () {
             ->get("/timesheets/{$timesheet->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Show', false)
+                ->component('Timesheets/Show')
                 ->has('timesheet')
                 ->where('timesheet.week_start', $timesheet->week_start->toDateString())
             );
@@ -392,7 +392,7 @@ describe('show', function () {
             ->get("/timesheets/{$timesheet->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Show', false)
+                ->component('Timesheets/Show')
                 ->where('timesheet.week_end', '2026-11-22')
             );
     });
@@ -457,7 +457,7 @@ describe('edit', function () {
             ->get("/timesheets/{$timesheet->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Timesheets/Edit', false)
+                ->component('Timesheets/Edit')
                 ->has('timesheet')
             );
     });
