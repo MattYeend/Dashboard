@@ -58,6 +58,7 @@ use App\Models\TaskStatus;
 use App\Models\Ticket;
 use App\Models\TicketPriority;
 use App\Models\TicketStatus;
+use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 use App\Models\User;
 use App\Observers\UserObserver;
@@ -114,6 +115,7 @@ use App\Policies\TaskStatusPolicy;
 use App\Policies\TicketPolicy;
 use App\Policies\TicketPriorityPolicy;
 use App\Policies\TicketStatusPolicy;
+use App\Policies\TimesheetPolicy;
 use App\Policies\TimesheetStatusPolicy;
 use App\Policies\UserPolicy;
 use App\Services\UserRoleCheckerService;
@@ -219,6 +221,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Ticket::class, TicketPolicy::class);
         Gate::policy(TicketStatus::class, TicketStatusPolicy::class);
         Gate::policy(TicketPriority::class, TicketPriorityPolicy::class);
+        Gate::policy(Timesheet::class, TimesheetPolicy::class);
         Gate::policy(TimesheetStatus::class, TimesheetStatusPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
 
