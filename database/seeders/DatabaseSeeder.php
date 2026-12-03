@@ -58,6 +58,7 @@ class DatabaseSeeder extends Seeder
             ProjectSeeder::class,
 
             TimesheetStatusSeeder::class,
+            TimesheetSeeder::class,
 
             CampaignStatusSeeder::class,
             CampaignSeeder::class,
