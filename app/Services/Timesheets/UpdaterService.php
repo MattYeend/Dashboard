@@ -10,6 +10,7 @@ use App\Models\Timesheet;
 use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -42,38 +43,48 @@ class UpdaterService
         $actor = User::findOrFail($updatedBy);
         $timesheetData = $this->dataPreparation->prepareForUpdate($data);
 
-        return DB::transaction(function () use ($timesheet, $timesheetData, $actor, $updatedBy): Timesheet {
-            $timesheet = Timesheet::query()
-                ->whereKey($timesheet->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            return DB::transaction(function () use ($timesheet, $timesheetData, $actor, $updatedBy): Timesheet {
+                $timesheet = Timesheet::query()
+                    ->whereKey($timesheet->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $this->assertEditable($timesheet);
-            $this->assertWeekIsFree($timesheet, $timesheetData);
+                $this->assertEditable($timesheet);
+                $this->assertWeekIsFree($timesheet, $timesheetData);
 
-            $before = $this->auditLogService->snapshot($timesheet);
+                $before = $this->auditLogService->snapshot($timesheet);
 
-            return $this->updateResource->handle(
-                $timesheet,
-                $timesheetData,
-                function (Timesheet $timesheet) use ($actor, $before, $updatedBy): void {
-                    $timesheet->forceFill([
-                        'updated_by' => $updatedBy,
-                    ])->save();
+                return $this->updateResource->handle(
+                    $timesheet,
+                    $timesheetData,
+                    function (Timesheet $timesheet) use ($actor, $before, $updatedBy): void {
+                        $timesheet->forceFill([
+                            'updated_by' => $updatedBy,
+                        ])->save();
 
-                    $fresh = $timesheet->fresh();
+                        $fresh = $timesheet->fresh();
 
-                    $this->auditLogService->record(
-                        Log::ACTION_UPDATE_TIMESHEET,
-                        $actor,
-                        $fresh,
-                        [
-                            'before' => $before,
-                            'after' => $this->auditLogService->snapshot($fresh),
-                        ],
-                    );
-                });
-        });
+                        $this->auditLogService->record(
+                            Log::ACTION_UPDATE_TIMESHEET,
+                            $actor,
+                            $fresh,
+                            [
+                                'before' => $before,
+                                'after' => $this->auditLogService->snapshot($fresh),
+                            ],
+                        );
+                    });
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            // The transaction has already rolled back. Two requests racing for the
+            // same week reach the database constraint, so report it as a validation error.
+            if (! array_key_exists('week_start', $timesheetData)) {
+                throw $exception;
+            }
+
+            throw $this->weekTaken($timesheetData['week_start']);
+        }
     }
 
     /**
@@ -109,9 +120,17 @@ class UpdaterService
         }
 
         if ($this->activeChecker->weekIsTaken($timesheet->user_id, $data['week_start'], $timesheet->id)) {
-            throw ValidationException::withMessages([
-                'week_start' => $this->activeChecker->weekTakenMessage($data['week_start']),
-            ]);
+            throw $this->weekTaken($data['week_start']);
         }
+    }
+
+    /**
+     * Build the validation error for a week that already has a timesheet.
+     */
+    private function weekTaken(string $weekStart): ValidationException
+    {
+        return ValidationException::withMessages([
+            'week_start' => $this->activeChecker->weekTakenMessage($weekStart),
+        ]);
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Log;
+use App\Models\Organisation;
 use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 use App\Models\User;
@@ -17,6 +18,27 @@ uses(
     LazilyRefreshDatabase::class,
     CreatesUsers::class,
 );
+
+/**
+ * Seed the system timesheet statuses for the given organisation.
+ *
+ * Call this after a user helper so the test organisation exists.
+ */
+function seedTimesheetStatuses(Organisation $organisation): void
+{
+    app(TimesheetStatusSeeder::class)->seedForOrganisation($organisation);
+}
+
+/**
+ * Find the id of a seeded system status for the given organisation.
+ */
+function seededStatusId(Organisation $organisation, string $key): int
+{
+    return (int) TimesheetStatus::withoutGlobalScope('organisation')
+        ->where('organisation_id', $organisation->id)
+        ->where('system_key', $key)
+        ->value('id');
+}
 
 describe('index', function () {
     test('authenticated user with permission can list timesheets', function () {
@@ -165,6 +187,7 @@ describe('create', function () {
 describe('store', function () {
     test('authenticated user with permission can create a timesheet', function () {
         $superAdmin = $this->superAdminUser();
+        seedTimesheetStatuses($this->testOrganisation);
 
         $this->actingAs($superAdmin)
             ->postJson('/timesheets', ['week_start' => '2026-11-16'])
@@ -180,7 +203,10 @@ describe('store', function () {
     });
 
     test('any date in the week is normalised to that week\'s Monday', function () {
-        $this->actingAs($this->superAdminUser())
+        $superAdmin = $this->superAdminUser();
+        seedTimesheetStatuses($this->testOrganisation);
+
+        $this->actingAs($superAdmin)
             ->postJson('/timesheets', ['week_start' => '2026-11-18'])
             ->assertStatus(201);
 
@@ -188,7 +214,10 @@ describe('store', function () {
     });
 
     test('a Sunday belongs to the week that started the Monday before', function () {
-        $this->actingAs($this->superAdminUser())
+        $superAdmin = $this->superAdminUser();
+        seedTimesheetStatuses($this->testOrganisation);
+
+        $this->actingAs($superAdmin)
             ->postJson('/timesheets', ['week_start' => '2026-11-22'])
             ->assertStatus(201);
 
@@ -197,6 +226,7 @@ describe('store', function () {
 
     test('the owner is always the authenticated user and a request value is ignored', function () {
         $superAdmin = $this->superAdminUser();
+        seedTimesheetStatuses($this->testOrganisation);
         $someoneElse = User::factory()->create();
 
         $this->actingAs($superAdmin)
@@ -211,7 +241,8 @@ describe('store', function () {
 
     test('a request can never set the status, totals or approval columns', function () {
         $superAdmin = $this->superAdminUser();
-        $approvedId = TimesheetStatus::factory()->system(TimesheetStatus::KEY_APPROVED)->create()->id;
+        seedTimesheetStatuses($this->testOrganisation);
+        $approvedId = seededStatusId($this->testOrganisation, TimesheetStatus::KEY_APPROVED);
 
         $this->actingAs($superAdmin)
             ->postJson('/timesheets', [
@@ -313,6 +344,7 @@ describe('store', function () {
 
     test('logs timesheet creation with actor id', function () {
         $actor = $this->adminUser();
+        seedTimesheetStatuses($this->testOrganisation);
 
         $this->actingAs($actor)
             ->postJson('/timesheets', ['week_start' => '2026-11-16'])
