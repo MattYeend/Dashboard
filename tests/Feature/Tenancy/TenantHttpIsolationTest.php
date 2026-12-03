@@ -54,6 +54,7 @@ use App\Models\TaskStatus;
 use App\Models\Ticket;
 use App\Models\TicketPriority;
 use App\Models\TicketStatus;
+use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\Concerns\ActsAsOrganisationMember;
@@ -79,6 +80,7 @@ function tenantResourceMap(): array
         'quote-statuses' => QuoteStatus::class,
         'project-statuses' => ProjectStatus::class,
         'timesheet-statuses' => TimesheetStatus::class,
+        'timesheets' => Timesheet::class,
         'projects' => Project::class,
         'campaigns' => Campaign::class,
         'campaign-statuses' => CampaignStatus::class,
