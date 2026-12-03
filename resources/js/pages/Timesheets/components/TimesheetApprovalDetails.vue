@@ -38,7 +38,7 @@ defineProps<Props>();
             </div>
             <div v-if="timesheet.rejection_reason" class="sm:col-span-2">
                 <dt class="text-xs text-gray-400">Rejection reason</dt>
-                <dd class="whitespace-pre-line text-sm">
+                <dd class="text-sm whitespace-pre-line">
                     {{ timesheet.rejection_reason }}
                 </dd>
             </div>
