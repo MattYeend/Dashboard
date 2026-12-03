@@ -53,6 +53,7 @@ use App\Models\TaskStatus;
 use App\Models\Ticket;
 use App\Models\TicketPriority;
 use App\Models\TicketStatus;
+use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 
 return [
@@ -99,6 +100,7 @@ return [
         QuoteStatus::class,
         Project::class,
         ProjectStatus::class,
+        Timesheet::class,
         TimesheetStatus::class,
         Milestone::class,
         PaymentStatus::class,
