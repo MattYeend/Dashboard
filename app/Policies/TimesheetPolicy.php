@@ -1,19 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\Timesheet;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Services\Timesheets\PolicyAuthorisationService;
 
 class TimesheetPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Inject the required services into the policy.
+     */
+    public function __construct(
+        protected PolicyAuthorisationService $authorisationService
+    ) {}
+
+    /**
+     * Determine whether the user can view any timesheets.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canViewAny($user);
     }
 
     /**
@@ -21,15 +30,15 @@ class TimesheetPolicy
      */
     public function view(User $user, Timesheet $timesheet): bool
     {
-        return false;
+        return $this->authorisationService->canView($user, $timesheet);
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can create timesheets.
      */
     public function create(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canCreate($user);
     }
 
     /**
@@ -37,7 +46,7 @@ class TimesheetPolicy
      */
     public function update(User $user, Timesheet $timesheet): bool
     {
-        return false;
+        return $this->authorisationService->canUpdate($user, $timesheet);
     }
 
     /**
@@ -45,7 +54,7 @@ class TimesheetPolicy
      */
     public function delete(User $user, Timesheet $timesheet): bool
     {
-        return false;
+        return $this->authorisationService->canDelete($user, $timesheet);
     }
 
     /**
@@ -53,7 +62,7 @@ class TimesheetPolicy
      */
     public function restore(User $user, Timesheet $timesheet): bool
     {
-        return false;
+        return $this->authorisationService->canRestore($user, $timesheet);
     }
 
     /**
@@ -61,6 +70,38 @@ class TimesheetPolicy
      */
     public function forceDelete(User $user, Timesheet $timesheet): bool
     {
-        return false;
+        return $this->authorisationService->canForceDelete($user, $timesheet);
+    }
+
+    /**
+     * Determine whether the user can bulk delete timesheets.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return $this->authorisationService->canBulkDelete($user);
+    }
+
+    /**
+     * Determine whether the user can bulk restore timesheets.
+     */
+    public function bulkRestore(User $user): bool
+    {
+        return $this->authorisationService->canBulkRestore($user);
+    }
+
+    /**
+     * Determine whether the user can import timesheets.
+     */
+    public function import(User $user): bool
+    {
+        return $this->authorisationService->canImport($user);
+    }
+
+    /**
+     * Determine whether the user can export timesheets.
+     */
+    public function export(User $user): bool
+    {
+        return $this->authorisationService->canExport($user);
     }
 }
