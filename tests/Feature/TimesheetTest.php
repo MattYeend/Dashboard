@@ -178,7 +178,7 @@ describe('create', function () {
     });
 
     test('user without permission cannot view create form', function () {
-        $this->actingAs($this->normalUser())
+        $this->actingAs($this->userWithNoPermissions())
             ->get('/timesheets/create')
             ->assertStatus(403);
     });
@@ -337,7 +337,7 @@ describe('store', function () {
     });
 
     test('user without permission cannot create a timesheet', function () {
-        $this->actingAs($this->normalUser())
+        $this->actingAs($this->userWithNoPermissions())
             ->postJson('/timesheets', ['week_start' => '2026-11-16'])
             ->assertStatus(403);
     });
@@ -357,6 +357,17 @@ describe('store', function () {
 
         expect($log)->not->toBeNull()
             ->and($log->data)->toHaveKey('after');
+    });
+
+    test('a normal user can create their own timesheet', function () {
+        $user = $this->normalUser();
+        seedTimesheetStatuses($this->testOrganisation);
+
+        $this->actingAs($user)
+            ->postJson('/timesheets', ['week_start' => '2026-11-16'])
+            ->assertStatus(201);
+
+        expect(Timesheet::firstOrFail()->user_id)->toBe($user->id);
     });
 });
 
@@ -1094,7 +1105,7 @@ describe('seeder', function () {
         $seeder = app(TimesheetSeeder::class);
         $seeder->seedForOrganisation($this->testOrganisation);
 
-        $draft = Timesheet::where('week_start', '2026-11-30')->firstOrFail();
+        $draft = Timesheet::whereDate('week_start', '2026-11-30')->firstOrFail();
         $draft->forceFill(['total_minutes' => 600])->save();
 
         $seeder->seedForOrganisation($this->testOrganisation);
@@ -1110,7 +1121,7 @@ describe('seeder', function () {
         $seeder = app(TimesheetSeeder::class);
         $seeder->seedForOrganisation($this->testOrganisation);
 
-        Timesheet::where('week_start', '2026-11-30')->firstOrFail()->delete();
+        Timesheet::whereDate('week_start', '2026-11-30')->firstOrFail()->delete();
 
         $seeder->seedForOrganisation($this->testOrganisation);
 
