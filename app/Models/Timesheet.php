@@ -9,6 +9,7 @@ use App\Traits\BelongsToOrganisation;
 use Carbon\CarbonImmutable;
 use Database\Factories\TimesheetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -179,6 +180,19 @@ class Timesheet extends Model implements Auditable
     }
 
     /**
+     * Store the week start as a plain date so exact date comparisons match on every database.
+     *
+     * @return Attribute<CarbonImmutable|null, mixed>
+     */
+    protected function weekStart(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): ?CarbonImmutable => CarbonImmutable::make($value)?->startOfDay(),
+            set: fn (mixed $value): ?string => CarbonImmutable::make($value)?->toDateString(),
+        );
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -186,7 +200,6 @@ class Timesheet extends Model implements Auditable
     protected function casts(): array
     {
         return [
-            'week_start' => 'immutable_date',
             'total_minutes' => 'integer',
             'submitted_at' => 'immutable_datetime',
             'approved_at' => 'immutable_datetime',
