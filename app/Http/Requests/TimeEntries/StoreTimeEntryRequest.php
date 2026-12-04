@@ -88,20 +88,14 @@ class StoreTimeEntryRequest extends FormRequest
                     return;
                 }
 
-                $loggedMinutes = (int) TimeEntry::query()
-                    ->where('user_id', $this->user()->id)
-                    ->whereDate('entry_date', $entryDate->toDateString())
-                    ->sum('duration_minutes');
+                $limits = app(TimeEntryLimitService::class);
+                $userId = (int) $this->user()->id;
+                $date = $entryDate->toDateString();
 
-                $remainingMinutes = TimeEntryLimitService::MAX_MINUTES - $loggedMinutes;
-
-                if ($this->integer('duration_minutes') > $remainingMinutes) {
+                if ($limits->exceedsDailyLimit($userId, $date, $this->integer('duration_minutes'))) {
                     $validator->errors()->add(
                         'duration_minutes',
-                        sprintf(
-                            'You can only log %d more minute(s) on this date (maximum 24 hours per day).',
-                            max(0, $remainingMinutes),
-                        ),
+                        $limits->limitMessage($userId, $date),
                     );
                 }
             },
