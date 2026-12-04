@@ -168,7 +168,8 @@ class TimeEntrySeeder extends Seeder
      */
     private function timeables(Organisation $organisation): Collection
     {
-        return collect([
+        /** @var Collection<int, Model|null> $candidates */
+        $candidates = collect([
             Project::withoutGlobalScope('organisation')
                 ->where('organisation_id', $organisation->id)
                 ->orderBy('id')
@@ -181,7 +182,12 @@ class TimeEntrySeeder extends Seeder
                 ->where('organisation_id', $organisation->id)
                 ->orderBy('id')
                 ->first(),
-        ])->filter()->values();
+        ]);
+
+        /** @var Collection<int, Model> $timeables */
+        $timeables = $candidates->filter()->values();
+
+        return $timeables;
     }
 
     /**
