@@ -10,6 +10,7 @@ use App\Services\TimeEntries\TimeEntryLimitService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreTimeEntryRequest extends FormRequest
 {
@@ -60,6 +61,50 @@ class StoreTimeEntryRequest extends FormRequest
             'duration_minutes.integer' => 'The duration must be a whole number of minutes.',
             'duration_minutes.min' => 'The duration must be at least 1 minute.',
             'duration_minutes.max' => 'The duration must not be more than 1440 minutes (24 hours).',
+        ];
+    }
+
+        /**
+     * Get the after-validation hooks for the request.
+     *
+     * Runs only when the field level rules have passed, so the
+     * date and duration can be trusted. The total is always
+     * calculated for the authenticated user, never a client
+     * supplied user_id.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $entryDate = $this->date('entry_date');
+
+                if ($entryDate === null) {
+                    return;
+                }
+
+                $loggedMinutes = (int) TimeEntry::query()
+                    ->where('user_id', $this->user()->id)
+                    ->whereDate('entry_date', $entryDate->toDateString())
+                    ->sum('duration_minutes');
+
+                $remainingMinutes = TimeEntryLimitService::MAX_MINUTES - $loggedMinutes;
+
+                if ($this->integer('duration_minutes') > $remainingMinutes) {
+                    $validator->errors()->add(
+                        'duration_minutes',
+                        sprintf(
+                            'You can only log %d more minute(s) on this date (maximum 24 hours per day).',
+                            max(0, $remainingMinutes),
+                        ),
+                    );
+                }
+            },
         ];
     }
 
