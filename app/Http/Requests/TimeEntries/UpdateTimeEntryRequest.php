@@ -67,7 +67,7 @@ class UpdateTimeEntryRequest extends FormRequest
         ];
     }
 
-        /**
+    /**
      * Get the after-validation hooks for the request.
      *
      * Fast-fail check only. The authoritative, race-safe check runs
