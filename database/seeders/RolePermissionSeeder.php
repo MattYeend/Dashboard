@@ -1279,6 +1279,15 @@ class RolePermissionSeeder extends Seeder
             'force delete timesheet',
             'import timesheet',
             'export timesheet',
+            'view any time entry',
+            'create time entry',
+            'view time entry',
+            'edit time entry',
+            'delete time entry',
+            'restore time entry',
+            'force delete time entry',
+            'import time entry',
+            'export time entry',
         ];
         $admin->givePermissionTo($adminPermissions);
         $admin->revokePermissionTo('view logs');
@@ -1668,6 +1677,13 @@ class RolePermissionSeeder extends Seeder
             'delete timesheet',
             'restore timesheet',
             'export timesheet',
+            'view any time entry',
+            'create time entry',
+            'view time entry',
+            'edit time entry',
+            'delete time entry',
+            'restore time entry',
+            'export time entry',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2008,6 +2024,10 @@ class RolePermissionSeeder extends Seeder
             'view any milestone',
             'view milestone',
             'view timesheet statuses',
+            'view any timesheet',
+            'view timesheet',
+            'view any time entry',
+            'view time entry',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
@@ -2619,9 +2639,15 @@ class RolePermissionSeeder extends Seeder
             'view quote item',
             'view payment statuses',
             'view campaign statuses',
+            'view any timesheet',
             'view timesheet',
             'create timesheet',
             'edit timesheet',
+            'view timesheet statuses',
+            'view any time entry',
+            'view time entry',
+            'create time entry',
+            'edit time entry',
         ];
         $user->givePermissionTo($userPermissions);
 
