@@ -31,6 +31,17 @@ class TimeableTypeRegistryService
      */
     public function keys(): array
     {
+        return self::keysList();
+    }
+
+    /**
+     * The keys a client may send, for use where the service is not injected
+     * (form request rules and messages).
+     *
+     * @return array<int, string>
+     */
+    public static function keysList(): array
+    {
         return array_keys(self::TYPES);
     }
 
