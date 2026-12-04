@@ -90,20 +90,6 @@ class UserPolicy
     }
 
     /**
-     * Determine whether the user can assign roles to the target user.
-     *
-     * @param  array<int, string>  $functionalRoles
-     */
-    public function assignRole(
-        User $user,
-        User $target,
-        string $tierRole,
-        array $functionalRoles = []
-    ): bool {
-        return $this->authorisationService->canAssignRole($user, $target, $tierRole, $functionalRoles);
-    }
-
-    /**
      * Determine whether the user can bulk delete models.
      */
     public function bulkDelete(User $user): bool
