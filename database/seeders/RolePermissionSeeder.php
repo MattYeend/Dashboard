@@ -545,6 +545,7 @@ class RolePermissionSeeder extends Seeder
             'edit product',
             'delete product',
             'restore product',
+            'force delete product',
             'import product',
             'export product',
 
@@ -566,6 +567,7 @@ class RolePermissionSeeder extends Seeder
             'edit quote',
             'delete quote',
             'restore quote',
+            'force delete quote',
             'import quote',
             'export quote',
             'send quote',
@@ -602,6 +604,7 @@ class RolePermissionSeeder extends Seeder
             'edit quote item',
             'delete quote item',
             'restore quote item',
+            'force delete quote item',
             'import quote item',
             'export quote item',
 
