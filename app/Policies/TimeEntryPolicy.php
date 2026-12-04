@@ -1,19 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\TimeEntry;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Services\TimeEntries\PolicyAuthorisationService;
 
 class TimeEntryPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Inject the required services into the policy.
+     */
+    public function __construct(
+        protected PolicyAuthorisationService $authorisationService
+    ) {}
+
+    /**
+     * Determine whether the user can view any time entries.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canViewAny($user);
     }
 
     /**
@@ -21,15 +30,15 @@ class TimeEntryPolicy
      */
     public function view(User $user, TimeEntry $timeEntry): bool
     {
-        return false;
+        return $this->authorisationService->canView($user, $timeEntry);
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can create time entries.
      */
     public function create(User $user): bool
     {
-        return false;
+        return $this->authorisationService->canCreate($user);
     }
 
     /**
@@ -37,7 +46,7 @@ class TimeEntryPolicy
      */
     public function update(User $user, TimeEntry $timeEntry): bool
     {
-        return false;
+        return $this->authorisationService->canUpdate($user, $timeEntry);
     }
 
     /**
@@ -45,7 +54,7 @@ class TimeEntryPolicy
      */
     public function delete(User $user, TimeEntry $timeEntry): bool
     {
-        return false;
+        return $this->authorisationService->canDelete($user, $timeEntry);
     }
 
     /**
@@ -53,7 +62,7 @@ class TimeEntryPolicy
      */
     public function restore(User $user, TimeEntry $timeEntry): bool
     {
-        return false;
+        return $this->authorisationService->canRestore($user, $timeEntry);
     }
 
     /**
@@ -61,6 +70,38 @@ class TimeEntryPolicy
      */
     public function forceDelete(User $user, TimeEntry $timeEntry): bool
     {
-        return false;
+        return $this->authorisationService->canForceDelete($user, $timeEntry);
+    }
+
+    /**
+     * Determine whether the user can bulk delete time entries.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return $this->authorisationService->canBulkDelete($user);
+    }
+
+    /**
+     * Determine whether the user can bulk restore time entries.
+     */
+    public function bulkRestore(User $user): bool
+    {
+        return $this->authorisationService->canBulkRestore($user);
+    }
+
+    /**
+     * Determine whether the user can import time entries.
+     */
+    public function import(User $user): bool
+    {
+        return $this->authorisationService->canImport($user);
+    }
+
+    /**
+     * Determine whether the user can export time entries.
+     */
+    public function export(User $user): bool
+    {
+        return $this->authorisationService->canExport($user);
     }
 }
