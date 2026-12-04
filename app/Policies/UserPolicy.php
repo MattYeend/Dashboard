@@ -90,11 +90,17 @@ class UserPolicy
     }
 
     /**
-     * Determine whether the user can assign the given role to the target user.
+     * Determine whether the user can assign roles to the target user.
+     *
+     * @param  array<int, string>  $functionalRoles
      */
-    public function assignRole(User $user, User $target, string $roleName): bool
-    {
-        return $this->authorisationService->canAssignRole($user, $target, $roleName);
+    public function assignRole(
+        User $user,
+        User $target,
+        string $tierRole,
+        array $functionalRoles = []
+    ): bool {
+        return $this->authorisationService->canAssignRole($user, $target, $tierRole, $functionalRoles);
     }
 
     /**
