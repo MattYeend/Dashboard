@@ -1515,19 +1515,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('time-entries')->name('time-entries.')->group(function () {
             Route::post('/bulk/delete', [TimeEntryController::class, 'bulkDelete'])->name('bulk.delete');
             Route::post('/bulk/restore', [TimeEntryController::class, 'bulkRestore'])->name('bulk.restore');
-            Route::post('/import/preview', [TimeEntryController::class, 'importPreview'])->name('import.preview');
-            Route::post('/import/commit', [TimeEntryController::class, 'importCommit'])->name('import.commit');
-            Route::get('/export', [TimeEntryController::class, 'export'])->name('export');
             Route::post('/{id}/restore', [TimeEntryController::class, 'restore'])->name('restore');
             Route::delete('/{id}/force', [TimeEntryController::class, 'forceDelete'])->name('force-delete');
+
+            Route::post('/import', [TimeEntryController::class, 'import'])->name('import');
+            Route::post('/import/preview', [TimeEntryController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [TimeEntryController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [TimeEntryController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
 
             Route::get('/', [TimeEntryController::class, 'index'])->name('index');
             Route::get('/create', [TimeEntryController::class, 'create'])->name('create');
             Route::post('/', [TimeEntryController::class, 'store'])->name('store');
             Route::get('/{time_entry}', [TimeEntryController::class, 'show'])->name('show');
             Route::get('/{time_entry}/edit', [TimeEntryController::class, 'edit'])->name('edit');
-            Route::put('/{time_entry}', [TimeEntryController::class, 'update'])->name('update');
-            Route::patch('/{time_entry}', [TimeEntryController::class, 'update'])->name('patch');
+            Route::match(['put', 'patch'], '/{time_entry}', [TimeEntryController::class, 'update'])->name('update');
             Route::delete('/{time_entry}', [TimeEntryController::class, 'destroy'])->name('destroy');
         });
     });
