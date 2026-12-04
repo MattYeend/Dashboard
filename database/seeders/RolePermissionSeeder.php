@@ -2020,7 +2020,7 @@ class RolePermissionSeeder extends Seeder
             'view lessons',
             'view any quizzes',
             'view quizzes',
-             'view any question',
+            'view any question',
             'view question',
             'view any answer',
             'view answer',

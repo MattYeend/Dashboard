@@ -75,7 +75,7 @@ class TimeableTypeRegistryService
     {
         $class = $this->classFor($key);
 
-        return $class === null ? null : (new $class())->getMorphClass();
+        return $class === null ? null : (new $class)->getMorphClass();
     }
 
     /**
@@ -88,7 +88,7 @@ class TimeableTypeRegistryService
         }
 
         foreach (self::TYPES as $key => $class) {
-            if ($storedType === $class || $storedType === (new $class())->getMorphClass()) {
+            if ($storedType === $class || $storedType === (new $class)->getMorphClass()) {
                 return $key;
             }
         }

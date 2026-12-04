@@ -38,7 +38,7 @@ class TimeEntryFactory extends Factory
             'organisation_id' => Tenant::current()?->id,
             'user_id' => User::factory(),
             'timesheet_id' => null,
-            'timeable_type' => (new Task())->getMorphClass(),
+            'timeable_type' => (new Task)->getMorphClass(),
             'timeable_id' => Task::factory(),
             'entry_date' => CarbonImmutable::today()
                 ->subDays($this->faker->numberBetween(0, 28))
