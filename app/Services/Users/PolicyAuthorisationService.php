@@ -12,6 +12,13 @@ use Illuminate\Auth\Access\AuthorizationException;
 class PolicyAuthorisationService
 {
     /**
+     * Valid tier roles in normalised form.
+     *
+     * @var array<int, string>
+     */
+    private const TIERS = ['user', 'admin', 'super_admin'];
+
+    /**
      * Inject the required services into the policy authorisation service.
      */
     public function __construct(
@@ -97,6 +104,8 @@ class PolicyAuthorisationService
 
     /**
      * Determine whether the actor can delete the target user.
+     *
+     * Self-deletion is handled by the "delete own profile" permission.
      */
     public function canDelete(User $actor, User $target): bool
     {
@@ -106,7 +115,8 @@ class PolicyAuthorisationService
 
         return $actor->can('delete users')
             && $this->activeChecker->canBeModified($target)
-            && ($actor->is($target) || $this->sharesActiveOrganisation($actor, $target));
+            && ! $actor->is($target)
+            && $this->sharesActiveOrganisation($actor, $target);
     }
 
     /**
@@ -133,11 +143,33 @@ class PolicyAuthorisationService
         }
 
         return $actor->can('force delete users')
+            && ! $actor->is($target)
+            && $this->sharesActiveOrganisation($actor, $target)
             && $this->activeChecker->canUserPerformAction(
                 $actor,
                 'restoreOrForceDelete',
                 $target
             );
+    }
+
+    /**
+     * Determine whether the actor can start a bulk delete.
+     *
+     * Each target must still be authorised individually with canDelete().
+     */
+    public function canBulkDelete(User $actor): bool
+    {
+        return $actor->can('delete users');
+    }
+
+    /**
+     * Determine whether the actor can start a bulk restore.
+     *
+     * Each target must still be authorised individually with canRestore().
+     */
+    public function canBulkRestore(User $actor): bool
+    {
+        return $actor->can('restore users');
     }
 
     /**
@@ -193,6 +225,10 @@ class PolicyAuthorisationService
     ): void {
         if (! $actor->can('assign roles')) {
             throw new AuthorizationException('You are not permitted to assign roles.');
+        }
+
+        if ($actor->is($target)) {
+            throw new AuthorizationException('You cannot change your own roles.');
         }
 
         if ($this->targetOutranksActor($actor, $target)) {
@@ -260,7 +296,10 @@ class PolicyAuthorisationService
      */
     public function canViewOtherProfile(User $user, User $target): bool
     {
-        return $user->id !== $target->id && $user->can('view other profiles');
+        return ! $user->is($target)
+            && ! $this->targetOutranksActor($user, $target)
+            && $user->can('view other profiles')
+            && $this->sharesActiveOrganisation($user, $target);
     }
 
     /**
@@ -277,6 +316,10 @@ class PolicyAuthorisationService
         array $functionalRoles
     ): void {
         $tier = strtolower(str_replace(' ', '_', $tierRole));
+
+        if (! in_array($tier, self::TIERS, true)) {
+            throw new AuthorizationException("\"{$tierRole}\" is not a valid tier role.");
+        }
 
         if ($tier === 'super_admin' && ! $this->roleChecker->isSuperAdmin($actor)) {
             throw new AuthorizationException('Only a Super Admin can grant the Super Admin role.');
