@@ -716,6 +716,17 @@ class RolePermissionSeeder extends Seeder
             'force delete timesheet',
             'import timesheet',
             'export timesheet',
+
+            // Time entry management
+            'view any time entry',
+            'create time entry',
+            'view time entry',
+            'edit time entry',
+            'delete time entry',
+            'restore time entry',
+            'force delete time entry',
+            'import time entry',
+            'export time entry',
         ];
 
         foreach ($permissions as $permission) {
@@ -955,6 +966,8 @@ class RolePermissionSeeder extends Seeder
             'send invoices',
             'mark invoices as paid',
             'mark invoice as unpaid',
+            'view any invoice item',
+            'view invoice item',
             'create invoice item',
             'edit invoice item',
             'delete invoice item',
@@ -1446,6 +1459,8 @@ class RolePermissionSeeder extends Seeder
             'send invoices',
             'mark invoices as paid',
             'mark invoice as unpaid',
+            'view any invoice item',
+            'view invoice item',
             'create invoice item',
             'edit invoice item',
             'delete invoice item',
