@@ -35,7 +35,7 @@ describe('index', function () {
         $this->actingAs($this->superAdminUser())
             ->get('/time-entries')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('TimeEntries/Index')->has('timeEntries'));
+            ->assertInertia(fn (Assert $page) => $page->component('TimeEntries/Index', false)->has('timeEntries'));
     });
 
     test('guest is redirected to login', function () {
@@ -155,7 +155,7 @@ describe('store', function () {
     test('user without permission cannot create', function () {
         $task = Task::factory()->create();
 
-        $this->actingAs($this->normalUser())
+        $this->actingAs($this->userWithNoPermissions())
             ->postJson('/time-entries', timeEntryPayload($task))
             ->assertForbidden();
     });
