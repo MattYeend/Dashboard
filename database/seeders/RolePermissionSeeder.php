@@ -769,12 +769,6 @@ class RolePermissionSeeder extends Seeder
             'assign roles',
             'view any permissions',
             'view permissions',
-            'create permissions',
-            'edit permissions',
-            'delete permissions',
-            'restore permissions',
-            'force delete permissions',
-            'assign permissions',
             'view own profile',
             'edit own profile',
             'delete own profile',
@@ -1140,6 +1134,7 @@ class RolePermissionSeeder extends Seeder
             'edit product',
             'delete product',
             'restore product',
+            'force delete product',
             'import product',
             'export product',
             'view quote statuses',
@@ -1157,6 +1152,7 @@ class RolePermissionSeeder extends Seeder
             'edit quote',
             'delete quote',
             'restore quote',
+            'force delete quote',
             'import quote',
             'export quote',
             'send quote',
@@ -1187,6 +1183,7 @@ class RolePermissionSeeder extends Seeder
             'edit quote item',
             'delete quote item',
             'restore quote item',
+            'force delete quote item',
             'import quote item',
             'export quote item',
             'view campaign statuses',
@@ -1290,7 +1287,6 @@ class RolePermissionSeeder extends Seeder
             'export time entry',
         ];
         $admin->givePermissionTo($adminPermissions);
-        $admin->revokePermissionTo('view logs');
 
         // Manager role - can manage content and users but limited system access
         $manager = Role::firstOrCreate([
@@ -2779,5 +2775,13 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Campaign Segments');
         $this->command->info('- Campaigns');
         $this->command->info('- Email Suppressions');
+        $this->command->info('- Registration Interests');
+        $this->command->info('- Interaction Logs');
+        $this->command->info('- Project Statuses');
+        $this->command->info('- Projects');
+        $this->command->info('- Milestones');
+        $this->command->info('- Timesheet Statuses');
+        $this->command->info('- Timesheets');
+        $this->command->info('- Time Entries');
     }
 }
