@@ -99,6 +99,8 @@ class DatabaseSeeder extends Seeder
             LabelSeeder::class,
             TicketSeeder::class,
 
+            TimeEntrySeeder::class,
+
             ActivitySeeder::class,
             InteractionLogSeeder::class,
 
