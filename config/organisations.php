@@ -53,6 +53,7 @@ use App\Models\TaskStatus;
 use App\Models\Ticket;
 use App\Models\TicketPriority;
 use App\Models\TicketStatus;
+use App\Models\TimeEntry;
 use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 
@@ -100,6 +101,7 @@ return [
         QuoteStatus::class,
         Project::class,
         ProjectStatus::class,
+        TimeEntry::class,
         Timesheet::class,
         TimesheetStatus::class,
         Milestone::class,
