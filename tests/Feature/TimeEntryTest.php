@@ -238,4 +238,20 @@ describe('delete and restore', function () {
 
         expect(TimeEntry::find($timeEntry->id))->toBeNull();
     });
+
+    test('an entry cannot be restored if it would take the user over 24 hours in a day', function () {
+        $admin = $this->superAdminUser();
+
+        $deleted = TimeEntry::factory()->forUser($admin)->create(['entry_date' => '2026-11-18', 'duration_minutes' => 60]);
+        $deleted->delete();
+
+        TimeEntry::factory()->forUser($admin)->create(['entry_date' => '2026-11-18', 'duration_minutes' => 1400]);
+
+        $this->actingAs($admin)
+            ->postJson("/time-entries/{$deleted->id}/restore")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('duration_minutes');
+
+        expect(TimeEntry::find($deleted->id))->toBeNull();
+    });
 });
