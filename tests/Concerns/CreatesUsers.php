@@ -41,7 +41,7 @@ trait CreatesUsers
 
         $user = User::factory()->create();
 
-        $organisation->users()->attach($user);
+        $organisation->addActiveMember($user->id);
 
         setPermissionsTeamId($organisation->id);
 
@@ -86,7 +86,7 @@ trait CreatesUsers
 
         $user = User::factory()->create();
 
-        $organisation->users()->attach($user);
+        $organisation->addActiveMember($user->id);
 
         setPermissionsTeamId($organisation->id);
 
