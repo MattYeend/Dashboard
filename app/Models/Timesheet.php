@@ -10,9 +10,11 @@ use Carbon\CarbonImmutable;
 use Database\Factories\TimesheetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -40,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property-read User|null $user
  * @property-read User|null $approver
  * @property-read TimesheetStatus|null $status
+ * @property-read Collection<int, TimeEntry> $entries
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
@@ -102,6 +105,16 @@ class Timesheet extends Model implements Auditable
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Get the time entries that make up this timesheet.
+     *
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function entries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class, 'timesheet_id');
     }
 
     /**
