@@ -296,7 +296,8 @@ class PolicyAuthorisationService
     /**
      * Determine whether the target user outranks the acting user.
      *
-     * A Super Admin cannot be managed by anyone other than another Super Admin.
+     * A Super Admin can only be managed by another Super Admin, and an
+     * Admin can only be managed by an Admin or Super Admin.
      */
     private function targetOutranksActor(User $actor, User $target): bool
     {
@@ -304,7 +305,11 @@ class PolicyAuthorisationService
             return false;
         }
 
-        return $this->roleChecker->isSuperAdmin($target);
+        if ($this->roleChecker->isAdmin($actor)) {
+            return $this->roleChecker->isSuperAdmin($target);
+        }
+
+        return $this->roleChecker->isAdmin($target);
     }
 
     /**
