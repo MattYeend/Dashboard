@@ -6,6 +6,7 @@ namespace App\Services\TimeEntries;
 
 use App\Models\TimeEntry;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class TimeEntryLimitService
@@ -37,9 +38,12 @@ class TimeEntryLimitService
      */
     public function minutesLogged(int $userId, string $date, ?int $ignoreId = null): int
     {
+        $day = Carbon::parse($date);
+
         return (int) TimeEntry::query()
             ->where('user_id', $userId)
-            ->where('entry_date', $date)
+            ->where('entry_date', '>=', $day->toDateString())
+            ->where('entry_date', '<', $day->copy()->addDay()->toDateString())
             ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
             ->sum('duration_minutes');
     }
