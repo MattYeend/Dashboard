@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\TimeEntries;
 
+use App\Models\TimeEntry;
 use App\Services\TimeEntries\TimeableTypeRegistryService;
 use App\Services\TimeEntries\TimeEntryLimitService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateTimeEntryRequest extends FormRequest
 {
@@ -61,6 +64,50 @@ class UpdateTimeEntryRequest extends FormRequest
             'duration_minutes.integer' => 'The duration must be a whole number of minutes.',
             'duration_minutes.min' => 'The duration must be at least 1 minute.',
             'duration_minutes.max' => 'The duration must not be more than 1440 minutes (24 hours).',
+        ];
+    }
+
+        /**
+     * Get the after-validation hooks for the request.
+     *
+     * Fast-fail check only. The authoritative, race-safe check runs
+     * inside the ManagementService transaction.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                if (! $this->hasAny(['entry_date', 'duration_minutes'])) {
+                    return;
+                }
+
+                /** @var TimeEntry $timeEntry */
+                $timeEntry = $this->route('time_entry');
+
+                $date = $this->has('entry_date')
+                    ? $this->date('entry_date')->toDateString()
+                    : Carbon::parse($timeEntry->entry_date)->toDateString();
+
+                $minutes = $this->has('duration_minutes')
+                    ? $this->integer('duration_minutes')
+                    : (int) $timeEntry->duration_minutes;
+
+                $limits = app(TimeEntryLimitService::class);
+                $userId = (int) $timeEntry->user_id;
+
+                if ($limits->exceedsDailyLimit($userId, $date, $minutes, $timeEntry->id)) {
+                    $validator->errors()->add(
+                        'duration_minutes',
+                        $limits->limitMessage($userId, $date, $timeEntry->id),
+                    );
+                }
+            },
         ];
     }
 

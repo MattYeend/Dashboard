@@ -186,6 +186,22 @@ describe('update', function () {
 
         expect($timeEntry->fresh()->duration_minutes)->toBe(60);
     });
+
+    test('an update cannot take the user over 24 hours in a day', function () {
+        $admin = $this->superAdminUser();
+
+        TimeEntry::factory()->forUser($admin)->create(['entry_date' => '2026-11-18', 'duration_minutes' => 1380]);
+        $timeEntry = TimeEntry::factory()->forUser($admin)->create(['entry_date' => '2026-11-18', 'duration_minutes' => 30]);
+
+        $this->actingAs($admin)
+            ->putJson("/time-entries/{$timeEntry->id}", ['duration_minutes' => 90])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('duration_minutes');
+
+        $this->actingAs($admin)
+            ->putJson("/time-entries/{$timeEntry->id}", ['duration_minutes' => 60])
+            ->assertSuccessful();
+    });
 });
 
 describe('delete and restore', function () {
