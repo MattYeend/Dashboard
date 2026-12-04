@@ -76,6 +76,7 @@ use App\Http\Controllers\TaskStatusController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketPriorityController;
 use App\Http\Controllers\TicketStatusController;
+use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\TimesheetStatusController;
 use App\Http\Controllers\UserController;
@@ -1509,6 +1510,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{timesheet}/edit', [TimesheetController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{timesheet}', [TimesheetController::class, 'update'])->name('update');
             Route::delete('/{timesheet}', [TimesheetController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('time-entries')->name('time-entries.')->group(function () {
+            Route::post('/bulk/delete', [TimeEntryController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [TimeEntryController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/import/preview', [TimeEntryController::class, 'importPreview'])->name('import.preview');
+            Route::post('/import/commit', [TimeEntryController::class, 'importCommit'])->name('import.commit');
+            Route::get('/export', [TimeEntryController::class, 'export'])->name('export');
+            Route::post('/{id}/restore', [TimeEntryController::class, 'restore'])->name('restore');
+            Route::delete('/{id}/force', [TimeEntryController::class, 'forceDelete'])->name('force-delete');
+
+            Route::get('/', [TimeEntryController::class, 'index'])->name('index');
+            Route::get('/create', [TimeEntryController::class, 'create'])->name('create');
+            Route::post('/', [TimeEntryController::class, 'store'])->name('store');
+            Route::get('/{time_entry}', [TimeEntryController::class, 'show'])->name('show');
+            Route::get('/{time_entry}/edit', [TimeEntryController::class, 'edit'])->name('edit');
+            Route::put('/{time_entry}', [TimeEntryController::class, 'update'])->name('update');
+            Route::patch('/{time_entry}', [TimeEntryController::class, 'update'])->name('patch');
+            Route::delete('/{time_entry}', [TimeEntryController::class, 'destroy'])->name('destroy');
         });
     });
 });
