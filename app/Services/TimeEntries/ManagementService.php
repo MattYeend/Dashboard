@@ -9,6 +9,9 @@ use App\Http\Requests\TimeEntries\StoreTimeEntryRequest;
 use App\Http\Requests\TimeEntries\UpdateTimeEntryRequest;
 use App\Models\TimeEntry;
 use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ManagementService
@@ -24,6 +27,7 @@ class ManagementService
         protected readonly ImporterService $importer,
         protected readonly ExporterService $exporter,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly TimeEntryLimitService $limits,
     ) {}
 
     /**
@@ -32,10 +36,21 @@ class ManagementService
     public function store(
         StoreTimeEntryRequest $request
     ): TimeEntry {
-        return $this->creator->create(
-            $request->validated(),
-            $request->user()->id
-        );
+        $userId = (int) $request->user()->id;
+        $validated = $request->validated();
+
+        return DB::transaction(function () use ($validated, $userId): TimeEntry {
+            // Must be the first read in the transaction.
+            $this->limits->lockUser($userId);
+
+            $this->limits->assertWithinDailyLimit(
+                $userId,
+                Carbon::parse($validated['entry_date'])->toDateString(),
+                (int) $validated['duration_minutes'],
+            );
+
+            return $this->creator->create($validated, $userId);
+        }, 3);
     }
 
     /**
@@ -45,11 +60,25 @@ class ManagementService
         UpdateTimeEntryRequest $request,
         TimeEntry $timeEntry
     ): TimeEntry {
-        return $this->updater->update(
-            $timeEntry,
-            $request->validated(),
-            $request->user()->id
-        );
+        $validated = $request->validated();
+        $actorId = (int) $request->user()->id;
+
+        return DB::transaction(function () use ($timeEntry, $validated, $actorId): TimeEntry {
+            $this->limits->lockUser((int) $timeEntry->user_id);
+
+            $timeEntry->refresh();
+
+            if (array_key_exists('entry_date', $validated) || array_key_exists('duration_minutes', $validated)) {
+                $this->limits->assertWithinDailyLimit(
+                    (int) $timeEntry->user_id,
+                    Carbon::parse($validated['entry_date'] ?? $timeEntry->entry_date)->toDateString(),
+                    (int) ($validated['duration_minutes'] ?? $timeEntry->duration_minutes),
+                    $timeEntry->id,
+                );
+            }
+
+            return $this->updater->update($timeEntry, $validated, $actorId);
+        }, 3);
     }
 
     /**
@@ -71,7 +100,7 @@ class ManagementService
     ): TimeEntry {
         $timeEntry = TimeEntry::withTrashed()->findOrFail($id);
 
-        return $this->restorer->restore($timeEntry, $actor->id);
+        return $this->restoreWithinDailyLimit($timeEntry, (int) $actor->id);
     }
 
     /**
@@ -108,7 +137,14 @@ class ManagementService
         foreach ($timeEntries as $timeEntry) {
             /** @var TimeEntry $timeEntry */
             $authoriseCallback($timeEntry);
-            $this->restorer->restore($timeEntry, $actor->id);
+
+            try {
+                $this->restoreWithinDailyLimit($timeEntry, (int) $actor->id);
+            } catch (ValidationException) {
+                // The owner's day is full, so this entry stays deleted and is reported as skipped.
+                continue;
+            }
+
             $restored[] = $timeEntry->id;
         }
 
@@ -190,5 +226,27 @@ class ManagementService
     public function importer(): ImporterService
     {
         return $this->importer;
+    }
+
+    /**
+     * Restore an entry, refusing it if the owner's day would exceed 24 hours.
+     *
+     * @throws ValidationException
+     */
+    private function restoreWithinDailyLimit(TimeEntry $timeEntry, int $actorId): TimeEntry
+    {
+        return DB::transaction(function () use ($timeEntry, $actorId): TimeEntry {
+            $this->limits->lockUser((int) $timeEntry->user_id);
+
+            $timeEntry->refresh();
+
+            $this->limits->assertWithinDailyLimit(
+                (int) $timeEntry->user_id,
+                Carbon::parse($timeEntry->entry_date)->toDateString(),
+                (int) $timeEntry->duration_minutes,
+            );
+
+            return $this->restorer->restore($timeEntry, $actorId);
+        }, 3);
     }
 }
