@@ -63,6 +63,7 @@ export * from './task-status';
 export * from './ticket';
 export * from './ticket-priority';
 export * from './ticket-status';
+export * from './time-entry';
 export * from './timesheet';
 export * from './timesheet-status';
 export * from './ui';
