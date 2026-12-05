@@ -72,6 +72,10 @@ class QueryService
 
         return array_merge(
             ['timeEntry' => $this->formatterService->format($timeEntry)],
+            [
+                'canEdit' => $user->can('update', $timeEntry),
+                'canDelete' => $user->can('delete', $timeEntry),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
