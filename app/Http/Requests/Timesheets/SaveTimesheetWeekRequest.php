@@ -71,10 +71,10 @@ class SaveTimesheetWeekRequest extends FormRequest
     protected function rowsRules(): array
     {
         return [
-            'present', 
-            'array', 
-            'max:100'
-            ];
+            'present',
+            'array',
+            'max:100',
+        ];
     }
 
     /**
@@ -85,12 +85,12 @@ class SaveTimesheetWeekRequest extends FormRequest
     protected function typeRules(): array
     {
         return [
-            'required', 
-            'string', 
+            'required',
+            'string',
             Rule::in(
                 TimeableTypeRegistryService::keysList()
-                )
-                ];
+            ),
+        ];
     }
 
     /**
@@ -103,9 +103,9 @@ class SaveTimesheetWeekRequest extends FormRequest
     protected function idRules(): array
     {
         return [
-            'required', 
-            'integer', 
-            'min:1'
+            'required',
+            'integer',
+            'min:1',
         ];
     }
 
@@ -117,9 +117,9 @@ class SaveTimesheetWeekRequest extends FormRequest
     protected function cellsRules(): array
     {
         return [
-            'required', 
-            'array', 
-            'max:7'
+            'required',
+            'array',
+            'max:7',
         ];
     }
 
@@ -131,10 +131,10 @@ class SaveTimesheetWeekRequest extends FormRequest
     protected function cellRules(): array
     {
         return [
-            'nullable', 
-            'integer', 
-            'min:0', 
-            'max:'.TimeEntryLimitService::MAX_MINUTES
+            'nullable',
+            'integer',
+            'min:0',
+            'max:'.TimeEntryLimitService::MAX_MINUTES,
         ];
     }
 }

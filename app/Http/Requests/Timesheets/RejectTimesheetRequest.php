@@ -52,9 +52,9 @@ class RejectTimesheetRequest extends FormRequest
     protected function rejectionReasonRules(): array
     {
         return [
-            'required', 
-            'string', 
-            'max:2000'
-            ];
+            'required',
+            'string',
+            'max:2000',
+        ];
     }
 }

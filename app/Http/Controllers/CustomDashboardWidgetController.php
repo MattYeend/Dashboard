@@ -54,7 +54,7 @@ class CustomDashboardWidgetController extends Controller
         CustomDashboardWidget $customDashboardWidget
     ): JsonResponse {
         $widget = $this->management->update(
-            $request, 
+            $request,
             $customDashboardWidget
         );
 
@@ -68,14 +68,13 @@ class CustomDashboardWidgetController extends Controller
      * dedicated form request to carry the check.
      */
     public function destroy(
-        Request $request, 
+        Request $request,
         CustomDashboardWidget $customDashboardWidget
-        ): JsonResponse
-    {
+    ): JsonResponse {
         abort_unless(
-            $customDashboardWidget->user_id === $request->user()->id, 
+            $customDashboardWidget->user_id === $request->user()->id,
             403
-            );
+        );
 
         $this->management->destroy($customDashboardWidget);
 
