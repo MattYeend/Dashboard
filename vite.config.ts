@@ -52,8 +52,24 @@ export default defineConfig({
             host: 'dashboard.test',
         },
     },
-    build: {
-        rollupOptions: {
+        build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'vendor-reka',
+                            tags: ['$initial'],
+                            test: /node_modules[\\/](reka-ui|@floating-ui)[\\/]/,
+                        },
+                        {
+                            name: 'vendor-inertia',
+                            tags: ['$initial'],
+                            test: /node_modules[\\/](@inertiajs|axios|es-toolkit|laravel-precognition)[\\/]/,
+                        },
+                    ],
+                },
+            },
             onwarn(warning, warn) {
                 if (warning.code === 'INVALID_ANNOTATION') return;
                 warn(warning);
