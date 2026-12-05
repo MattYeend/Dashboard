@@ -113,9 +113,7 @@ function onItemChange(id: string): void {
             >
                 <SelectTrigger id="timeable_id" class="mt-1 w-full">
                     <SelectValue
-                        :placeholder="
-                            loading ? 'Loading…' : 'Select work item'
-                        "
+                        :placeholder="loading ? 'Loading…' : 'Select work item'"
                     />
                 </SelectTrigger>
                 <SelectContent>

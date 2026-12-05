@@ -67,9 +67,9 @@ function onCancel(): void {
         <div v-if="!preview" class="space-y-4">
             <p class="text-sm text-gray-400">
                 Required columns: timeable_type (task, project or ticket),
-                timeable_id, entry_date (YYYY-MM-DD), duration_minutes.
-                Optional columns: description, is_billable. Each row is created
-                for the signed-in user.
+                timeable_id, entry_date (YYYY-MM-DD), duration_minutes. Optional
+                columns: description, is_billable. Each row is created for the
+                signed-in user.
             </p>
             <Input type="file" accept=".csv,.txt" @change="onFileChange" />
             <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
