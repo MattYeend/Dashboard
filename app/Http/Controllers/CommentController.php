@@ -40,17 +40,28 @@ class CommentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Comment::class);
+        $this->authorize(
+            'viewAny',
+            Comment::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
             $request->only([
-                'search', 'sort_by', 'sort_direction', 'trashed',
-                'per_page', 'commentable_type', 'commentable_id',
+                'search',
+                'sort_by',
+                'sort_direction',
+                'trashed',
+                'per_page',
+                'commentable_type',
+                'commentable_id',
             ])
         );
 
-        return Inertia::render('Comments/Index', $data);
+        return Inertia::render(
+            'Comments/Index',
+            $data
+        );
     }
 
     /**
@@ -62,14 +73,19 @@ class CommentController extends Controller
         Comment $comment,
         Request $request
     ): Response {
-        $this->authorize('view', $comment);
+        $this->authorize(
+            'view',
+            $comment
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $comment
         );
 
-        return Inertia::render('Comments/Show', $data);
+        return Inertia::render(
+            'Comments/Show',
+            $data);
     }
 
     /**
@@ -93,9 +109,14 @@ class CommentController extends Controller
      *
      * Authorisation is handled upstream by UpdateCommentRequest.
      */
-    public function update(UpdateCommentRequest $request, Comment $comment): JsonResponse|RedirectResponse
-    {
-        $comment = $this->management->update($request, $comment);
+    public function update(
+        UpdateCommentRequest $request,
+        Comment $comment
+    ): JsonResponse|RedirectResponse {
+        $comment = $this->management->update(
+            $request,
+            $comment
+        );
 
         if ($request->wantsJson()) {
             return response()->json($comment);
@@ -109,11 +130,19 @@ class CommentController extends Controller
      *
      * Authorises via the 'delete' policy before proceeding.
      */
-    public function destroy(Comment $comment, Request $request): JsonResponse|RedirectResponse
-    {
-        $this->authorize('delete', $comment);
+    public function destroy(
+        Comment $comment,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'delete',
+            $comment
+        );
 
-        $this->management->destroy($comment, $request->user());
+        $this->management->destroy(
+            $comment,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -130,13 +159,20 @@ class CommentController extends Controller
      *
      * Authorises via the 'restore' policy before proceeding.
      */
-    public function restore(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $comment = Comment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $comment);
+        $this->authorize(
+            'restore',
+            $comment);
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -150,13 +186,21 @@ class CommentController extends Controller
      *
      * Authorises via the 'forceDelete' policy before proceeding.
      */
-    public function forceDelete(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $comment = Comment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $comment);
+        $this->authorize(
+            'forceDelete',
+            $comment
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -172,7 +216,10 @@ class CommentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Comment::class);
+        $this->authorize(
+            'bulkDelete',
+            Comment::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->input('ids'),
@@ -194,7 +241,10 @@ class CommentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Comment::class);
+        $this->authorize(
+            'bulkRestore',
+            Comment::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -232,7 +282,10 @@ class CommentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Comment::class);
+        $this->authorize(
+            'export',
+            Comment::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -250,11 +303,19 @@ class CommentController extends Controller
      * Authorises via the 'view' policy on the comment itself, since
      * liking a comment requires being able to see it.
      */
-    public function like(Comment $comment, Request $request): RedirectResponse
-    {
-        $this->authorize('view', $comment);
+    public function like(
+        Comment $comment,
+        Request $request
+    ): RedirectResponse {
+        $this->authorize(
+            'view',
+            $comment
+        );
 
-        $this->management->like($comment, $request->user());
+        $this->management->like(
+            $comment,
+            $request->user()
+        );
 
         return back();
     }
@@ -265,11 +326,19 @@ class CommentController extends Controller
      * Authorises via the 'view' policy on the comment itself, since
      * unliking a comment requires being able to see it.
      */
-    public function unlike(Comment $comment, Request $request): RedirectResponse
-    {
-        $this->authorize('view', $comment);
+    public function unlike(
+        Comment $comment,
+        Request $request
+    ): RedirectResponse {
+        $this->authorize(
+            'view',
+            $comment
+        );
 
-        $this->management->unlike($comment, $request->user());
+        $this->management->unlike(
+            $comment,
+            $request->user()
+        );
 
         return back();
     }
@@ -295,9 +364,18 @@ class CommentController extends Controller
     public function importPreview(ImportCommentRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -307,10 +385,18 @@ class CommentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Comment::class);
+        $this->authorize(
+            'import',
+            Comment::class
+        );
 
         $request->validate(['token' => ['required', 'uuid']]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        return response()->json(
+            $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            )
+        );
     }
 }
