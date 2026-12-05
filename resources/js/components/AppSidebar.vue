@@ -229,6 +229,7 @@ const navGroups: NavGroup[] = [
                 icon: Clock,
                 children: [
                     { title: 'All Timesheets', href: '/timesheets' },
+                    { title: 'Time Entries', href: '/time-entries' },
                     {
                         title: 'Timesheet Statuses',
                         href: '/timesheet-statuses',
