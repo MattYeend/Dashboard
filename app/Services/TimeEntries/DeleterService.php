@@ -22,38 +22,49 @@ class DeleterService
         protected readonly DeleteResource $deleteResource,
         protected readonly ActiveCheckerService $activeChecker,
         protected readonly TimesheetLinkService $timesheetLink,
+        protected readonly TimeEntryLimitService $limitService,
     ) {}
 
     /**
      * Soft delete a time entry.
+     *
+     * The owner is locked and the timesheet re-read, so a delete cannot slip
+     * in while that timesheet is being submitted.
      *
      * @throws AuthorizationException
      * @throws \Exception
      */
     public function delete(TimeEntry $timeEntry, int $deletedBy, ?User $actor = null): bool
     {
-        $this->assertDeletable($timeEntry);
-
         $actor ??= User::findOrFail($deletedBy);
 
-        $deleted = $this->deleteResource->handle(
-            $timeEntry,
-            function (TimeEntry $timeEntry) use ($actor, $deletedBy): void {
-                $timeEntry->deleted_by = $deletedBy;
-                $timeEntry->deleted_at = now();
-                $timeEntry->save();
+        return DB::transaction(function () use ($timeEntry, $deletedBy, $actor): bool {
+            if ($timeEntry->user_id !== null) {
+                $this->limitService->lockUser($timeEntry->user_id);
+            }
 
-                $this->auditLogService->record(
-                    Log::ACTION_DELETE_TIME_ENTRY,
-                    $actor,
-                    $timeEntry,
-                    ['before' => $this->auditLogService->snapshot($timeEntry)],
-                );
-            });
+            $timeEntry->unsetRelation('timesheet');
+            $this->assertDeletable($timeEntry);
 
-        $this->timesheetLink->recalculate($timeEntry->timesheet_id);
+            $deleted = $this->deleteResource->handle(
+                $timeEntry,
+                function (TimeEntry $timeEntry) use ($actor, $deletedBy): void {
+                    $timeEntry->deleted_by = $deletedBy;
+                    $timeEntry->deleted_at = now();
+                    $timeEntry->save();
 
-        return $deleted;
+                    $this->auditLogService->record(
+                        Log::ACTION_DELETE_TIME_ENTRY,
+                        $actor,
+                        $timeEntry,
+                        ['before' => $this->auditLogService->snapshot($timeEntry)],
+                    );
+                });
+
+            $this->timesheetLink->recalculate($timeEntry->timesheet_id);
+
+            return $deleted;
+        });
     }
 
     /**

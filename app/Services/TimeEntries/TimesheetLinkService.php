@@ -45,6 +45,40 @@ class TimesheetLinkService
     }
 
     /**
+     * Link the owner's entries dated within the timesheet's week, unlink any
+     * that fall outside it, then refresh the total.
+     *
+     * Covers time logged before the timesheet existed and a changed week.
+     */
+    public function syncTimesheet(Timesheet $timesheet): void
+    {
+        if ($timesheet->user_id === null) {
+            return;
+        }
+
+        $from = $timesheet->week_start->toDateString();
+        $until = $timesheet->week_start->addDays(7)->toDateString();
+
+        TimeEntry::query()
+            ->where('timesheet_id', $timesheet->id)
+            ->where(fn ($query) => $query
+                ->where('entry_date', '<', $from)
+                ->orWhere('entry_date', '>=', $until))
+            ->update(['timesheet_id' => null]);
+
+        TimeEntry::query()
+            ->where('user_id', $timesheet->user_id)
+            ->where('entry_date', '>=', $from)
+            ->where('entry_date', '<', $until)
+            ->where(fn ($query) => $query
+                ->whereNull('timesheet_id')
+                ->orWhere('timesheet_id', '!=', $timesheet->id))
+            ->update(['timesheet_id' => $timesheet->id]);
+
+        $this->recalculate($timesheet->id);
+    }
+
+    /**
      * Set the timesheet total to the sum of its active entries.
      */
     public function recalculate(?int $timesheetId): void

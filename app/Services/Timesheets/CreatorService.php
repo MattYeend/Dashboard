@@ -10,6 +10,7 @@ use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\TimeEntries\TimesheetLinkService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,7 @@ class CreatorService
         protected readonly AuditLogService $auditLogService,
         protected readonly CreateResource $createResource,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly TimesheetLinkService $timesheetLink,
     ) {}
 
     /**
@@ -59,6 +61,10 @@ class CreatorService
                 } catch (UniqueConstraintViolationException) {
                     throw $this->weekTaken($timesheetData['week_start']);
                 }
+
+                // Adopt time already logged for this week.
+                $this->timesheetLink->syncTimesheet($newTimesheet);
+                $newTimesheet->refresh();
 
                 $this->auditLogService->record(
                     Log::ACTION_CREATE_TIMESHEET,

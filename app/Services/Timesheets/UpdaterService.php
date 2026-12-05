@@ -9,6 +9,7 @@ use App\Models\Log;
 use App\Models\Timesheet;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\TimeEntries\TimesheetLinkService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,7 @@ class UpdaterService
         protected readonly AuditLogService $auditLogService,
         protected readonly UpdateResource $updateResource,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly TimesheetLinkService $timesheetLink,
     ) {}
 
     /**
@@ -62,6 +64,9 @@ class UpdaterService
                         $timesheet->forceFill([
                             'updated_by' => $updatedBy,
                         ])->save();
+
+                        // The week may have changed, so relink its entries.
+                        $this->timesheetLink->syncTimesheet($timesheet);
 
                         $fresh = $timesheet->fresh();
 
