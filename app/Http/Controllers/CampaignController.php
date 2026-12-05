@@ -46,7 +46,10 @@ class CampaignController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Campaign::class);
+        $this->authorize(
+            'viewAny',
+            Campaign::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -59,7 +62,10 @@ class CampaignController extends Controller
             ])
         );
 
-        return Inertia::render('Campaigns/Index', $data);
+        return Inertia::render(
+            'Campaigns/Index',
+            $data
+        );
     }
 
     /**
@@ -69,7 +75,10 @@ class CampaignController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Campaign::class);
+        $this->authorize(
+            'create',
+            Campaign::class
+        );
 
         return Inertia::render(
             'Campaigns/Create',
@@ -105,7 +114,10 @@ class CampaignController extends Controller
         Campaign $campaign,
         Request $request
     ): Response {
-        $this->authorize('view', $campaign);
+        $this->authorize(
+            'view',
+            $campaign
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -115,7 +127,10 @@ class CampaignController extends Controller
             ['canEdit' => $request->user()->can('update', $campaign)],
         );
 
-        return Inertia::render('Campaigns/Show', $data);
+        return Inertia::render(
+            'Campaigns/Show',
+            $data
+        );
     }
 
     /**
@@ -127,7 +142,10 @@ class CampaignController extends Controller
         Campaign $campaign,
         Request $request
     ): Response {
-        $this->authorize('update', $campaign);
+        $this->authorize(
+            'update',
+            $campaign
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -137,7 +155,10 @@ class CampaignController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render('Campaigns/Edit', $data);
+        return Inertia::render(
+            'Campaigns/Edit',
+            $data
+        );
     }
 
     /**
@@ -150,7 +171,10 @@ class CampaignController extends Controller
         UpdateCampaignRequest $request,
         Campaign $campaign
     ): JsonResponse|RedirectResponse {
-        $campaign = $this->management->update($request, $campaign);
+        $campaign = $this->management->update(
+            $request,
+            $campaign
+        );
 
         if ($request->wantsJson()) {
             return response()->json($campaign);
@@ -170,9 +194,15 @@ class CampaignController extends Controller
         Request $request,
         Campaign $campaign
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $campaign);
+        $this->authorize(
+            'delete',
+            $campaign
+        );
 
-        $this->management->destroy($campaign, $request->user());
+        $this->management->destroy(
+            $campaign,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -195,9 +225,15 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaign = Campaign::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $campaign);
+        $this->authorize(
+            'restore',
+            $campaign
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -219,9 +255,15 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaign = Campaign::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $campaign);
+        $this->authorize(
+            'forceDelete',
+            $campaign
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -239,7 +281,10 @@ class CampaignController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Campaign::class);
+        $this->authorize(
+            'bulkDelete',
+            Campaign::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -253,7 +298,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('success', count($result['deleted']).' campaigns deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' campaigns deleted.'
+            );
     }
 
     /**
@@ -263,7 +311,10 @@ class CampaignController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Campaign::class);
+        $this->authorize(
+            'bulkRestore',
+            Campaign::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -277,7 +328,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('success', count($result['restored']).' campaigns restored.');
+            ->with(
+                'success',
+                count($result['restored']).' campaigns restored.'
+            );
     }
 
     /**
@@ -305,7 +359,10 @@ class CampaignController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Campaign::class);
+        $this->authorize(
+            'export',
+            Campaign::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -324,9 +381,18 @@ class CampaignController extends Controller
     public function importPreview(ImportCampaignRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            )]
+        );
     }
 
     /**
@@ -336,7 +402,10 @@ class CampaignController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Campaign::class);
+        $this->authorize(
+            'import',
+            Campaign::class
+        );
 
         $request->validate(['token' => ['required', 'uuid']]);
 
@@ -382,7 +451,11 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authorize('pause', $campaign);
 
-        return $this->transition($request, fn () => $action->execute($campaign), 'Campaign paused.');
+        return $this->transition(
+            $request,
+            fn () => $action->execute($campaign),
+            'Campaign paused.'
+        );
     }
 
     /**
@@ -397,7 +470,11 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authorize('resume', $campaign);
 
-        return $this->transition($request, fn () => $action->execute($campaign), 'Campaign resumed.');
+        return $this->transition(
+            $request,
+            fn () => $action->execute($campaign),
+            'Campaign resumed.'
+        );
     }
 
     /**
@@ -412,7 +489,11 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authorize('cancel', $campaign);
 
-        return $this->transition($request, fn () => $action->execute($campaign), 'Campaign cancelled.');
+        return $this->transition(
+            $request,
+            fn () => $action->execute($campaign),
+            'Campaign cancelled.'
+        );
     }
 
     /**

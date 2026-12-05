@@ -40,7 +40,10 @@ class AddressController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Address::class);
+        $this->authorize(
+            'viewAny',
+            Address::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +56,10 @@ class AddressController extends Controller
             ])
         );
 
-        return Inertia::render('Addresses/Index', $data);
+        return Inertia::render(
+            'Addresses/Index',
+            $data
+        );
     }
 
     /**
@@ -63,11 +69,17 @@ class AddressController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Address::class);
+        $this->authorize(
+            'create',
+            Address::class
+        );
 
         $data = $this->query->getFormData();
 
-        return Inertia::render('Addresses/Create', $data);
+        return Inertia::render(
+            'Addresses/Create',
+            $data
+        );
     }
 
     /**
@@ -86,7 +98,10 @@ class AddressController extends Controller
             return response()->json($address, 201);
         }
 
-        return redirect()->route('addresses.show', $address->id);
+        return redirect()->route(
+            'addresses.show',
+            $address->id
+        );
     }
 
     /**
@@ -100,14 +115,20 @@ class AddressController extends Controller
         Address $address,
         Request $request
     ): Response {
-        $this->authorize('view', $address);
+        $this->authorize(
+            'view',
+            $address
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $address
         );
 
-        return Inertia::render('Addresses/Show', $data);
+        return Inertia::render(
+            'Addresses/Show',
+            $data
+        );
     }
 
     /**
@@ -119,14 +140,20 @@ class AddressController extends Controller
         Address $address,
         Request $request
     ): Response {
-        $this->authorize('update', $address);
+        $this->authorize(
+            'update',
+            $address
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $address
         );
 
-        return Inertia::render('Addresses/Edit', $data);
+        return Inertia::render(
+            'Addresses/Edit',
+            $data
+        );
     }
 
     /**
@@ -142,13 +169,19 @@ class AddressController extends Controller
         UpdateAddressRequest $request,
         Address $address
     ): JsonResponse|RedirectResponse {
-        $address = $this->management->update($request, $address);
+        $address = $this->management->update(
+            $request,
+            $address
+        );
 
         if ($request->wantsJson()) {
             return response()->json($address);
         }
 
-        return redirect()->route('addresses.show', $address->id);
+        return redirect()->route(
+            'addresses.show',
+            $address->id
+        );
     }
 
     /**
@@ -165,7 +198,10 @@ class AddressController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authorize('delete', $address);
 
-        $this->management->destroy($address, $request->user());
+        $this->management->destroy(
+            $address,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -324,9 +360,18 @@ class AddressController extends Controller
     public function importPreview(ImportAddressRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -340,6 +385,11 @@ class AddressController extends Controller
 
         $request->validate(['token' => ['required', 'uuid']]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        return response()->json(
+            $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            )
+        );
     }
 }

@@ -39,7 +39,10 @@ class CampaignSegmentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', CampaignSegment::class);
+        $this->authorize(
+            'viewAny',
+            CampaignSegment::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -52,7 +55,10 @@ class CampaignSegmentController extends Controller
             ])
         );
 
-        return Inertia::render('CampaignSegments/Index', $data);
+        return Inertia::render(
+            'CampaignSegments/Index',
+            $data
+        );
     }
 
     /**
@@ -62,7 +68,10 @@ class CampaignSegmentController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', CampaignSegment::class);
+        $this->authorize(
+            'create',
+            CampaignSegment::class
+        );
 
         return Inertia::render(
             'CampaignSegments/Create',
@@ -97,7 +106,10 @@ class CampaignSegmentController extends Controller
         CampaignSegment $campaignSegment,
         Request $request
     ): Response {
-        $this->authorize('view', $campaignSegment);
+        $this->authorize(
+            'view',
+            $campaignSegment
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -107,7 +119,10 @@ class CampaignSegmentController extends Controller
             ['canEdit' => $request->user()->can('update', $campaignSegment)],
         );
 
-        return Inertia::render('CampaignSegments/Show', $data);
+        return Inertia::render(
+            'CampaignSegments/Show',
+            $data
+        );
     }
 
     /**
@@ -119,7 +134,10 @@ class CampaignSegmentController extends Controller
         CampaignSegment $campaignSegment,
         Request $request
     ): Response {
-        $this->authorize('update', $campaignSegment);
+        $this->authorize(
+            'update',
+            $campaignSegment
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -129,7 +147,10 @@ class CampaignSegmentController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render('CampaignSegments/Edit', $data);
+        return Inertia::render(
+            'CampaignSegments/Edit',
+            $data
+        );
     }
 
     /**
@@ -141,7 +162,10 @@ class CampaignSegmentController extends Controller
         UpdateCampaignSegmentRequest $request,
         CampaignSegment $campaignSegment
     ): JsonResponse|RedirectResponse {
-        $campaignSegment = $this->management->update($request, $campaignSegment);
+        $campaignSegment = $this->management->update(
+            $request,
+            $campaignSegment
+        );
 
         if ($request->wantsJson()) {
             return response()->json($campaignSegment);
@@ -162,9 +186,15 @@ class CampaignSegmentController extends Controller
         Request $request,
         CampaignSegment $campaignSegment
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $campaignSegment);
+        $this->authorize(
+            'delete',
+            $campaignSegment
+        );
 
-        $this->management->destroy($campaignSegment, $request->user());
+        $this->management->destroy(
+            $campaignSegment,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -187,9 +217,15 @@ class CampaignSegmentController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignSegment = CampaignSegment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $campaignSegment);
+        $this->authorize(
+            'restore',
+            $campaignSegment
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -212,9 +248,15 @@ class CampaignSegmentController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignSegment = CampaignSegment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $campaignSegment);
+        $this->authorize(
+            'forceDelete',
+            $campaignSegment
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -232,7 +274,10 @@ class CampaignSegmentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', CampaignSegment::class);
+        $this->authorize(
+            'bulkDelete',
+            CampaignSegment::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -256,7 +301,10 @@ class CampaignSegmentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', CampaignSegment::class);
+        $this->authorize(
+            'bulkRestore',
+            CampaignSegment::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -298,7 +346,10 @@ class CampaignSegmentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', CampaignSegment::class);
+        $this->authorize(
+            'export',
+            CampaignSegment::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -335,7 +386,10 @@ class CampaignSegmentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', CampaignSegment::class);
+        $this->authorize(
+            'import',
+            CampaignSegment::class
+        );
 
         $request->validate(['token' => ['required', 'uuid']]);
 

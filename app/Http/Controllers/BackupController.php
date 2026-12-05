@@ -41,7 +41,10 @@ class BackupController extends Controller
      */
     public function store(CreateBackupRequest $request): RedirectResponse
     {
-        $this->backups->create(Auth::user(), (bool) $request->validated('only_db', false));
+        $this->backups->create(
+            Auth::user(),
+            (bool) $request->validated('only_db', false)
+        );
 
         return back()->with('success', 'Backup started.');
     }
@@ -51,7 +54,10 @@ class BackupController extends Controller
      */
     public function upload(ImportBackupRequest $request): JsonResponse|RedirectResponse
     {
-        $result = $this->backups->import(Auth::user(), $request->file('file'));
+        $result = $this->backups->import(
+            Auth::user(),
+            $request->file('file')
+        );
 
         if ($request->wantsJson()) {
             return response()->json($result, 201);
@@ -67,7 +73,11 @@ class BackupController extends Controller
     {
         $disk = config('backup.backup.destination.disks')[0];
 
-        return $this->backups->export(Auth::user(), $disk, $filename);
+        return $this->backups->export(
+            Auth::user(),
+            $disk,
+            $filename
+        );
     }
 
     /**
@@ -77,7 +87,11 @@ class BackupController extends Controller
     {
         $disk = config('backup.backup.destination.disks')[0];
 
-        $this->backups->restore(Auth::user(), $disk, $filename);
+        $this->backups->restore(
+            Auth::user(),
+            $disk,
+            $filename
+        );
 
         return back()->with('success', 'Database restored from backup.');
     }
@@ -89,7 +103,11 @@ class BackupController extends Controller
     {
         $disk = config('backup.backup.destination.disks')[0];
 
-        $this->backups->delete(Auth::user(), $disk, $filename);
+        $this->backups->delete(
+            Auth::user(),
+            $disk,
+            $filename
+        );
 
         return redirect()->route('backups.index')->with('success', 'Backup deleted.');
     }

@@ -80,7 +80,10 @@ class AnswerController extends Controller
         $answer = $this->management->store($request);
 
         if ($request->wantsJson()) {
-            return response()->json($this->query->format($request->user(), $answer), 201);
+            return response()->json(
+                $this->query->format($request->user(),
+                    $answer),
+                201);
         }
 
         return to_route('answers.show', $answer)
@@ -96,7 +99,13 @@ class AnswerController extends Controller
     {
         $this->authorize('view', $answer);
 
-        return Inertia::render('Answers/Show', $this->query->getById($request->user(), $answer));
+        return Inertia::render(
+            'Answers/Show',
+            $this->query->getById(
+                $request->user(),
+                $answer
+            )
+        );
     }
 
     /**
@@ -108,7 +117,13 @@ class AnswerController extends Controller
     {
         $this->authorize('update', $answer);
 
-        return Inertia::render('Answers/Edit', $this->query->getById($request->user(), $answer));
+        return Inertia::render(
+            'Answers/Edit',
+            $this->query->getById(
+                $request->user(),
+                $answer
+            )
+        );
     }
 
     /**
@@ -124,7 +139,12 @@ class AnswerController extends Controller
         $answer = $this->management->update($request, $answer);
 
         if ($request->wantsJson()) {
-            return response()->json($this->query->format($request->user(), $answer));
+            return response()->json(
+                $this->query->format(
+                    $request->user(),
+                    $answer
+                )
+            );
         }
 
         return to_route('answers.show', $answer)
@@ -156,8 +176,10 @@ class AnswerController extends Controller
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
      */
-    public function restore(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $answer = Answer::onlyTrashed()->findOrFail($id);
 
         $this->authorize('restore', $answer);
@@ -177,8 +199,10 @@ class AnswerController extends Controller
      *
      * Authorises via the 'forceDelete' policy before proceeding.
      */
-    public function forceDelete(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $answer = Answer::onlyTrashed()->findOrFail($id);
 
         $this->authorize('forceDelete', $answer);
@@ -212,7 +236,10 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()->with('success', count($result['deleted']).' answer(s) deleted.');
+        return back()->with(
+            'success',
+            count($result['deleted']).' answer(s) deleted.'
+        );
     }
 
     /**
@@ -234,7 +261,10 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()->with('success', count($result['restored']).' answer(s) restored.');
+        return back()->with(
+            'success',
+            count($result['restored']).' answer(s) restored.'
+        );
     }
 
     /**
@@ -287,7 +317,13 @@ class AnswerController extends Controller
         $importer = $this->management->importer();
         $token = $importer->storeUpload($request->file('file'), $request->user()->id);
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -303,7 +339,10 @@ class AnswerController extends Controller
         $request->validate(['token' => ['required', 'uuid']]);
 
         return response()->json(
-            $this->management->importer()->commit($request->input('token'), $request->user()->id)
+            $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            )
         );
     }
 
@@ -315,13 +354,53 @@ class AnswerController extends Controller
     private function validatedFilters(Request $request): array
     {
         return $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'question_id' => ['nullable', 'integer', 'min:1'],
-            'is_correct' => ['nullable', 'boolean'],
-            'trashed' => ['nullable', Rule::in(['with', 'only'])],
-            'sort_by' => ['nullable', Rule::in(['position', 'answer', 'created_at', 'updated_at'])],
-            'sort_direction' => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page' => ['nullable', 'integer', Rule::in([10, 15, 25, 50, 100])],
+            'search' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'question_id' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'is_correct' => [
+                'nullable',
+                'boolean',
+            ],
+            'trashed' => [
+                'nullable',
+                Rule::in([
+                    'with',
+                    'only',
+                ]),
+            ],
+            'sort_by' => [
+                'nullable',
+                Rule::in([
+                    'position',
+                    'answer',
+                    'created_at',
+                    'updated_at',
+                ]),
+            ],
+            'sort_direction' => [
+                'nullable',
+                Rule::in([
+                    'asc',
+                    'desc',
+                ]),
+            ],
+            'per_page' => [
+                'nullable', 'integer',
+                Rule::in([
+                    10,
+                    15,
+                    25,
+                    50,
+                    100,
+                ]),
+            ],
         ]);
     }
 }

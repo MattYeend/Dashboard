@@ -40,7 +40,10 @@ class CampaignStatusController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', CampaignStatus::class);
+        $this->authorize(
+            'viewAny',
+            CampaignStatus::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +56,10 @@ class CampaignStatusController extends Controller
             ])
         );
 
-        return Inertia::render('CampaignStatuses/Index', $data);
+        return Inertia::render(
+            'CampaignStatuses/Index',
+            $data
+        );
     }
 
     /**
@@ -63,7 +69,10 @@ class CampaignStatusController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', CampaignStatus::class);
+        $this->authorize(
+            'create',
+            CampaignStatus::class
+        );
 
         return Inertia::render('CampaignStatuses/Create');
     }
@@ -99,14 +108,20 @@ class CampaignStatusController extends Controller
         CampaignStatus $campaignStatus,
         Request $request
     ): Response {
-        $this->authorize('view', $campaignStatus);
+        $this->authorize(
+            'view',
+            $campaignStatus
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $campaignStatus
         );
 
-        return Inertia::render('CampaignStatuses/Show', $data);
+        return Inertia::render(
+            'CampaignStatuses/Show',
+            $data
+        );
     }
 
     /**
@@ -116,14 +131,20 @@ class CampaignStatusController extends Controller
      */
     public function edit(CampaignStatus $campaignStatus, Request $request): Response
     {
-        $this->authorize('update', $campaignStatus);
+        $this->authorize(
+            'update',
+            $campaignStatus
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $campaignStatus
         );
 
-        return Inertia::render('CampaignStatuses/Edit', $data);
+        return Inertia::render(
+            'CampaignStatuses/Edit',
+            $data
+        );
     }
 
     /**
@@ -163,7 +184,10 @@ class CampaignStatusController extends Controller
         Request $request,
         CampaignStatus $campaignStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $campaignStatus);
+        $this->authorize(
+            'delete',
+            $campaignStatus
+        );
 
         $this->management->destroy(
             $campaignStatus,
@@ -191,7 +215,10 @@ class CampaignStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignStatus = CampaignStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $campaignStatus);
+        $this->authorize(
+            'restore',
+            $campaignStatus
+        );
 
         $this->management->restore(
             $id,
@@ -219,7 +246,10 @@ class CampaignStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignStatus = CampaignStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $campaignStatus);
+        $this->authorize(
+            'forceDelete',
+            $campaignStatus
+        );
 
         $this->management->forceDelete(
             $id,
@@ -240,7 +270,10 @@ class CampaignStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', CampaignStatus::class);
+        $this->authorize(
+            'bulkDelete',
+            CampaignStatus::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -262,7 +295,10 @@ class CampaignStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', CampaignStatus::class);
+        $this->authorize(
+            'bulkRestore',
+            CampaignStatus::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -302,7 +338,10 @@ class CampaignStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', CampaignStatus::class);
+        $this->authorize(
+            'export',
+            CampaignStatus::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -321,9 +360,18 @@ class CampaignStatusController extends Controller
     public function importPreview(ImportCampaignStatusRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -333,10 +381,17 @@ class CampaignStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', CampaignStatus::class);
+        $this->authorize(
+            'import',
+            CampaignStatus::class
+        );
 
         $request->validate(['token' => ['required', 'uuid']]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        return response()->json(
+            $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id)
+        );
     }
 }

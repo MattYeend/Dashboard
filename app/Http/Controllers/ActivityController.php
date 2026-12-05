@@ -87,9 +87,15 @@ class ActivityController extends Controller
         UpdateActivityRequest $request,
         Activity $activity
     ): JsonResponse|RedirectResponse {
-        $this->authorize('update', $activity);
+        $this->authorize(
+            'update',
+            $activity
+        );
 
-        $activity = $this->management->update($request, $activity);
+        $activity = $this->management->update(
+            $request,
+            $activity
+        );
 
         if ($request->wantsJson()) {
             return response()->json($activity);
@@ -110,9 +116,15 @@ class ActivityController extends Controller
         Request $request,
         Activity $activity
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $activity);
+        $this->authorize(
+            'delete',
+            $activity
+        );
 
-        $this->management->destroy($activity, $request->user());
+        $this->management->destroy(
+            $activity,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -135,7 +147,10 @@ class ActivityController extends Controller
     ): JsonResponse|RedirectResponse {
         $activity = Activity::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $activity);
+        $this->authorize(
+            'restore',
+            $activity
+        );
 
         $this->management->restore($id, $request->user());
 
@@ -160,7 +175,10 @@ class ActivityController extends Controller
     ): JsonResponse|RedirectResponse {
         $activity = Activity::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $activity);
+        $this->authorize(
+            'forceDelete',
+            $activity
+        );
 
         $this->management->forceDelete($id, $request->user());
 
@@ -179,7 +197,10 @@ class ActivityController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Activity::class);
+        $this->authorize(
+            'bulkDelete',
+            Activity::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -202,7 +223,10 @@ class ActivityController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Activity::class);
+        $this->authorize(
+            'bulkRestore',
+            Activity::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),

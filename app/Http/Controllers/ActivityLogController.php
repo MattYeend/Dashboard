@@ -54,7 +54,10 @@ class ActivityLogController extends Controller
             ])
         );
 
-        return Inertia::render('ActivityLogs/Index', $data);
+        return Inertia::render(
+            'ActivityLogs/Index',
+            $data
+        );
     }
 
     /**
@@ -65,11 +68,19 @@ class ActivityLogController extends Controller
      * Activity logs are hard-deleted, so this is a permanent removal
      * rather than the soft-delete used by other resources.
      */
-    public function destroy(Request $request, Log $log): JsonResponse|RedirectResponse
-    {
-        $this->authorize('delete', $log);
+    public function destroy(
+        Request $request,
+        Log $log
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'delete',
+            $log
+        );
 
-        $this->management->destroy($log, $request->user());
+        $this->management->destroy(
+            $log,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -110,7 +121,13 @@ class ActivityLogController extends Controller
         $this->authorize('export', Log::class);
 
         return $this->management->export(
-            $request->only(['action', 'logged_in_user_id', 'related_to_user_id', 'date_from', 'date_to'])
+            $request->only([
+                'action',
+                'logged_in_user_id',
+                'related_to_user_id',
+                'date_from',
+                'date_to',
+            ])
         );
     }
 }

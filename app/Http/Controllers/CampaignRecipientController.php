@@ -36,7 +36,10 @@ class CampaignRecipientController extends Controller
      */
     public function index(Campaign $campaign, Request $request): Response
     {
-        $this->authorize('viewAny', CampaignRecipient::class);
+        $this->authorize(
+            'viewAny',
+            CampaignRecipient::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -51,7 +54,10 @@ class CampaignRecipientController extends Controller
             ])
         );
 
-        return Inertia::render('CampaignRecipients/Index', $data);
+        return Inertia::render(
+            'CampaignRecipients/Index',
+            $data
+        );
     }
 
     /**
@@ -64,7 +70,10 @@ class CampaignRecipientController extends Controller
         CampaignRecipient $campaignRecipient,
         Request $request
     ): Response {
-        $this->authorize('view', $campaignRecipient);
+        $this->authorize(
+            'view',
+            $campaignRecipient
+        );
 
         return Inertia::render(
             'CampaignRecipients/Show',
@@ -86,9 +95,15 @@ class CampaignRecipientController extends Controller
         Campaign $campaign,
         CampaignRecipient $campaignRecipient
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $campaignRecipient);
+        $this->authorize(
+            'delete',
+            $campaignRecipient
+        );
 
-        $this->management->destroy($campaignRecipient, $request->user());
+        $this->management->destroy(
+            $campaignRecipient,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -114,9 +129,16 @@ class CampaignRecipientController extends Controller
             ->where('campaign_id', $campaign->id)
             ->findOrFail($id);
 
-        $this->authorize('restore', $campaignRecipient);
+        $this->authorize(
+            'restore',
+            $campaignRecipient
+        );
 
-        $this->management->restore($id, $campaign, $request->user());
+        $this->management->restore(
+            $id,
+            $campaign,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -141,9 +163,16 @@ class CampaignRecipientController extends Controller
             ->where('campaign_id', $campaign->id)
             ->findOrFail($id);
 
-        $this->authorize('forceDelete', $campaignRecipient);
+        $this->authorize(
+            'forceDelete',
+            $campaignRecipient
+        );
 
-        $this->management->forceDelete($id, $campaign, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $campaign,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -163,7 +192,10 @@ class CampaignRecipientController extends Controller
         Campaign $campaign,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkDelete', CampaignRecipient::class);
+        $this->authorize(
+            'bulkDelete',
+            CampaignRecipient::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -190,7 +222,10 @@ class CampaignRecipientController extends Controller
         Campaign $campaign,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkRestore', CampaignRecipient::class);
+        $this->authorize(
+            'bulkRestore',
+            CampaignRecipient::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -217,7 +252,10 @@ class CampaignRecipientController extends Controller
         Campaign $campaign,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize('export', CampaignRecipient::class);
+        $this->authorize(
+            'export',
+            CampaignRecipient::class
+        );
 
         return $this->management->export(
             $campaign,

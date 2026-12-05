@@ -28,7 +28,9 @@ class ApiTokenController extends Controller
         $this->authorize('viewAny', PersonalAccessToken::class);
 
         return Inertia::render('ApiTokens/Index', [
-            'tokens' => $this->managementService->forUser($request->user()),
+            'tokens' => $this->managementService->forUser(
+                $request->user()
+            ),
             'abilities' => TokenAbility::labels(),
         ]);
     }
