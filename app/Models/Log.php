@@ -1259,6 +1259,13 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_TIME_ENTRY = 574;
 
+    // Timesheet workflow
+    public const ACTION_SUBMIT_TIMESHEET = 575;
+
+    public const ACTION_APPROVE_TIMESHEET = 576;
+
+    public const ACTION_REJECT_TIMESHEET = 577;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
