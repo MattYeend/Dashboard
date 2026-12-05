@@ -283,7 +283,10 @@ class TimeEntryController extends Controller
 
         $token = $importer->storeUpload($request->file('file'), $request->user()->id);
 
-        return response()->json($importer->preview($token, $request->user()->id));
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview($token, $request->user()->id),
+        ]);
     }
 
     /**
