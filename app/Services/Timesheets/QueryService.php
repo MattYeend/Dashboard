@@ -7,7 +7,9 @@ namespace App\Services\Timesheets;
 use App\Models\Timesheet;
 use App\Models\TimesheetStatus;
 use App\Models\User;
+use App\Services\TimeEntries\TimeableTypeRegistryService;
 use App\Services\TrashFilterService;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 class QueryService
@@ -36,6 +38,9 @@ class QueryService
         protected readonly TrashFilterService $trashFilterService,
         protected readonly FilterService $filterService,
         protected readonly FormatterService $formatterService,
+        protected readonly ActiveCheckerService $activeChecker,
+        protected readonly WeekBuilderService $weekBuilder,
+        protected readonly TimeableTypeRegistryService $timeableRegistry,
     ) {}
 
     /**
@@ -82,6 +87,58 @@ class QueryService
     }
 
     /**
+     * Data for the weekly grid of the user's own timesheet.
+     *
+     * Reading never creates a timesheet; the first save does.
+     *
+     * @return array<string, mixed>
+     */
+    public function getWeek(User $user, CarbonImmutable $weekStart): array
+    {
+        $timesheet = Timesheet::withTrashed()
+            ->with(self::RELATIONS)
+            ->where('user_id', $user->id)
+            ->where('week_start', $weekStart->toDateString())
+            ->first();
+
+        $isDeleted = $timesheet?->trashed() ?? false;
+        $timesheet = $isDeleted ? null : $timesheet;
+
+        // The status is checked here too, because super admins bypass policies.
+        $isOpen = ! $isDeleted && ($timesheet === null || $this->activeChecker->canBeModified($timesheet));
+        $mayWrite = $timesheet === null
+            ? $user->can('create', Timesheet::class)
+            : $user->can('update', $timesheet);
+
+        return [
+            'week_start' => $weekStart->toDateString(),
+            'previous_week' => $weekStart->subWeek()->toDateString(),
+            'next_week' => $weekStart->addWeek()->toDateString(),
+            'timesheet' => $timesheet ? $this->formatterService->format($timesheet) : null,
+            'is_deleted' => $isDeleted,
+            'grid' => $this->weekBuilder->build($user->id, $weekStart),
+            'work_item_types' => $this->timeableRegistry->options(),
+            'can_edit' => $isOpen && $mayWrite,
+            'can_submit' => $timesheet !== null && $isOpen && $user->can('submit', $timesheet),
+        ];
+    }
+
+    /**
+     * Data an approver needs on the show page.
+     *
+     * @return array<string, mixed>
+     */
+    public function getReviewData(User $user, Timesheet $timesheet): array
+    {
+        return [
+            'grid' => $this->weekBuilder->build($timesheet->user_id, $timesheet->week_start),
+            'canApprove' => $timesheet->user_id !== $user->id
+                && $timesheet->isStatus(TimesheetStatus::KEY_SUBMITTED)
+                && $user->can('approve', $timesheet),
+        ];
+    }
+
+    /**
      * Get data needed to populate create and edit forms.
      *
      * @return array<string, mixed>
@@ -104,6 +161,11 @@ class QueryService
         $query = Timesheet::query()->with(self::RELATIONS);
 
         $query = $this->filterService->applyAll($query, $filters, $user);
+
+        // Approvers see the submitted queue first until they choose a sort.
+        if (empty($filters['sort_by']) && $user->can('approve timesheet')) {
+            $query = $this->sortingService->applyApprovalQueue($query, $user->id);
+        }
 
         return $this->applySorting($query, $filters);
     }

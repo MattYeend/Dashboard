@@ -6,11 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Timesheets\ImportTimesheetRequest;
+use App\Http\Requests\Timesheets\RejectTimesheetRequest;
+use App\Http\Requests\Timesheets\SaveTimesheetWeekRequest;
 use App\Http\Requests\Timesheets\StoreTimesheetRequest;
 use App\Http\Requests\Timesheets\UpdateTimesheetRequest;
 use App\Models\Timesheet;
 use App\Services\Timesheets\ManagementService;
 use App\Services\Timesheets\QueryService;
+use App\Services\Timesheets\WeekBuilderService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -105,9 +108,9 @@ class TimesheetController extends Controller
     ): InertiaResponse {
         $this->authorize('view', $timesheet);
 
-        $data = $this->query->getById(
-            $request->user(),
-            $timesheet
+        $data = array_merge(
+            $this->query->getById($request->user(), $timesheet),
+            $this->query->getReviewData($request->user(), $timesheet),
         );
 
         return Inertia::render('Timesheets/Show', $data);
@@ -341,5 +344,95 @@ class TimesheetController extends Controller
         $request->validate(['token' => ['required', 'uuid']]);
 
         return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+    }
+
+    /**
+     * Display the authenticated user's weekly grid.
+     *
+     * Only ever shows the user's own week.
+     */
+    public function week(
+        Request $request,
+        WeekBuilderService $weekBuilder,
+        ?string $date = null
+    ): InertiaResponse {
+        $this->authorize('viewAny', Timesheet::class);
+
+        return Inertia::render('Timesheets/Week', $this->query->getWeek(
+            $request->user(),
+            $weekBuilder->weekStart($date)
+        ));
+    }
+
+    /**
+     * Save the authenticated user's weekly grid.
+     *
+     * Authorisation is handled by SaveTimesheetWeekRequest::authorize().
+     */
+    public function saveWeek(
+        SaveTimesheetWeekRequest $request,
+        WeekBuilderService $weekBuilder,
+        string $date
+    ): JsonResponse|RedirectResponse {
+        $weekStart = $weekBuilder->weekStart($date);
+        $timesheet = $this->management->saveWeek($request, $weekStart);
+
+        if ($request->wantsJson()) {
+            return response()->json(['id' => $timesheet->id, 'total_minutes' => $timesheet->total_minutes]);
+        }
+
+        return redirect()->route('timesheets.week', $weekStart->toDateString());
+    }
+
+    /**
+     * Submit a timesheet for approval.
+     *
+     * Authorises via the 'submit' policy before proceeding.
+     */
+    public function submit(Request $request, Timesheet $timesheet): JsonResponse|RedirectResponse
+    {
+        $this->authorize('submit', $timesheet);
+
+        $this->management->submit($timesheet, $request->user());
+
+        if ($request->wantsJson()) {
+            return response()->json(['id' => $timesheet->id]);
+        }
+
+        return back();
+    }
+
+    /**
+     * Approve a submitted timesheet.
+     *
+     * Authorises via the 'approve' policy before proceeding.
+     */
+    public function approve(Request $request, Timesheet $timesheet): JsonResponse|RedirectResponse
+    {
+        $this->authorize('approve', $timesheet);
+
+        $this->management->approve($timesheet, $request->user());
+
+        if ($request->wantsJson()) {
+            return response()->json(['id' => $timesheet->id]);
+        }
+
+        return back();
+    }
+
+    /**
+     * Reject a submitted timesheet.
+     *
+     * Authorisation is handled by RejectTimesheetRequest::authorize().
+     */
+    public function reject(RejectTimesheetRequest $request, Timesheet $timesheet): JsonResponse|RedirectResponse
+    {
+        $this->management->reject($request, $timesheet);
+
+        if ($request->wantsJson()) {
+            return response()->json(['id' => $timesheet->id]);
+        }
+
+        return back();
     }
 }

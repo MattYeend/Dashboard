@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Timesheets;
 
 use App\Models\Timesheet;
+use App\Models\TimesheetStatus;
 use Illuminate\Database\Eloquent\Builder;
 
 class SortingService
@@ -30,6 +31,29 @@ class SortingService
     public function getAvailableSortFields(): array
     {
         return self::SORT_FIELDS;
+    }
+
+    /**
+     * Put other users' submitted timesheets first. Call before applySorting()
+     * so that it becomes the primary ordering.
+     *
+     * @param  Builder<Timesheet>  $query
+     * @return Builder<Timesheet>
+     */
+    public function applyApprovalQueue(Builder $query, int $approverId): Builder
+    {
+        $submittedId = TimesheetStatus::query()
+            ->where('system_key', TimesheetStatus::KEY_SUBMITTED)
+            ->value('id');
+
+        if ($submittedId === null) {
+            return $query;
+        }
+
+        return $query->orderByRaw(
+            'CASE WHEN status_id = ? AND user_id <> ? THEN 0 ELSE 1 END',
+            [$submittedId, $approverId]
+        );
     }
 
     /**

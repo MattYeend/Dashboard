@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Services\Timesheets;
 
 use App\Http\Requests\Timesheets\ImportTimesheetRequest;
+use App\Http\Requests\Timesheets\RejectTimesheetRequest;
+use App\Http\Requests\Timesheets\SaveTimesheetWeekRequest;
 use App\Http\Requests\Timesheets\StoreTimesheetRequest;
 use App\Http\Requests\Timesheets\UpdateTimesheetRequest;
 use App\Models\Timesheet;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ManagementService
@@ -24,6 +27,8 @@ class ManagementService
         protected readonly ImporterService $importer,
         protected readonly ExporterService $exporter,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly EntrySyncService $entrySync,
+        protected readonly TransitionService $transitions,
     ) {}
 
     /**
@@ -49,6 +54,48 @@ class ManagementService
             $timesheet,
             $request->validated(),
             $request->user()->id
+        );
+    }
+
+    /**
+     * Save the authenticated user's weekly grid.
+     */
+    public function saveWeek(
+        SaveTimesheetWeekRequest $request,
+        CarbonImmutable $weekStart
+    ): Timesheet {
+        return $this->entrySync->sync(
+            $request->user(),
+            $weekStart,
+            $request->validated('rows', [])
+        );
+    }
+
+    /**
+     * Submit a timesheet for approval.
+     */
+    public function submit(Timesheet $timesheet, User $actor): Timesheet
+    {
+        return $this->transitions->submit($timesheet, $actor);
+    }
+
+    /**
+     * Approve a submitted timesheet.
+     */
+    public function approve(Timesheet $timesheet, User $actor): Timesheet
+    {
+        return $this->transitions->approve($timesheet, $actor);
+    }
+
+    /**
+     * Reject a submitted timesheet with a reason.
+     */
+    public function reject(RejectTimesheetRequest $request, Timesheet $timesheet): Timesheet
+    {
+        return $this->transitions->reject(
+            $timesheet,
+            $request->user(),
+            $request->validated('rejection_reason')
         );
     }
 

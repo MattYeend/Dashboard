@@ -1503,6 +1503,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('export');
 
+            Route::get('/week/{date?}', [TimesheetController::class, 'week'])
+                ->where('date', '\d{4}-\d{2}-\d{2}')
+                ->name('week');
+            Route::put('/week/{date}', [TimesheetController::class, 'saveWeek'])
+                ->where('date', '\d{4}-\d{2}-\d{2}')
+                ->middleware('throttle:30,1')
+                ->name('week.save');
+            Route::post('/{timesheet}/submit', [TimesheetController::class, 'submit'])
+                ->middleware('throttle:30,1')
+                ->name('submit');
+            Route::post('/{timesheet}/approve', [TimesheetController::class, 'approve'])
+                ->middleware('throttle:30,1')
+                ->name('approve');
+            Route::post('/{timesheet}/reject', [TimesheetController::class, 'reject'])
+                ->middleware('throttle:30,1')
+                ->name('reject');
+
             Route::get('/', [TimesheetController::class, 'index'])->name('index');
             Route::get('/create', [TimesheetController::class, 'create'])->name('create');
             Route::post('/', [TimesheetController::class, 'store'])->name('store');
