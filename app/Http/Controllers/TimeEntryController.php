@@ -7,10 +7,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\TimeEntries\ImportTimeEntryRequest;
 use App\Http\Requests\TimeEntries\StoreTimeEntryRequest;
+use App\Http\Requests\TimeEntries\TimeableOptionsRequest;
 use App\Http\Requests\TimeEntries\UpdateTimeEntryRequest;
 use App\Models\TimeEntry;
 use App\Services\TimeEntries\ManagementService;
 use App\Services\TimeEntries\QueryService;
+use App\Services\TimeEntries\TimeableSearchService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -252,6 +254,22 @@ class TimeEntryController extends Controller
         }
 
         return redirect()->route('time-entries.index');
+    }
+
+    /**
+     * Search the work items the user can log time against.
+     *
+     * Authorisation and validation are handled by TimeableOptionsRequest.
+     */
+    public function timeableOptions(
+        TimeableOptionsRequest $request,
+        TimeableSearchService $search
+    ): JsonResponse {
+        return response()->json($search->search(
+            $request->validated('type'),
+            $request->validated('search'),
+            $request->user(),
+        ));
     }
 
     /**

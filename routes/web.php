@@ -1529,6 +1529,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('export');
 
+            Route::get('/timeable-options', [TimeEntryController::class, 'timeableOptions'])
+                ->middleware('throttle:60,1')
+                ->name('timeable-options');
+
             Route::get('/', [TimeEntryController::class, 'index'])->name('index');
             Route::get('/create', [TimeEntryController::class, 'create'])->name('create');
             Route::post('/', [TimeEntryController::class, 'store'])->name('store');
