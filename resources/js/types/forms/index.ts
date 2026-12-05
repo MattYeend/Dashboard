@@ -58,6 +58,7 @@ export * from './ticket-priority-form-data';
 export * from './ticket-priority-selection-form-data';
 export * from './ticket-status-form-data';
 export * from './ticket-status-selection-form-data';
+export * from './time-entry-form-data';
 export * from './timesheet-form-data';
 export * from './timesheet-status-form-data';
 export * from './user-form-data';
