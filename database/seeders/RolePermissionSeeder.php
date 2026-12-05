@@ -719,6 +719,7 @@ class RolePermissionSeeder extends Seeder
             'force delete timesheet',
             'import timesheet',
             'export timesheet',
+            'approve timesheet',
 
             // Time entry management
             'view any time entry',
@@ -2652,16 +2653,23 @@ class RolePermissionSeeder extends Seeder
             'view quote item',
             'view payment statuses',
             'view campaign statuses',
-            'view any timesheet',
             'view timesheet',
             'create timesheet',
             'edit timesheet',
             'view timesheet statuses',
-            'view any time entry',
             'view time entry',
             'create time entry',
             'edit time entry',
+            'delete time entry',
         ];
+        $user->givePermissionTo($userPermissions);
+
+        // Users only see their own time. Revoke what earlier seeds granted.
+        foreach (['view any timesheet', 'view any time entry'] as $permission) {
+            if ($user->hasPermissionTo($permission)) {
+                $user->revokePermissionTo($permission);
+            }
+        }
         $user->givePermissionTo($userPermissions);
 
         // Guest role - minimal read-only access

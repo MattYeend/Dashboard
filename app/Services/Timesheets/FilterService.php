@@ -22,7 +22,7 @@ class FilterService
      */
     public function applyVisibility(Builder $query, User $user): Builder
     {
-        if ($user->can('view any timesheet')) {
+        if ($user->can('view any timesheet') || $user->can('approve timesheet')) {
             return $query;
         }
 

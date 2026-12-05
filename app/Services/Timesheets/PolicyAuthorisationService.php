@@ -59,7 +59,9 @@ class PolicyAuthorisationService
      */
     public function canViewAny(User $actor): bool
     {
-        return $actor->can('view any timesheet') || $actor->can('view timesheet');
+        return $actor->can('view any timesheet')
+            || $actor->can('view timesheet')
+            || $actor->can('approve timesheet');
     }
 
     /**
@@ -84,6 +86,7 @@ class PolicyAuthorisationService
         }
 
         return $actor->can('view any timesheet')
+            || $actor->can('approve timesheet')
             || ($actor->can('view timesheet') && $this->isOwner($actor, $target));
     }
 
@@ -101,6 +104,31 @@ class PolicyAuthorisationService
         return $actor->can('edit timesheet')
             && $this->isOwner($actor, $target)
             && $this->activeChecker->canBeModified($target);
+    }
+
+    /**
+     * Determine whether the user can submit the timesheet.
+     *
+     * Only the owner can, and only while the status allows editing.
+     */
+    public function canSubmit(User $actor, Timesheet $target): bool
+    {
+        return $this->canUpdate($actor, $target);
+    }
+
+    /**
+     * Determine whether the user can approve or reject the timesheet.
+     *
+     * Self approval and the current status are enforced by TransitionService,
+     * which reports them as validation errors.
+     */
+    public function canApprove(User $actor, Timesheet $target): bool
+    {
+        if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
+            return false;
+        }
+
+        return $actor->can('approve timesheet') && $this->activeChecker->isActive($target);
     }
 
     /**

@@ -50,6 +50,30 @@ class TimesheetPolicy
     }
 
     /**
+     * Determine whether the user can submit the model for approval.
+     */
+    public function submit(User $user, Timesheet $timesheet): bool
+    {
+        return $this->authorisationService->canSubmit($user, $timesheet);
+    }
+
+    /**
+     * Determine whether the user can approve the model.
+     */
+    public function approve(User $user, Timesheet $timesheet): bool
+    {
+        return $this->authorisationService->canApprove($user, $timesheet);
+    }
+
+    /**
+     * Determine whether the user can reject the model.
+     */
+    public function reject(User $user, Timesheet $timesheet): bool
+    {
+        return $this->authorisationService->canApprove($user, $timesheet);
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Timesheet $timesheet): bool
