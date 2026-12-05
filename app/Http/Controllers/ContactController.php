@@ -46,7 +46,10 @@ class ContactController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Contact::class);
+        $this->authorize(
+            'viewAny', 
+            Contact::class
+            );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -59,7 +62,10 @@ class ContactController extends Controller
             ])
         );
 
-        return Inertia::render('Contacts/Index', $data);
+        return Inertia::render(
+            'Contacts/Index', 
+            $data
+            );
     }
 
     /**
@@ -69,11 +75,17 @@ class ContactController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Contact::class);
+        $this->authorize(
+            'create', 
+            Contact::class
+            );
 
         $data = $this->query->getFormData();
 
-        return Inertia::render('Contacts/Create', $data);
+        return Inertia::render(
+            'Contacts/Create', 
+            $data
+            );
     }
 
     /**
@@ -106,7 +118,10 @@ class ContactController extends Controller
         Contact $contact,
         Request $request
     ): Response {
-        $this->authorize('view', $contact);
+        $this->authorize(
+            'view', 
+            $contact
+            );
 
         $data = $this->query->getById(
             $request->user(),
@@ -122,7 +137,10 @@ class ContactController extends Controller
             'can_create' => $request->user()->can('create interaction logs'),
         ];
 
-        return Inertia::render('Contacts/Show', $data);
+        return Inertia::render(
+            'Contacts/Show', 
+            $data
+            );
     }
 
     /**
@@ -134,14 +152,20 @@ class ContactController extends Controller
         Contact $contact,
         Request $request
     ): Response {
-        $this->authorize('update', $contact);
+        $this->authorize(
+            'update', 
+            $contact
+            );
 
         $data = $this->query->getById(
             $request->user(),
             $contact
         );
 
-        return Inertia::render('Contacts/Edit', $data);
+        return Inertia::render(
+            'Contacts/Edit', 
+            $data
+            );
     }
 
     /**
@@ -157,7 +181,10 @@ class ContactController extends Controller
         UpdateContactRequest $request,
         Contact $contact
     ): JsonResponse|RedirectResponse {
-        $contact = $this->management->update($request, $contact);
+        $contact = $this->management->update(
+            $request, 
+            $contact
+            );
 
         if ($request->wantsJson()) {
             return response()->json($contact);
@@ -178,7 +205,10 @@ class ContactController extends Controller
         Request $request,
         Contact $contact
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $contact);
+        $this->authorize(
+            'delete', 
+            $contact
+            );
 
         $this->management->destroy($contact, $request->user());
 
@@ -203,7 +233,10 @@ class ContactController extends Controller
     ): JsonResponse|RedirectResponse {
         $contact = Contact::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $contact);
+        $this->authorize(
+            'restore', 
+            $contact
+            );
 
         $this->management->restore($id, $request->user());
 
@@ -228,7 +261,10 @@ class ContactController extends Controller
     ): JsonResponse|RedirectResponse {
         $contact = Contact::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $contact);
+        $this->authorize(
+            'forceDelete', 
+            $contact
+            );
 
         $this->management->forceDelete($id, $request->user());
 
@@ -268,7 +304,10 @@ class ContactController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Contact::class);
+        $this->authorize(
+            'bulkRestore', 
+            Contact::class
+            );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -308,7 +347,10 @@ class ContactController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', Contact::class);
+        $this->authorize(
+            'export', 
+            Contact::class
+            );
 
         return $this->management->export(
             $request->only([
@@ -375,10 +417,21 @@ class ContactController extends Controller
         Contact $duplicate,
         Request $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('merge', $contact);
-        $this->authorize('merge', $duplicate);
+        $this->authorize(
+            'merge', 
+            $contact
+        );
 
-        $survivor = $this->mergeService->merge($contact, $duplicate, $request->user());
+        $this->authorize(
+            'merge', 
+            $duplicate
+        );
+
+        $survivor = $this->mergeService->merge(
+            $contact, 
+            $duplicate, 
+            $request->user()
+            );
 
         if ($request->wantsJson()) {
             return response()->json($survivor);
@@ -396,9 +449,17 @@ class ContactController extends Controller
     public function importPreview(ImportContactRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'), 
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token, 
+            ...$importer->preview(
+                $token, 
+                $request->user()->id)
+                ]);
     }
 
     /**
@@ -408,10 +469,17 @@ class ContactController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Contact::class);
+        $this->authorize(
+            'import', 
+            Contact::class
+            );
 
         $request->validate(['token' => ['required', 'uuid']]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        return response()->json(
+            $this->management->importer()->commit(
+                $request->input('token'), 
+                $request->user()->id)
+                );
     }
 }

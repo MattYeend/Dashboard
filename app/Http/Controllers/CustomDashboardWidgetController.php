@@ -53,7 +53,10 @@ class CustomDashboardWidgetController extends Controller
         UpdateCustomDashboardWidgetRequest $request,
         CustomDashboardWidget $customDashboardWidget
     ): JsonResponse {
-        $widget = $this->management->update($request, $customDashboardWidget);
+        $widget = $this->management->update(
+            $request, 
+            $customDashboardWidget
+        );
 
         return response()->json($widget);
     }
@@ -64,9 +67,15 @@ class CustomDashboardWidgetController extends Controller
      * Ownership is checked explicitly since this route has no
      * dedicated form request to carry the check.
      */
-    public function destroy(Request $request, CustomDashboardWidget $customDashboardWidget): JsonResponse
+    public function destroy(
+        Request $request, 
+        CustomDashboardWidget $customDashboardWidget
+        ): JsonResponse
     {
-        abort_unless($customDashboardWidget->user_id === $request->user()->id, 403);
+        abort_unless(
+            $customDashboardWidget->user_id === $request->user()->id, 
+            403
+            );
 
         $this->management->destroy($customDashboardWidget);
 
