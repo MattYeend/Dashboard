@@ -142,11 +142,10 @@ class LessonController extends Controller
             ),
             [
                 'navigation' => $this->query->neighbours(
-                    $request->user(),
+                    $request->user(), 
                     $lesson
-                ),
-                'canEdit' => $request->user()->can('update', $lesson),
-            ],
+                    )
+                    ],
         );
 
         return Inertia::render(
