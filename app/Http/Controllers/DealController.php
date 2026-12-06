@@ -9,11 +9,9 @@ use App\Http\Requests\Deals\ImportDealRequest;
 use App\Http\Requests\Deals\StoreDealRequest;
 use App\Http\Requests\Deals\UpdateDealRequest;
 use App\Http\Requests\DealStages\UpdateDealStageRequest;
-use App\Models\Activity;
 use App\Models\Deal;
 use App\Models\Pipeline;
 use App\Models\PipelineStage;
-use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Deals\FormatterService;
 use App\Services\Deals\ManagementService;
 use App\Services\Deals\PipelineStageUpdaterService;
@@ -114,12 +112,12 @@ class DealController extends Controller
             );
     }
 
-    /**
+        /**
      * Display the specified resource.
      *
-     * Passes a single deal to the Deal/Show Inertia page.
+     * Passes a single deal to the Deals/Show Inertia page.
      *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Deal $deal,
@@ -130,19 +128,10 @@ class DealController extends Controller
             $deal
         );
 
-        $data = $this->query->getById(
+        $data = $this->query->getShowData(
             $request->user(),
             $deal
         );
-
-        $data['activity_permissions_meta'] = [
-            'can_create' => $request->user()->can('create', Activity::class),
-            'can_export' => app(ActivityPolicyAuthorisationService::class)->canExport($request->user(), $deal->id),
-        ];
-
-        $data['interaction_log_permissions_meta'] = [
-            'can_create' => $request->user()->can('create interaction logs'),
-        ];
 
         return Inertia::render(
             'Deals/Show',
