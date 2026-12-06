@@ -8,9 +8,7 @@ use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Contacts\ImportContactRequest;
 use App\Http\Requests\Contacts\StoreContactRequest;
 use App\Http\Requests\Contacts\UpdateContactRequest;
-use App\Models\Activity;
 use App\Models\Contact;
-use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Contacts\DuplicateDetectionService;
 use App\Services\Contacts\ManagementService;
 use App\Services\Contacts\MergeService;
@@ -116,7 +114,7 @@ class ContactController extends Controller
      *
      * Passes a single contact to the Contacts/Show Inertia page.
      *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Contact $contact,
@@ -131,15 +129,6 @@ class ContactController extends Controller
             $request->user(),
             $contact
         );
-
-        $data['activity_permissions_meta'] = [
-            'can_create' => $request->user()->can('create', Activity::class),
-            'can_export' => app(ActivityPolicyAuthorisationService::class)->canExport($request->user(), $contact->id),
-        ];
-
-        $data['interaction_log_permissions_meta'] = [
-            'can_create' => $request->user()->can('create interaction logs'),
-        ];
 
         return Inertia::render(
             'Contacts/Show',
