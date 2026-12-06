@@ -27,8 +27,8 @@ class ProductController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -38,7 +38,10 @@ class ProductController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Product::class);
+        $this->authorize(
+            'viewAny',
+            Product::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,36 +56,53 @@ class ProductController extends Controller
             ])
         );
 
-        return Inertia::render('Products/Index', $data);
+        return Inertia::render(
+            'Products/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new product.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', Product::class);
+        $this->authorize(
+            'create',
+            Product::class
+        );
 
-        return Inertia::render('Products/Create', $this->query->getFormData());
+        return Inertia::render(
+            'Products/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation and authorisation are handled by StoreProductRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreProductRequest.
      */
-    public function store(
-        StoreProductRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreProductRequest $request): JsonResponse|RedirectResponse
+    {
         $product = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($product, 201);
         }
 
-        return redirect()->route('products.show', $product->id);
+        return redirect()
+            ->route(
+                'products.show',
+                $product->id
+            )
+            ->with(
+                'success',
+                'Product created.'
+            );
     }
 
     /**
@@ -90,51 +110,86 @@ class ProductController extends Controller
      *
      * Authorises via the 'view' policy before rendering.
      */
-    public function show(Product $product, Request $request): Response
-    {
-        $this->authorize('view', $product);
+    public function show(
+        Product $product,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'view',
+            $product
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $product
+            ),
+            ['canEdit' => $request->user()->can('update', $product)],
+        );
 
         return Inertia::render(
             'Products/Show',
-            $this->query->getById($request->user(), $product)
+            $data
         );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing product.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(Product $product, Request $request): Response
-    {
-        $this->authorize('update', $product);
+    public function edit(
+        Product $product,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $product
+        );
+
+        $data = $this->query->getById(
+            $request->user(),
+            $product
+        );
 
         return Inertia::render(
             'Products/Edit',
-            $this->query->getById($request->user(), $product)
+            $data
         );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation and authorisation are handled by UpdateProductRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdateProductRequest.
      */
     public function update(
         UpdateProductRequest $request,
         Product $product
     ): JsonResponse|RedirectResponse {
-        $product = $this->management->update($request, $product);
+        $product = $this->management->update(
+            $request,
+            $product
+        );
 
         if ($request->wantsJson()) {
             return response()->json($product);
         }
 
-        return redirect()->route('products.show', $product->id);
+        return redirect()
+            ->route(
+                'products.show',
+                $product->id
+            )
+            ->with(
+                'success',
+                'Product updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a product.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
@@ -142,22 +197,33 @@ class ProductController extends Controller
         Request $request,
         Product $product
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $product);
+        $this->authorize(
+            'delete',
+            $product
+        );
 
-        $this->management->destroy($product, $request->user());
+        $this->management->destroy(
+            $product,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('products.index');
+        return redirect()
+            ->route('products.index')
+            ->with(
+                'success',
+                'Product deleted.'
+            );
     }
 
     /**
      * Restore a soft-deleted product.
      *
-     * Route model binding excludes trashed records, so the model is
-     * resolved manually. Authorises via the 'restore' policy.
+     * Resolves the trashed model manually since route model binding
+     * excludes soft-deleted records by default.
      */
     public function restore(
         int $id,
@@ -165,21 +231,32 @@ class ProductController extends Controller
     ): JsonResponse|RedirectResponse {
         $product = Product::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $product);
+        $this->authorize(
+            'restore',
+            $product
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('products.index');
+        return redirect()
+            ->route('products.index')
+            ->with(
+                'success',
+                'Product restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted product.
      *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -187,15 +264,26 @@ class ProductController extends Controller
     ): JsonResponse|RedirectResponse {
         $product = Product::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $product);
+        $this->authorize(
+            'forceDelete',
+            $product
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('products.index');
+        return redirect()
+            ->route('products.index')
+            ->with(
+                'success',
+                'Product permanently deleted.'
+            );
     }
 
     /**
@@ -205,7 +293,10 @@ class ProductController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Product::class);
+        $this->authorize(
+            'bulkDelete',
+            Product::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -217,7 +308,12 @@ class ProductController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('products.index');
+        return redirect()
+            ->route('products.index')
+            ->with(
+                'success',
+                count($result['deleted']).' products deleted.'
+            );
     }
 
     /**
@@ -227,7 +323,10 @@ class ProductController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Product::class);
+        $this->authorize(
+            'bulkRestore',
+            Product::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -239,7 +338,12 @@ class ProductController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('products.index');
+        return redirect()
+            ->route('products.index')
+            ->with(
+                'success',
+                count($result['restored']).' products restored.'
+            );
     }
 
     /**
@@ -257,7 +361,10 @@ class ProductController extends Controller
 
         return redirect()
             ->route('products.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -267,7 +374,10 @@ class ProductController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Product::class);
+        $this->authorize(
+            'export',
+            Product::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -286,9 +396,18 @@ class ProductController extends Controller
     public function importPreview(ImportProductRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -298,10 +417,30 @@ class ProductController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Product::class);
+        $this->authorize(
+            'import',
+            Product::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
