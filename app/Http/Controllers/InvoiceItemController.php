@@ -28,15 +28,12 @@ class InvoiceItemController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
-     * Display a listing of the resource.
-     *
-     * Passes paginated invoice items, scoped to their parent invoice,
-     * to the InvoiceItems/Index Inertia page.
+     * Display a listing of the invoice's items.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -44,7 +41,10 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         Request $request
     ): Response {
-        $this->authorize('viewAny', InvoiceItem::class);
+        $this->authorize(
+            'viewAny',
+            InvoiceItem::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,49 +58,62 @@ class InvoiceItemController extends Controller
             ])
         );
 
-        return Inertia::render('InvoiceItems/Index', $data);
+        return Inertia::render(
+            'InvoiceItems/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new invoice item.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(Invoice $invoice): Response
     {
-        $this->authorize('create', InvoiceItem::class);
+        $this->authorize(
+            'create',
+            InvoiceItem::class
+        );
 
-        $data = $this->query->getFormData($invoice);
-
-        return Inertia::render('InvoiceItems/Create', $data);
+        return Inertia::render(
+            'InvoiceItems/Create',
+            $this->query->getFormData($invoice)
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreInvoiceItemRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * StoreInvoiceItemRequest.
      */
     public function store(
         StoreInvoiceItemRequest $request,
         Invoice $invoice
     ): JsonResponse|RedirectResponse {
-        $invoiceItem = $this->management->store($request, $invoice);
+        $invoiceItem = $this->management->store(
+            $request,
+            $invoice
+        );
 
         if ($request->wantsJson()) {
             return response()->json($invoiceItem, 201);
         }
 
-        return redirect()->route(
-            'invoices.items.show',
-            [$invoice->id, $invoiceItem->id]
-        );
+        return redirect()
+            ->route(
+                'invoices.items.show',
+                [$invoice->id, $invoiceItem->id]
+            )
+            ->with(
+                'success',
+                'Invoice item created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single invoice item to the InvoiceItems/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -109,19 +122,28 @@ class InvoiceItemController extends Controller
         InvoiceItem $invoiceItem,
         Request $request
     ): Response {
-        $this->authorize('view', $invoiceItem);
-
-        $data = $this->query->getById(
-            $request->user(),
-            $invoice,
+        $this->authorize(
+            'view',
             $invoiceItem
         );
 
-        return Inertia::render('InvoiceItems/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $invoice,
+                $invoiceItem
+            ),
+            ['canEdit' => $request->user()->can('update', $invoiceItem)],
+        );
+
+        return Inertia::render(
+            'InvoiceItems/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing invoice item.
      *
      * Authorises via the 'update' policy before rendering.
      */
@@ -130,7 +152,10 @@ class InvoiceItemController extends Controller
         InvoiceItem $invoiceItem,
         Request $request
     ): Response {
-        $this->authorize('update', $invoiceItem);
+        $this->authorize(
+            'update',
+            $invoiceItem
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -138,37 +163,48 @@ class InvoiceItemController extends Controller
                 $invoice,
                 $invoiceItem
             ),
-            $this->query->getFormData($invoice)
+            $this->query->getFormData($invoice),
         );
 
-        return Inertia::render('InvoiceItems/Edit', $data);
+        return Inertia::render(
+            'InvoiceItems/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateInvoiceItemRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * UpdateInvoiceItemRequest.
      */
     public function update(
         UpdateInvoiceItemRequest $request,
         Invoice $invoice,
         InvoiceItem $invoiceItem
     ): JsonResponse|RedirectResponse {
-        $invoiceItem = $this->management->update($request, $invoiceItem);
+        $invoiceItem = $this->management->update(
+            $request,
+            $invoiceItem
+        );
 
         if ($request->wantsJson()) {
             return response()->json($invoiceItem);
         }
 
-        return redirect()->route(
-            'invoices.items.show',
-            [$invoice->id, $invoiceItem->id]
-        );
+        return redirect()
+            ->route(
+                'invoices.items.show',
+                [$invoice->id, $invoiceItem->id]
+            )
+            ->with(
+                'success',
+                'Invoice item updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an invoice item.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
@@ -177,15 +213,26 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         InvoiceItem $invoiceItem
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $invoiceItem);
+        $this->authorize(
+            'delete',
+            $invoiceItem
+        );
 
-        $this->management->destroy($invoiceItem, $request->user());
+        $this->management->destroy(
+            $invoiceItem,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoices.items.index', $invoice->id);
+        return redirect()
+            ->route('invoices.items.index', $invoice->id)
+            ->with(
+                'success',
+                'Invoice item deleted.'
+            );
     }
 
     /**
@@ -193,8 +240,6 @@ class InvoiceItemController extends Controller
      *
      * Resolves the trashed model manually, scoped to its parent invoice,
      * since route model binding excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         Invoice $invoice,
@@ -203,24 +248,34 @@ class InvoiceItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceItem = $invoice->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $invoiceItem);
+        $this->authorize(
+            'restore',
+            $invoiceItem
+        );
 
-        $this->management->restore($invoice, $id, $request->user());
+        $this->management->restore(
+            $invoice,
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoices.items.index', $invoice->id);
+        return redirect()
+            ->route('invoices.items.index', $invoice->id)
+            ->with(
+                'success',
+                'Invoice item restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted invoice item.
      *
-     * Resolves the trashed model manually, scoped to its parent invoice,
-     * since route model binding excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted, and that belong to the
+     * parent invoice, can be force deleted.
      */
     public function forceDelete(
         Invoice $invoice,
@@ -229,19 +284,31 @@ class InvoiceItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceItem = $invoice->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $invoiceItem);
+        $this->authorize(
+            'forceDelete',
+            $invoiceItem
+        );
 
-        $this->management->forceDelete($invoice, $id, $request->user());
+        $this->management->forceDelete(
+            $invoice,
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoices.items.index', $invoice->id);
+        return redirect()
+            ->route('invoices.items.index', $invoice->id)
+            ->with(
+                'success',
+                'Invoice item permanently deleted.'
+            );
     }
 
     /**
-     * Bulk soft-delete multiple invoice items, scoped to their parent invoice.
+     * Bulk soft-delete multiple invoice items of the invoice.
      *
      * Authorises each invoice item individually via the 'delete' policy.
      */
@@ -249,7 +316,10 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkDelete', InvoiceItem::class);
+        $this->authorize(
+            'bulkDelete',
+            InvoiceItem::class
+        );
 
         $result = $this->management->bulkDelete(
             $invoice,
@@ -262,12 +332,16 @@ class InvoiceItemController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('invoices.items.index', $invoice->id);
+        return redirect()
+            ->route('invoices.items.index', $invoice->id)
+            ->with(
+                'success',
+                count($result['deleted']).' invoice items deleted.'
+            );
     }
 
     /**
-     * Bulk restore multiple soft-deleted invoice items, scoped to their
-     * parent invoice.
+     * Bulk restore multiple soft-deleted invoice items of the invoice.
      *
      * Authorises each invoice item individually via the 'restore' policy.
      */
@@ -275,7 +349,10 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkRestore', InvoiceItem::class);
+        $this->authorize(
+            'bulkRestore',
+            InvoiceItem::class
+        );
 
         $result = $this->management->bulkRestore(
             $invoice,
@@ -288,7 +365,12 @@ class InvoiceItemController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('invoices.items.index', $invoice->id);
+        return redirect()
+            ->route('invoices.items.index', $invoice->id)
+            ->with(
+                'success',
+                count($result['restored']).' invoice items restored.'
+            );
     }
 
     /**
@@ -300,7 +382,10 @@ class InvoiceItemController extends Controller
         ImportInvoiceItemRequest $request,
         Invoice $invoice
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import($request, $invoice);
+        $result = $this->management->import(
+            $request,
+            $invoice
+        );
 
         if ($request->wantsJson()) {
             return response()->json($result);
@@ -308,12 +393,15 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
-     * Export a single invoice's items matching the current filters as a
-     * CSV download.
+     * Export an invoice's items matching the current filters as a CSV
+     * download.
      *
      * Authorises via the 'export' policy before proceeding.
      */
@@ -321,7 +409,10 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize('export', InvoiceItem::class);
+        $this->authorize(
+            'export',
+            InvoiceItem::class
+        );
 
         return $this->management->export(
             $invoice,
@@ -338,12 +429,24 @@ class InvoiceItemController extends Controller
      *
      * Authorisation is handled by ImportInvoiceItemRequest::authorize().
      */
-    public function importPreview(ImportInvoiceItemRequest $request, Invoice $invoice): JsonResponse
-    {
+    public function importPreview(
+        ImportInvoiceItemRequest $request,
+        Invoice $invoice
+    ): JsonResponse {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id, ['invoice' => $invoice]);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id,
+            ['invoice' => $invoice]
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -351,12 +454,34 @@ class InvoiceItemController extends Controller
      *
      * Authorises via the 'import' policy before proceeding.
      */
-    public function importCommit(Request $request, Invoice $invoice): JsonResponse
-    {
-        $this->authorize('import', InvoiceItem::class);
+    public function importCommit(
+        Request $request,
+        Invoice $invoice
+    ): JsonResponse {
+        $this->authorize(
+            'import',
+            InvoiceItem::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
