@@ -32,14 +32,14 @@ class NotificationBroadcastController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated notification broadcasts to the
-     * NotificationBroadcasts/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', NotificationBroadcast::class);
+        $this->authorize(
+            'viewAny',
+            NotificationBroadcast::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +53,10 @@ class NotificationBroadcastController extends Controller
             ])
         );
 
-        return Inertia::render('NotificationBroadcasts/Index', $data);
+        return Inertia::render(
+            'NotificationBroadcasts/Index',
+            $data
+        );
     }
 
     /**
@@ -63,7 +66,10 @@ class NotificationBroadcastController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', NotificationBroadcast::class);
+        $this->authorize(
+            'create',
+            NotificationBroadcast::class
+        );
 
         return Inertia::render('NotificationBroadcasts/Create');
     }
@@ -71,10 +77,8 @@ class NotificationBroadcastController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreNotificationBroadcastRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreNotificationBroadcastRequest.
      */
     public function store(StoreNotificationBroadcastRequest $request): JsonResponse|RedirectResponse
     {
@@ -84,14 +88,19 @@ class NotificationBroadcastController extends Controller
             return response()->json($notificationBroadcast, 201);
         }
 
-        return redirect()->route('notification-broadcasts.show', $notificationBroadcast->id);
+        return redirect()
+            ->route(
+                'notification-broadcasts.show',
+                $notificationBroadcast->id
+            )
+            ->with(
+                'success',
+                'Notification broadcast created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single notification broadcast to the
-     * NotificationBroadcasts/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -99,14 +108,23 @@ class NotificationBroadcastController extends Controller
         NotificationBroadcast $notificationBroadcast,
         Request $request
     ): Response {
-        $this->authorize('view', $notificationBroadcast);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $notificationBroadcast
         );
 
-        return Inertia::render('NotificationBroadcasts/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $notificationBroadcast
+            ),
+            ['canEdit' => $request->user()->can('update', $notificationBroadcast)],
+        );
+
+        return Inertia::render(
+            'NotificationBroadcasts/Show',
+            $data
+        );
     }
 
     /**
@@ -118,61 +136,81 @@ class NotificationBroadcastController extends Controller
         NotificationBroadcast $notificationBroadcast,
         Request $request
     ): Response {
-        $this->authorize('update', $notificationBroadcast);
+        $this->authorize(
+            'update',
+            $notificationBroadcast
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $notificationBroadcast
         );
 
-        return Inertia::render('NotificationBroadcasts/Edit', $data);
+        return Inertia::render(
+            'NotificationBroadcasts/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateNotificationBroadcastRequest,
-     * which also implicitly authorises the operation via its authorize()
-     * method.
-     *
-     * After updating, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * UpdateNotificationBroadcastRequest.
      */
     public function update(
         UpdateNotificationBroadcastRequest $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $notificationBroadcast = $this->management->update($request, $notificationBroadcast);
+        $notificationBroadcast = $this->management->update(
+            $request,
+            $notificationBroadcast
+        );
 
         if ($request->wantsJson()) {
             return response()->json($notificationBroadcast);
         }
 
-        return redirect()->route('notification-broadcasts.show', $notificationBroadcast->id);
+        return redirect()
+            ->route(
+                'notification-broadcasts.show',
+                $notificationBroadcast->id
+            )
+            ->with(
+                'success',
+                'Notification broadcast updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a notification broadcast.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * notification broadcast instance is still fully accessible during
-     * logging.
      */
     public function destroy(
         Request $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $notificationBroadcast);
+        $this->authorize(
+            'delete',
+            $notificationBroadcast
+        );
 
-        $this->management->destroy($notificationBroadcast, $request->user());
+        $this->management->destroy(
+            $notificationBroadcast,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('notification-broadcasts.index');
+        return redirect()
+            ->route('notification-broadcasts.index')
+            ->with(
+                'success',
+                'Notification broadcast deleted.'
+            );
     }
 
     /**
@@ -180,8 +218,6 @@ class NotificationBroadcastController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -189,24 +225,32 @@ class NotificationBroadcastController extends Controller
     ): JsonResponse|RedirectResponse {
         $notificationBroadcast = NotificationBroadcast::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $notificationBroadcast);
+        $this->authorize(
+            'restore',
+            $notificationBroadcast
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('notification-broadcasts.index');
+        return redirect()
+            ->route('notification-broadcasts.index')
+            ->with(
+                'success',
+                'Notification broadcast restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted notification broadcast.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -214,15 +258,26 @@ class NotificationBroadcastController extends Controller
     ): JsonResponse|RedirectResponse {
         $notificationBroadcast = NotificationBroadcast::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $notificationBroadcast);
+        $this->authorize(
+            'forceDelete',
+            $notificationBroadcast
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('notification-broadcasts.index');
+        return redirect()
+            ->route('notification-broadcasts.index')
+            ->with(
+                'success',
+                'Notification broadcast permanently deleted.'
+            );
     }
 
     /**
@@ -233,7 +288,10 @@ class NotificationBroadcastController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', NotificationBroadcast::class);
+        $this->authorize(
+            'bulkDelete',
+            NotificationBroadcast::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -245,7 +303,12 @@ class NotificationBroadcastController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('notification-broadcasts.index');
+        return redirect()
+            ->route('notification-broadcasts.index')
+            ->with(
+                'success',
+                count($result['deleted']).' notification broadcasts deleted.'
+            );
     }
 
     /**
@@ -256,7 +319,10 @@ class NotificationBroadcastController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', NotificationBroadcast::class);
+        $this->authorize(
+            'bulkRestore',
+            NotificationBroadcast::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -268,7 +334,12 @@ class NotificationBroadcastController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('notification-broadcasts.index');
+        return redirect()
+            ->route('notification-broadcasts.index')
+            ->with(
+                'success',
+                count($result['restored']).' notification broadcasts restored.'
+            );
     }
 
     /**
@@ -281,14 +352,28 @@ class NotificationBroadcastController extends Controller
         Request $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $this->authorize('send', $notificationBroadcast);
+        $this->authorize(
+            'send',
+            $notificationBroadcast
+        );
 
-        $notificationBroadcast = $this->management->send($notificationBroadcast, $request->user());
+        $notificationBroadcast = $this->management->send(
+            $notificationBroadcast,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json($notificationBroadcast);
         }
 
-        return redirect()->route('notification-broadcasts.show', $notificationBroadcast->id);
+        return redirect()
+            ->route(
+                'notification-broadcasts.show',
+                $notificationBroadcast->id
+            )
+            ->with(
+                'success',
+                'Notification broadcast sent.'
+            );
     }
 }
