@@ -7,42 +7,61 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Backups\CreateBackupRequest;
 use App\Http\Requests\Backups\ImportBackupRequest;
 use App\Services\Backups\BackupManagementService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BackupController extends Controller
 {
-    public function __construct(protected BackupManagementService $backups) {}
+    use AuthorizesRequests;
+
+    /**
+     * Inject the required services into the controller.
+     */
+    public function __construct(
+        protected readonly BackupManagementService $backups,
+    ) {}
 
     /**
      * Display a listing of available backups.
+     *
+     * Authorises via the 'view backups' permission before returning data.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('Backups/Index', [
-            'backups' => $this->backups->list(),
-            'permissions' => [
-                'can_create' => Gate::allows('create backups'),
-                'can_restore' => Gate::allows('restore backups'),
-                'can_delete' => Gate::allows('delete backups'),
-                'can_import' => Gate::allows('import backups'),
-                'can_export' => Gate::allows('export backups'),
-            ],
-        ]);
+        $this->authorize('view backups');
+
+        $user = $request->user();
+
+        return Inertia::render(
+            'Backups/Index',
+            [
+                'backups' => $this->backups->list(),
+                'permissions' => [
+                    'can_create' => $user->can('create backups'),
+                    'can_restore' => $user->can('restore backups'),
+                    'can_delete' => $user->can('delete backups'),
+                    'can_import' => $user->can('import backups'),
+                    'can_export' => $user->can('export backups'),
+                ],
+            ]
+        );
     }
 
     /**
      * Trigger a new backup run.
+     *
+     * Validation and authorisation are handled upstream by
+     * CreateBackupRequest.
      */
     public function store(CreateBackupRequest $request): RedirectResponse
     {
         $this->backups->create(
-            Auth::user(),
+            $request->user(),
             (bool) $request->validated('only_db', false)
         );
 
@@ -55,11 +74,14 @@ class BackupController extends Controller
 
     /**
      * Upload a zip file to be stored as a backup.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportBackupRequest.
      */
     public function upload(ImportBackupRequest $request): JsonResponse|RedirectResponse
     {
         $result = $this->backups->import(
-            Auth::user(),
+            $request->user(),
             $request->file('file')
         );
 
@@ -76,28 +98,36 @@ class BackupController extends Controller
 
     /**
      * Download a backup.
+     *
+     * Authorises via the 'export backups' permission before proceeding.
      */
-    public function download(string $filename): StreamedResponse
-    {
-        $disk = config('backup.backup.destination.disks')[0];
+    public function download(
+        Request $request,
+        string $filename
+    ): StreamedResponse {
+        $this->authorize('export backups');
 
         return $this->backups->export(
-            Auth::user(),
-            $disk,
+            $request->user(),
+            $this->disk(),
             $filename
         );
     }
 
     /**
      * Restore the database from a backup.
+     *
+     * Authorises via the 'restore backups' permission before proceeding.
      */
-    public function restore(string $filename): RedirectResponse
-    {
-        $disk = config('backup.backup.destination.disks')[0];
+    public function restore(
+        Request $request,
+        string $filename
+    ): RedirectResponse {
+        $this->authorize('restore backups');
 
         $this->backups->restore(
-            Auth::user(),
-            $disk,
+            $request->user(),
+            $this->disk(),
             $filename
         );
 
@@ -110,14 +140,18 @@ class BackupController extends Controller
 
     /**
      * Delete a backup.
+     *
+     * Authorises via the 'delete backups' permission before proceeding.
      */
-    public function destroy(string $filename): RedirectResponse
-    {
-        $disk = config('backup.backup.destination.disks')[0];
+    public function destroy(
+        Request $request,
+        string $filename
+    ): RedirectResponse {
+        $this->authorize('delete backups');
 
         $this->backups->delete(
-            Auth::user(),
-            $disk,
+            $request->user(),
+            $this->disk(),
             $filename
         );
 
@@ -127,5 +161,13 @@ class BackupController extends Controller
                 'success',
                 'Backup deleted.'
             );
+    }
+
+    /**
+     * Resolve the primary disk that backups are stored on.
+     */
+    private function disk(): string
+    {
+        return config('backup.backup.destination.disks')[0];
     }
 }
