@@ -27,14 +27,12 @@ class CampaignStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
-     *
-     * Passes paginated campaign statuses to the CampaignStatuses/Index Inertia page.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -63,7 +61,7 @@ class CampaignStatusController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new campaign status.
      *
      * Authorises via the 'create' policy before rendering.
      */
@@ -74,22 +72,17 @@ class CampaignStatusController extends Controller
             CampaignStatus::class
         );
 
-        return Inertia::render(
-            'CampaignStatuses/Create'
-        );
+        return Inertia::render('CampaignStatuses/Create');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreDealStatusRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreCampaignStatusRequest.
      */
-    public function store(
-        StoreCampaignStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreCampaignStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $campaignStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
@@ -100,15 +93,17 @@ class CampaignStatusController extends Controller
             ->route(
                 'campaign-statuses.show',
                 $campaignStatus->id
+            )
+            ->with(
+                'success',
+                'Campaign status created.'
             );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single campaignStatus to the CampaignStatuses/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         CampaignStatus $campaignStatus,
@@ -119,9 +114,12 @@ class CampaignStatusController extends Controller
             $campaignStatus
         );
 
-        $data = $this->query->getById(
-            $request->user(),
-            $campaignStatus
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $campaignStatus
+            ),
+            ['canEdit' => $request->user()->can('update', $campaignStatus)],
         );
 
         return Inertia::render(
@@ -131,7 +129,7 @@ class CampaignStatusController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing campaign status.
      *
      * Authorises via the 'update' policy before rendering.
      */
@@ -158,11 +156,8 @@ class CampaignStatusController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateDealStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateCampaignStatusRequest.
      */
     public function update(
         UpdateCampaignStatusRequest $request,
@@ -181,16 +176,17 @@ class CampaignStatusController extends Controller
             ->route(
                 'campaign-statuses.show',
                 $campaignStatus->id
+            )
+            ->with(
+                'success',
+                'Campaign status updated.'
             );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a campaign status.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * campaign status instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -206,12 +202,16 @@ class CampaignStatusController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('campaign-statuses.index');
+            ->route('campaign-statuses.index')
+            ->with(
+                'success',
+                'Campaign status deleted.'
+            );
     }
 
     /**
@@ -219,8 +219,6 @@ class CampaignStatusController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -238,21 +236,22 @@ class CampaignStatusController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('campaign-statuses.index');
+            ->route('campaign-statuses.index')
+            ->with(
+                'success',
+                'Campaign status restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted campaign status.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -270,12 +269,16 @@ class CampaignStatusController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('campaign-statuses.index');
+            ->route('campaign-statuses.index')
+            ->with(
+                'success',
+                'Campaign status permanently deleted.'
+            );
     }
 
     /**
@@ -301,7 +304,11 @@ class CampaignStatusController extends Controller
         }
 
         return redirect()
-            ->route('campaign-statuses.index');
+            ->route('campaign-statuses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' campaign statuses deleted.'
+            );
     }
 
     /**
@@ -327,7 +334,11 @@ class CampaignStatusController extends Controller
         }
 
         return redirect()
-            ->route('campaign-statuses.index');
+            ->route('campaign-statuses.index')
+            ->with(
+                'success',
+                count($result['restored']).' campaign statuses restored.'
+            );
     }
 
     /**
@@ -413,10 +424,18 @@ class CampaignStatusController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
-                $request->user()->id)
-        );
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
