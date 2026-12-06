@@ -33,16 +33,18 @@ class PipelineStageController extends Controller
     ) {}
 
     /**
-     * Display a listing of the resource.
-     *
-     * Passes paginated pipeline stages, scoped to the given pipeline, to the
-     * PipelineStages/Index Inertia page.
+     * Display a listing of the pipeline's stages.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Request $request, Pipeline $pipeline): Response
-    {
-        $this->authorize('viewAny', PipelineStage::class);
+    public function index(
+        Request $request,
+        Pipeline $pipeline
+    ): Response {
+        $this->authorize(
+            'viewAny',
+            PipelineStage::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -56,13 +58,16 @@ class PipelineStageController extends Controller
             ])
         );
 
-        return Inertia::render('PipelineStages/Index', [
-            ...$data,
-            'pipeline' => [
-                'id' => $pipeline->id,
-                'title' => $pipeline->title,
-            ],
-        ]);
+        return Inertia::render(
+            'PipelineStages/Index',
+            [
+                ...$data,
+                'pipeline' => [
+                    'id' => $pipeline->id,
+                    'title' => $pipeline->title,
+                ],
+            ]
+        );
     }
 
     /**
@@ -72,39 +77,54 @@ class PipelineStageController extends Controller
      */
     public function create(Pipeline $pipeline): Response
     {
-        $this->authorize('create', PipelineStage::class);
+        $this->authorize(
+            'create',
+            PipelineStage::class
+        );
 
-        return Inertia::render('PipelineStages/Create', [
-            'pipeline' => [
-                'id' => $pipeline->id,
-                'title' => $pipeline->title,
-            ],
-        ]);
+        return Inertia::render(
+            'PipelineStages/Create',
+            [
+                'pipeline' => [
+                    'id' => $pipeline->id,
+                    'title' => $pipeline->title,
+                ],
+            ]
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StorePipelineStageRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StorePipelineStageRequest.
      */
-    public function store(StorePipelineStageRequest $request, Pipeline $pipeline): JsonResponse|RedirectResponse
-    {
-        $pipelineStage = $this->management->store($request, $pipeline);
+    public function store(
+        StorePipelineStageRequest $request,
+        Pipeline $pipeline
+    ): JsonResponse|RedirectResponse {
+        $pipelineStage = $this->management->store(
+            $request,
+            $pipeline
+        );
 
         if ($request->wantsJson()) {
             return response()->json($pipelineStage, 201);
         }
 
-        return redirect()->route('pipelines.stages.show', [$pipeline, $pipelineStage]);
+        return redirect()
+            ->route(
+                'pipelines.stages.show',
+                [$pipeline, $pipelineStage]
+            )
+            ->with(
+                'success',
+                'Pipeline stage created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single pipeline stage to the PipelineStages/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -113,15 +133,24 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): Response {
-        $this->authorize('view', $stage);
-
-        $data = $this->query->getById(
-            $request->user(),
-            $pipeline,
+        $this->authorize(
+            'view',
             $stage
         );
 
-        return Inertia::render('PipelineStages/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $pipeline,
+                $stage
+            ),
+            ['canEdit' => $request->user()->can('update', $stage)],
+        );
+
+        return Inertia::render(
+            'PipelineStages/Show',
+            $data
+        );
     }
 
     /**
@@ -134,7 +163,10 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): Response {
-        $this->authorize('update', $stage);
+        $this->authorize(
+            'update',
+            $stage
+        );
 
         $data = $this->query->getById(
             $request->user(),
@@ -142,54 +174,73 @@ class PipelineStageController extends Controller
             $stage
         );
 
-        return Inertia::render('PipelineStages/Edit', $data);
+        return Inertia::render(
+            'PipelineStages/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdatePipelineStageRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdatePipelineStageRequest.
      */
     public function update(
         UpdatePipelineStageRequest $request,
         Pipeline $pipeline,
         PipelineStage $stage
     ): JsonResponse|RedirectResponse {
-        $pipelineStage = $this->management->update($request, $stage);
+        $pipelineStage = $this->management->update(
+            $request,
+            $stage
+        );
 
         if ($request->wantsJson()) {
             return response()->json($pipelineStage);
         }
 
-        return redirect()->route('pipelines.stages.show', [$pipeline, $pipelineStage]);
+        return redirect()
+            ->route(
+                'pipelines.stages.show',
+                [$pipeline, $pipelineStage]
+            )
+            ->with(
+                'success',
+                'Pipeline stage updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a pipeline stage.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * pipeline stage instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Pipeline $pipeline,
         PipelineStage $stage
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $stage);
+        $this->authorize(
+            'delete',
+            $stage
+        );
 
-        $this->management->destroy($stage, $request->user());
+        $this->management->destroy(
+            $stage,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipelines.stages.index', $pipeline);
+        return redirect()
+            ->route('pipelines.stages.index', $pipeline)
+            ->with(
+                'success',
+                'Pipeline stage deleted.'
+            );
     }
 
     /**
@@ -197,8 +248,6 @@ class PipelineStageController extends Controller
      *
      * Resolves the trashed model manually, scoped to the given pipeline,
      * since route model binding excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         Request $request,
@@ -209,15 +258,26 @@ class PipelineStageController extends Controller
             ->where('pipeline_id', $pipeline->id)
             ->findOrFail($id);
 
-        $this->authorize('restore', $stage);
+        $this->authorize(
+            'restore',
+            $stage
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipelines.stages.index', $pipeline);
+        return redirect()
+            ->route('pipelines.stages.index', $pipeline)
+            ->with(
+                'success',
+                'Pipeline stage restored.'
+            );
     }
 
     /**
@@ -225,8 +285,6 @@ class PipelineStageController extends Controller
      *
      * Resolves the trashed model manually, scoped to the given pipeline,
      * since route model binding excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
      */
     public function forceDelete(
         Request $request,
@@ -237,27 +295,42 @@ class PipelineStageController extends Controller
             ->where('pipeline_id', $pipeline->id)
             ->findOrFail($id);
 
-        $this->authorize('forceDelete', $stage);
+        $this->authorize(
+            'forceDelete',
+            $stage
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipelines.stages.index', $pipeline);
+        return redirect()
+            ->route('pipelines.stages.index', $pipeline)
+            ->with(
+                'success',
+                'Pipeline stage permanently deleted.'
+            );
     }
 
     /**
      * Bulk soft-delete multiple pipeline stages within a pipeline.
      *
-     * Authorises each pipeline stage individually via the 'delete' policy.
+     * Authorises the bulk action itself, then each pipeline stage
+     * individually via the 'delete' policy.
      */
     public function bulkDelete(
         BulkPipelineStageIdsRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkDelete', PipelineStage::class);
+        $this->authorize(
+            'bulkDelete',
+            PipelineStage::class
+        );
 
         $result = $this->management->bulkDelete(
             $pipeline,
@@ -270,18 +343,29 @@ class PipelineStageController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('pipelines.stages.index', $pipeline);
+        return redirect()
+            ->route('pipelines.stages.index', $pipeline)
+            ->with(
+                'success',
+                count($result['deleted']).' pipeline stages deleted.'
+            );
     }
 
     /**
-     * Bulk restore multiple soft-deleted pipeline stages within a pipeline.
+     * Bulk restore soft-deleted multiple pipeline stages within a pipeline.
      *
-     * Authorises each pipeline stage individually via the 'restore' policy.
+     * Authorises the bulk action itself, then each pipeline stage
+     * individually via the 'restore' policy.
      */
     public function bulkRestore(
         BulkPipelineStageIdsRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'bulkRestore',
+            PipelineStage::class
+        );
+
         $result = $this->management->bulkRestore(
             $pipeline,
             $request->validated('ids'),
@@ -293,11 +377,17 @@ class PipelineStageController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('pipelines.stages.index', $pipeline);
+        return redirect()
+            ->route('pipelines.stages.index', $pipeline)
+            ->with(
+                'success',
+                count($result['restored']).' pipeline stages restored.'
+            );
     }
 
     /**
-     * Import pipeline stages from an uploaded CSV file, scoped to one pipeline.
+     * Import pipeline stages from an uploaded CSV file, scoped to one
+     * pipeline.
      *
      * Authorisation is handled by ImportPipelineStageRequest::authorize().
      */
@@ -305,7 +395,10 @@ class PipelineStageController extends Controller
         ImportPipelineStageRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import($request, $pipeline);
+        $result = $this->management->import(
+            $request,
+            $pipeline
+        );
 
         if ($request->wantsJson()) {
             return response()->json($result);
@@ -313,12 +406,15 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline->id)
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
-     * Export a single pipeline's stages matching the current filters as a
-     * CSV download.
+     * Export a pipeline's stages matching the current filters as a CSV
+     * download.
      *
      * Authorises via the 'export' policy before proceeding.
      */
@@ -326,7 +422,10 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize('export', PipelineStage::class);
+        $this->authorize(
+            'export',
+            PipelineStage::class
+        );
 
         return $this->management->export(
             $pipeline,
@@ -343,12 +442,24 @@ class PipelineStageController extends Controller
      *
      * Authorisation is handled by ImportPipelineStageRequest::authorize().
      */
-    public function importPreview(ImportPipelineStageRequest $request, Pipeline $pipeline): JsonResponse
-    {
+    public function importPreview(
+        ImportPipelineStageRequest $request,
+        Pipeline $pipeline
+    ): JsonResponse {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id, ['pipeline' => $pipeline]);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id,
+            ['pipeline' => $pipeline]
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -356,12 +467,34 @@ class PipelineStageController extends Controller
      *
      * Authorises via the 'import' policy before proceeding.
      */
-    public function importCommit(Request $request, Pipeline $pipeline): JsonResponse
-    {
-        $this->authorize('import', PipelineStage::class);
+    public function importCommit(
+        Request $request,
+        Pipeline $pipeline
+    ): JsonResponse {
+        $this->authorize(
+            'import',
+            PipelineStage::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
