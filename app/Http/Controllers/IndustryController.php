@@ -34,13 +34,14 @@ class IndustryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated industries to the Industries/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Industry::class);
+        $this->authorize(
+            'viewAny',
+            Industry::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +54,10 @@ class IndustryController extends Controller
             ])
         );
 
-        return Inertia::render('Industries/Index', $data);
+        return Inertia::render(
+            'Industries/Index',
+            $data
+        );
     }
 
     /**
@@ -63,20 +67,22 @@ class IndustryController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Industry::class);
+        $this->authorize(
+            'create',
+            Industry::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Industries/Create', $data);
+        return Inertia::render(
+            'Industries/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreIndustryRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreIndustryRequest.
      */
     public function store(StoreIndustryRequest $request): JsonResponse|RedirectResponse
     {
@@ -86,28 +92,43 @@ class IndustryController extends Controller
             return response()->json($industry, 201);
         }
 
-        return redirect()->route('industries.show', $industry->id);
+        return redirect()
+            ->route(
+                'industries.show',
+                $industry->id
+            )
+            ->with(
+                'success',
+                'Industry created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single industry to the Industries/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Industry $industry,
         Request $request
     ): Response {
-        $this->authorize('view', $industry);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $industry
         );
 
-        return Inertia::render('Industries/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $industry
+            ),
+            ['canEdit' => $request->user()->can('update', $industry)],
+        );
+
+        return Inertia::render(
+            'Industries/Show',
+            $data
+        );
     }
 
     /**
@@ -119,59 +140,84 @@ class IndustryController extends Controller
         Industry $industry,
         Request $request
     ): Response {
-        $this->authorize('update', $industry);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'update',
             $industry
         );
 
-        return Inertia::render('Industries/Edit', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $industry
+            ),
+            $this->query->getFormData(),
+        );
+
+        return Inertia::render(
+            'Industries/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateIndustryRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateIndustryRequest.
      */
     public function update(
         UpdateIndustryRequest $request,
         Industry $industry
     ): JsonResponse|RedirectResponse {
-        $industry = $this->management->update($request, $industry);
+        $industry = $this->management->update(
+            $request,
+            $industry
+        );
 
         if ($request->wantsJson()) {
             return response()->json($industry);
         }
 
-        return redirect()->route('industries.show', $industry->id);
+        return redirect()
+            ->route(
+                'industries.show',
+                $industry->id
+            )
+            ->with(
+                'success',
+                'Industry updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an industry.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * industry instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Industry $industry
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $industry);
+        $this->authorize(
+            'delete',
+            $industry
+        );
 
-        $this->management->destroy($industry, $request->user());
+        $this->management->destroy(
+            $industry,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('industries.index');
+        return redirect()
+            ->route('industries.index')
+            ->with(
+                'success',
+                'Industry deleted.'
+            );
     }
 
     /**
@@ -179,8 +225,6 @@ class IndustryController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -188,24 +232,32 @@ class IndustryController extends Controller
     ): JsonResponse|RedirectResponse {
         $industry = Industry::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $industry);
+        $this->authorize(
+            'restore',
+            $industry
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('industries.index');
+        return redirect()
+            ->route('industries.index')
+            ->with(
+                'success',
+                'Industry restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted industry.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -213,15 +265,26 @@ class IndustryController extends Controller
     ): JsonResponse|RedirectResponse {
         $industry = Industry::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $industry);
+        $this->authorize(
+            'forceDelete',
+            $industry
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('industries.index');
+        return redirect()
+            ->route('industries.index')
+            ->with(
+                'success',
+                'Industry permanently deleted.'
+            );
     }
 
     /**
@@ -231,7 +294,10 @@ class IndustryController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Industry::class);
+        $this->authorize(
+            'bulkDelete',
+            Industry::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -243,7 +309,12 @@ class IndustryController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('industries.index');
+        return redirect()
+            ->route('industries.index')
+            ->with(
+                'success',
+                count($result['deleted']).' industries deleted.'
+            );
     }
 
     /**
@@ -253,7 +324,10 @@ class IndustryController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Industry::class);
+        $this->authorize(
+            'bulkRestore',
+            Industry::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -265,7 +339,12 @@ class IndustryController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('industries.index');
+        return redirect()
+            ->route('industries.index')
+            ->with(
+                'success',
+                count($result['restored']).' industries restored.'
+            );
     }
 
     /**
@@ -283,7 +362,10 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -293,7 +375,10 @@ class IndustryController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Industry::class);
+        $this->authorize(
+            'export',
+            Industry::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -312,9 +397,18 @@ class IndustryController extends Controller
     public function importPreview(ImportIndustryRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -324,10 +418,30 @@ class IndustryController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Industry::class);
+        $this->authorize(
+            'import',
+            Industry::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
