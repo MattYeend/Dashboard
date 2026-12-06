@@ -8,7 +8,9 @@ use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Contacts\ImportContactRequest;
 use App\Http\Requests\Contacts\StoreContactRequest;
 use App\Http\Requests\Contacts\UpdateContactRequest;
+use App\Models\Activity;
 use App\Models\Contact;
+use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Contacts\DuplicateDetectionService;
 use App\Services\Contacts\ManagementService;
 use App\Services\Contacts\MergeService;
@@ -37,8 +39,6 @@ class ContactController extends Controller
 
     /**
      * Display a listing of the resource.
-     *
-     * Passes paginated contacts to the Contacts/Index Inertia page.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -78,21 +78,17 @@ class ContactController extends Controller
             Contact::class
         );
 
-        $data = $this->query->getFormData();
-
         return Inertia::render(
             'Contacts/Create',
-            $data
+            $this->query->getFormData()
         );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreContactRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreContactRequest.
      */
     public function store(StoreContactRequest $request): JsonResponse|RedirectResponse
     {
@@ -106,6 +102,10 @@ class ContactController extends Controller
             ->route(
                 'contacts.show',
                 $contact->id
+            )
+            ->with(
+                'success',
+                'Contact created.'
             );
     }
 
@@ -164,11 +164,8 @@ class ContactController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateContactRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateContactRequest.
      */
     public function update(
         UpdateContactRequest $request,
@@ -187,16 +184,17 @@ class ContactController extends Controller
             ->route(
                 'contacts.show',
                 $contact->id
+            )
+            ->with(
+                'success',
+                'Contact updated.'
             );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a contact.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * contact instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -212,12 +210,16 @@ class ContactController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('contacts.index');
+            ->route('contacts.index')
+            ->with(
+                'success',
+                'Contact deleted.'
+            );
     }
 
     /**
@@ -225,8 +227,6 @@ class ContactController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -244,21 +244,22 @@ class ContactController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('contacts.index');
+            ->route('contacts.index')
+            ->with(
+                'success',
+                'Contact restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted contact.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -271,14 +272,21 @@ class ContactController extends Controller
             $contact
         );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('contacts.index');
+            ->route('contacts.index')
+            ->with(
+                'success',
+                'Contact permanently deleted.'
+            );
     }
 
     /**
@@ -304,7 +312,11 @@ class ContactController extends Controller
         }
 
         return redirect()
-            ->route('contacts.index');
+            ->route('contacts.index')
+            ->with(
+                'success',
+                count($result['deleted']).' contacts deleted.'
+            );
     }
 
     /**
@@ -330,7 +342,114 @@ class ContactController extends Controller
         }
 
         return redirect()
-            ->route('contacts.index');
+            ->route('contacts.index')
+            ->with(
+                'success',
+                count($result['restored']).' contacts restored.'
+            );
+    }
+
+    /**
+     * Get the list of selectable "owner" options for a given contactable type.
+     *
+     * Authorises via the 'create' policy, as the options are only needed
+     * when building a contact. The type is cast to a string so an array
+     * query parameter cannot reach the QueryService.
+     */
+    public function contactableOptions(Request $request): JsonResponse
+    {
+        $this->authorize(
+            'create',
+            Contact::class
+        );
+
+        $options = $this->query->getContactableOptions(
+            $request->string('type')->toString()
+        );
+
+        return response()->json($options);
+    }
+
+    /**
+     * Display likely duplicate contact pairs for review.
+     *
+     * Authorises via the 'viewAny' policy before returning data.
+     */
+    public function duplicates(Request $request): Response
+    {
+        $this->authorize(
+            'viewAny',
+            Contact::class
+        );
+
+        $candidates = $this->duplicateDetection->findCandidates()
+            ->map(fn (array $pair) => [
+                'contact' => [
+                    'id' => $pair['contact']->id,
+                    'contactable_name' => data_get($pair['contact'], 'contactable.name'),
+                    'email' => $pair['contact']->email,
+                    'phone' => $pair['contact']->phone,
+                ],
+                'duplicate' => [
+                    'id' => $pair['duplicate']->id,
+                    'contactable_name' => data_get($pair['duplicate'], 'contactable.name'),
+                    'email' => $pair['duplicate']->email,
+                    'phone' => $pair['duplicate']->phone,
+                ],
+                'reason' => $pair['reason'],
+            ]);
+
+        return Inertia::render(
+            'Contacts/Duplicates',
+            [
+                'candidates' => $candidates,
+                'permissions_meta' => [
+                    'can_merge' => $request->user()->can('merge contacts'),
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Merge the duplicate contact into the given survivor.
+     *
+     * Authorises via the 'merge' policy on both records before
+     * proceeding.
+     */
+    public function merge(
+        Contact $contact,
+        Contact $duplicate,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'merge',
+            $contact
+        );
+
+        $this->authorize(
+            'merge',
+            $duplicate
+        );
+
+        $survivor = $this->mergeService->merge(
+            $contact,
+            $duplicate,
+            $request->user()
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($survivor);
+        }
+
+        return redirect()
+            ->route(
+                'contacts.show',
+                $survivor->id
+            )
+            ->with(
+                'success',
+                'Contacts merged.'
+            );
     }
 
     /**
@@ -375,94 +494,6 @@ class ContactController extends Controller
     }
 
     /**
-     * Get the list of selectable "owner" options for a given contactable type.
-     */
-    public function contactableOptions(Request $request): JsonResponse
-    {
-        $type = $request->query(
-            'type',
-            ''
-        );
-
-        $options = $this->query->getContactableOptions($type);
-
-        return response()
-            ->json($options);
-    }
-
-    /**
-     * Display likely duplicate contact pairs for review.
-     *
-     * Authorises via the 'viewAny' policy before returning data.
-     */
-    public function duplicates(Request $request): Response
-    {
-        $this->authorize('viewAny', Contact::class);
-
-        $candidates = $this->duplicateDetection->findCandidates()
-            ->map(fn (array $pair) => [
-                'contact' => [
-                    'id' => $pair['contact']->id,
-                    'contactable_name' => data_get($pair['contact'], 'contactable.name'),
-                    'email' => $pair['contact']->email,
-                    'phone' => $pair['contact']->phone,
-                ],
-                'duplicate' => [
-                    'id' => $pair['duplicate']->id,
-                    'contactable_name' => data_get($pair['duplicate'], 'contactable.name'),
-                    'email' => $pair['duplicate']->email,
-                    'phone' => $pair['duplicate']->phone,
-                ],
-                'reason' => $pair['reason'],
-            ]);
-
-        return Inertia::render('Contacts/Duplicates', [
-            'candidates' => $candidates,
-            'permissions_meta' => [
-                'can_merge' => $request->user()->can('merge contacts'),
-            ],
-        ]);
-    }
-
-    /**
-     * Merge the duplicate contact into the given survivor.
-     *
-     * Authorises via the 'merge' policy on both records before
-     * proceeding.
-     */
-    public function merge(
-        Contact $contact,
-        Contact $duplicate,
-        Request $request
-    ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'merge',
-            $contact
-        );
-
-        $this->authorize(
-            'merge',
-            $duplicate
-        );
-
-        $survivor = $this->mergeService->merge(
-            $contact,
-            $duplicate,
-            $request->user()
-        );
-
-        if ($request->wantsJson()) {
-            return response()->json($survivor);
-        }
-
-        return redirect()
-            ->route(
-                'contacts.show',
-                $survivor->id
-            );
-    }
-
-    /**
      * Parse and validate an uploaded CSV, returning a per-row preview
      * without persisting anything.
      *
@@ -480,7 +511,8 @@ class ContactController extends Controller
             'token' => $token,
             ...$importer->preview(
                 $token,
-                $request->user()->id),
+                $request->user()->id
+            ),
         ]);
     }
 
@@ -503,10 +535,18 @@ class ContactController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
-                $request->user()->id)
-        );
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
