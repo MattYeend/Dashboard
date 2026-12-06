@@ -117,17 +117,9 @@ class CampaignSegmentController extends Controller
             $campaignSegment
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $campaignSegment
-            ),
-            ['canEdit' => $request->user()->can('update', $campaignSegment)],
-        );
-
         return Inertia::render(
             'CampaignSegments/Show',
-            $data
+            $this->query->getById($request->user(), $campaignSegment)
         );
     }
 
