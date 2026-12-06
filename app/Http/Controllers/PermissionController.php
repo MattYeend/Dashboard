@@ -33,13 +33,14 @@ class PermissionController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated permissions to the Permissions/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Permission::class);
+        $this->authorize(
+            'viewAny',
+            Permission::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -52,7 +53,10 @@ class PermissionController extends Controller
             ])
         );
 
-        return Inertia::render('Permissions/Index', $data);
+        return Inertia::render(
+            'Permissions/Index',
+            $data
+        );
     }
 
     /**
@@ -62,7 +66,10 @@ class PermissionController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Permission::class);
+        $this->authorize(
+            'create',
+            Permission::class
+        );
 
         return Inertia::render('Permissions/Create');
     }
@@ -70,10 +77,8 @@ class PermissionController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StorePermissionRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StorePermissionRequest.
      */
     public function store(StorePermissionRequest $request): JsonResponse|RedirectResponse
     {
@@ -83,13 +88,19 @@ class PermissionController extends Controller
             return response()->json($permission, 201);
         }
 
-        return redirect()->route('permissions.show', $permission->id);
+        return redirect()
+            ->route(
+                'permissions.show',
+                $permission->id
+            )
+            ->with(
+                'success',
+                'Permission created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single permission to the Permissions/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -99,14 +110,23 @@ class PermissionController extends Controller
     ): Response {
         $permission = Permission::withTrashed()->findOrFail($id);
 
-        $this->authorize('view', $permission);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $permission
         );
 
-        return Inertia::render('Permissions/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $permission
+            ),
+            ['canEdit' => $request->user()->can('update', $permission)],
+        );
+
+        return Inertia::render(
+            'Permissions/Show',
+            $data
+        );
     }
 
     /**
@@ -120,78 +140,81 @@ class PermissionController extends Controller
     ): Response {
         $permission = Permission::findOrFail($id);
 
-        $this->authorize('update', $permission);
+        $this->authorize(
+            'update',
+            $permission
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $permission
         );
 
-        return Inertia::render('Permissions/Edit', $data);
+        return Inertia::render(
+            'Permissions/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdatePermissionRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdatePermissionRequest.
      */
     public function update(
         UpdatePermissionRequest $request,
         Permission $permission
     ): JsonResponse|RedirectResponse {
-        $permission = $this->management->update($request, $permission);
+        $permission = $this->management->update(
+            $request,
+            $permission
+        );
 
         if ($request->wantsJson()) {
             return response()->json($permission);
         }
 
-        return redirect()->route('permissions.show', $permission->id);
+        return redirect()
+            ->route(
+                'permissions.show',
+                $permission->id
+            )
+            ->with(
+                'success',
+                'Permission updated.'
+            );
     }
 
     /**
-     * Sync the roles assigned to the specified permission.
-     *
-     * Validation is handled upstream by AssignPermissionRolesRequest, which
-     * also implicitly authorises the operation via its authorize() method.
-     */
-    public function assignRoles(
-        AssignPermissionRolesRequest $request,
-        Permission $permission
-    ): JsonResponse|RedirectResponse {
-        $permission = $this->management->assignRoles($request, $permission);
-
-        if ($request->wantsJson()) {
-            return response()->json($permission);
-        }
-
-        return redirect()->route('permissions.edit', $permission->id)->with('success', 'Roles assigned.');
-    }
-
-    /**
-     * Remove the specified resource from storage.
+     * Soft delete a permission.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * permission instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Permission $permission
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $permission);
+        $this->authorize(
+            'delete',
+            $permission
+        );
 
-        $this->management->destroy($permission, $request->user());
+        $this->management->destroy(
+            $permission,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('permissions.index');
+        return redirect()
+            ->route('permissions.index')
+            ->with(
+                'success',
+                'Permission deleted.'
+            );
     }
 
     /**
@@ -199,8 +222,6 @@ class PermissionController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -208,24 +229,32 @@ class PermissionController extends Controller
     ): JsonResponse|RedirectResponse {
         $permission = Permission::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $permission);
+        $this->authorize(
+            'restore',
+            $permission
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('permissions.index');
+        return redirect()
+            ->route('permissions.index')
+            ->with(
+                'success',
+                'Permission restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted permission.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -233,15 +262,26 @@ class PermissionController extends Controller
     ): JsonResponse|RedirectResponse {
         $permission = Permission::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $permission);
+        $this->authorize(
+            'forceDelete',
+            $permission
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('permissions.index');
+        return redirect()
+            ->route('permissions.index')
+            ->with(
+                'success',
+                'Permission permanently deleted.'
+            );
     }
 
     /**
@@ -251,7 +291,10 @@ class PermissionController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Permission::class);
+        $this->authorize(
+            'bulkDelete',
+            Permission::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -263,7 +306,12 @@ class PermissionController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('permissions.index');
+        return redirect()
+            ->route('permissions.index')
+            ->with(
+                'success',
+                count($result['deleted']).' permissions deleted.'
+            );
     }
 
     /**
@@ -273,7 +321,10 @@ class PermissionController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Permission::class);
+        $this->authorize(
+            'bulkRestore',
+            Permission::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -285,6 +336,41 @@ class PermissionController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('permissions.index');
+        return redirect()
+            ->route('permissions.index')
+            ->with(
+                'success',
+                count($result['restored']).' permissions restored.'
+            );
+    }
+
+    /**
+     * Sync the roles assigned to the specified permission.
+     *
+     * Validation and authorisation are handled upstream by
+     * AssignPermissionRolesRequest.
+     */
+    public function assignRoles(
+        AssignPermissionRolesRequest $request,
+        Permission $permission
+    ): JsonResponse|RedirectResponse {
+        $permission = $this->management->assignRoles(
+            $request,
+            $permission
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($permission);
+        }
+
+        return redirect()
+            ->route(
+                'permissions.edit',
+                $permission->id
+            )
+            ->with(
+                'success',
+                'Roles assigned.'
+            );
     }
 }
