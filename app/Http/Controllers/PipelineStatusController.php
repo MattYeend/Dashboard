@@ -27,20 +27,21 @@ class PipelineStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated pipeline statuses to the PipelineStatuses/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', PipelineStatus::class);
+        $this->authorize(
+            'viewAny',
+            PipelineStatus::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,17 +54,23 @@ class PipelineStatusController extends Controller
             ])
         );
 
-        return Inertia::render('PipelineStatuses/Index', $data);
+        return Inertia::render(
+            'PipelineStatuses/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new pipeline status.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', PipelineStatus::class);
+        $this->authorize(
+            'create',
+            PipelineStatus::class
+        );
 
         return Inertia::render('PipelineStatuses/Create');
     }
@@ -71,69 +78,86 @@ class PipelineStatusController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StorePipelineStatusRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StorePipelineStatusRequest.
      */
-    public function store(
-        StorePipelineStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StorePipelineStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $pipelineStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($pipelineStatus, 201);
         }
 
-        return redirect()->route('pipeline-statuses.show', $pipelineStatus->id);
+        return redirect()
+            ->route(
+                'pipeline-statuses.show',
+                $pipelineStatus->id
+            )
+            ->with(
+                'success',
+                'Pipeline status created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single pipelineStatus to the PipelineStatuses/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         PipelineStatus $pipelineStatus,
         Request $request
     ): Response {
-        $this->authorize('view', $pipelineStatus);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $pipelineStatus
         );
 
-        return Inertia::render('PipelineStatuses/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $pipelineStatus
+            ),
+            ['canEdit' => $request->user()->can('update', $pipelineStatus)],
+        );
+
+        return Inertia::render(
+            'PipelineStatuses/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing pipeline status.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(PipelineStatus $pipelineStatus, Request $request): Response
-    {
-        $this->authorize('update', $pipelineStatus);
+    public function edit(
+        PipelineStatus $pipelineStatus,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $pipelineStatus
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $pipelineStatus
         );
 
-        return Inertia::render('PipelineStatuses/Edit', $data);
+        return Inertia::render(
+            'PipelineStatuses/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdatePipelineStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdatePipelineStatusRequest.
      */
     public function update(
         UpdatePipelineStatusRequest $request,
@@ -148,42 +172,53 @@ class PipelineStatusController extends Controller
             return response()->json($pipelineStatus);
         }
 
-        return redirect()->route('pipeline-statuses.show', $pipelineStatus->id);
+        return redirect()
+            ->route(
+                'pipeline-statuses.show',
+                $pipelineStatus->id
+            )
+            ->with(
+                'success',
+                'Pipeline status updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a pipeline status.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * pipelineStatus instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         PipelineStatus $pipelineStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $pipelineStatus);
+        $this->authorize(
+            'delete',
+            $pipelineStatus
+        );
 
         $this->management->destroy(
             $pipelineStatus,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipeline-statuses.index');
+        return redirect()
+            ->route('pipeline-statuses.index')
+            ->with(
+                'success',
+                'Pipeline status deleted.'
+            );
     }
 
     /**
-     * Restore a soft-deleted pipelineStatus.
+     * Restore a soft-deleted pipeline status.
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -191,27 +226,32 @@ class PipelineStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $pipelineStatus = PipelineStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $pipelineStatus);
+        $this->authorize(
+            'restore',
+            $pipelineStatus
+        );
 
         $this->management->restore(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipeline-statuses.index');
+        return redirect()
+            ->route('pipeline-statuses.index')
+            ->with(
+                'success',
+                'Pipeline status restored.'
+            );
     }
 
     /**
-     * Permanently delete a soft-deleted pipelineStatus.
+     * Permanently delete a soft-deleted pipeline status.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -219,18 +259,26 @@ class PipelineStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $pipelineStatus = PipelineStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $pipelineStatus);
+        $this->authorize(
+            'forceDelete',
+            $pipelineStatus
+        );
 
         $this->management->forceDelete(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('pipeline-statuses.index');
+        return redirect()
+            ->route('pipeline-statuses.index')
+            ->with(
+                'success',
+                'Pipeline status permanently deleted.'
+            );
     }
 
     /**
@@ -240,7 +288,10 @@ class PipelineStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', PipelineStatus::class);
+        $this->authorize(
+            'bulkDelete',
+            PipelineStatus::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -252,7 +303,12 @@ class PipelineStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('pipeline-statuses.index');
+        return redirect()
+            ->route('pipeline-statuses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' pipeline statuses deleted.'
+            );
     }
 
     /**
@@ -262,7 +318,10 @@ class PipelineStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', PipelineStatus::class);
+        $this->authorize(
+            'bulkRestore',
+            PipelineStatus::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -274,7 +333,12 @@ class PipelineStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('pipeline-statuses.index');
+        return redirect()
+            ->route('pipeline-statuses.index')
+            ->with(
+                'success',
+                count($result['restored']).' pipeline statuses restored.'
+            );
     }
 
     /**
@@ -292,7 +356,10 @@ class PipelineStatusController extends Controller
 
         return redirect()
             ->route('pipeline-statuses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -302,7 +369,10 @@ class PipelineStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', PipelineStatus::class);
+        $this->authorize(
+            'export',
+            PipelineStatus::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -321,9 +391,18 @@ class PipelineStatusController extends Controller
     public function importPreview(ImportPipelineStatusRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -333,10 +412,30 @@ class PipelineStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', PipelineStatus::class);
+        $this->authorize(
+            'import',
+            PipelineStatus::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
