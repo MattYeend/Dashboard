@@ -75,7 +75,10 @@ class QueryService
         $campaign->loadMissing(self::RELATIONS);
 
         return array_merge(
-            ['campaign' => $this->formatterService->format($campaign)],
+            [
+                'campaign' => $this->formatterService->format($campaign),
+                'canEdit' => $user->can('update', $campaign),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
