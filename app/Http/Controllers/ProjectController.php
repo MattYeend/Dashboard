@@ -18,7 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response as InertiaResponse;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProjectController extends Controller
@@ -29,21 +29,22 @@ class ProjectController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
-        private readonly ProgressService $progress,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
+        protected readonly ProgressService $progress,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated projects to the Projects/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Request $request): InertiaResponse
+    public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Project::class);
+        $this->authorize(
+            'viewAny',
+            Project::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -59,39 +60,53 @@ class ProjectController extends Controller
             ])
         );
 
-        return Inertia::render('Projects/Index', $data);
+        return Inertia::render(
+            'Projects/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new project.
      *
      * Authorises via the 'create' policy before rendering.
      */
-    public function create(): InertiaResponse
+    public function create(): Response
     {
-        $this->authorize('create', Project::class);
+        $this->authorize(
+            'create',
+            Project::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Projects/Create', $data);
+        return Inertia::render(
+            'Projects/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreProjectRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * StoreProjectRequest.
      */
-    public function store(
-        StoreProjectRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreProjectRequest $request): JsonResponse|RedirectResponse
+    {
         $project = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($project, 201);
         }
 
-        return redirect()->route('projects.show', $project->id);
+        return redirect()
+            ->route(
+                'projects.show',
+                $project->id
+            )
+            ->with(
+                'success',
+                'Project created.'
+            );
     }
 
     /**
@@ -99,73 +114,86 @@ class ProjectController extends Controller
      *
      * Authorises via the 'view' policy before rendering.
      *
-     * Also passes the project's task progress and its linked tasks. The task
-     * list is only included when the user may view tasks, so linking tasks to
-     * projects does not widen what a user can see.
+     * The task list is only included when the user may view tasks, so linking tasks to projects does not widen what a user can see.
      */
     public function show(
         Project $project,
         Request $request
-    ): InertiaResponse {
-        $this->authorize('view', $project);
-
-        $user = $request->user();
-
-        $data = $this->query->getById(
-            $user,
+    ): Response {
+        $this->authorize(
+            'view',
             $project
         );
-
-        $data['progress'] = $this->progress->for($project);
-        $data['tasks'] = $user->can('viewAny', Task::class)
-            ? $project->tasks()
-                ->with([
-                    'status:id,title,system_key',
-                    'assignee:id,name',
-                ])
-                ->orderBy('due_date')
-                ->limit(100)
-                ->get([
-                    'id',
-                    'title',
-                    'due_date',
-                    'status_id',
-                    'assigned_to',
-                    'project_id',
-                ])
-            : [];
-
-        return Inertia::render('Projects/Show', $data);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * Authorises via the 'update' policy before rendering. Projects in a
-     * status that does not allow editing are rejected by the policy.
-     */
-    public function edit(
-        Project $project,
-        Request $request
-    ): InertiaResponse {
-        $this->authorize('update', $project);
 
         $data = array_merge(
             $this->query->getById(
                 $request->user(),
                 $project
             ),
-            $this->query->getFormData()
+            [
+                'canEdit' => $request->user()->can('update', $project),
+                'progress' => $this->progress->for($project),
+                'tasks' => $request->user()->can('viewAny', Task::class)
+                    ? $project->tasks()
+                        ->with([
+                            'status:id,title,system_key',
+                            'assignee:id,name',
+                        ])
+                        ->orderBy('due_date')
+                        ->limit(100)
+                        ->get([
+                            'id',
+                            'title',
+                            'due_date',
+                            'status_id',
+                            'assigned_to',
+                            'project_id',
+                        ])
+                    : [],
+            ],
         );
 
-        return Inertia::render('Projects/Edit', $data);
+        return Inertia::render(
+            'Projects/Show',
+            $data
+        );
+    }
+
+    /**
+     * Show the form for editing an existing project.
+     *
+     * Authorises via the 'update' policy before rendering.
+     *
+     * Projects in a status that does not allow editing are rejected by the policy.
+     */
+    public function edit(
+        Project $project,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $project
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $project
+            ),
+            $this->query->getFormData(),
+        );
+
+        return Inertia::render(
+            'Projects/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateProjectRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * UpdateProjectRequest.
      */
     public function update(
         UpdateProjectRequest $request,
@@ -180,20 +208,32 @@ class ProjectController extends Controller
             return response()->json($project);
         }
 
-        return redirect()->route('projects.show', $project->id);
+        return redirect()
+            ->route(
+                'projects.show',
+                $project->id
+            )
+            ->with(
+                'success',
+                'Project updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a project.
      *
-     * Authorises via the 'delete' policy before proceeding. Projects in a
-     * status that does not allow deletion are rejected by the policy.
+     * Authorises via the 'delete' policy before proceeding.
+     *
+     * Projects in a status that does not allow deletion are rejected by the policy.
      */
     public function destroy(
         Request $request,
         Project $project
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $project);
+        $this->authorize(
+            'delete',
+            $project
+        );
 
         $this->management->destroy(
             $project,
@@ -204,7 +244,12 @@ class ProjectController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with(
+                'success',
+                'Project deleted.'
+            );
     }
 
     /**
@@ -212,8 +257,6 @@ class ProjectController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -221,7 +264,10 @@ class ProjectController extends Controller
     ): JsonResponse|RedirectResponse {
         $project = Project::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $project);
+        $this->authorize(
+            'restore',
+            $project
+        );
 
         $this->management->restore(
             $id,
@@ -232,16 +278,18 @@ class ProjectController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with(
+                'success',
+                'Project restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted project.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -249,7 +297,10 @@ class ProjectController extends Controller
     ): JsonResponse|RedirectResponse {
         $project = Project::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $project);
+        $this->authorize(
+            'forceDelete',
+            $project
+        );
 
         $this->management->forceDelete(
             $id,
@@ -260,7 +311,12 @@ class ProjectController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with(
+                'success',
+                'Project permanently deleted.'
+            );
     }
 
     /**
@@ -270,7 +326,10 @@ class ProjectController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Project::class);
+        $this->authorize(
+            'bulkDelete',
+            Project::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -282,7 +341,12 @@ class ProjectController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with(
+                'success',
+                count($result['deleted']).' projects deleted.'
+            );
     }
 
     /**
@@ -292,7 +356,10 @@ class ProjectController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Project::class);
+        $this->authorize(
+            'bulkRestore',
+            Project::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -304,7 +371,12 @@ class ProjectController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with(
+                'success',
+                count($result['restored']).' projects restored.'
+            );
     }
 
     /**
@@ -322,7 +394,10 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -332,7 +407,10 @@ class ProjectController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', Project::class);
+        $this->authorize(
+            'export',
+            Project::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -351,9 +429,18 @@ class ProjectController extends Controller
     public function importPreview(ImportProjectRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -363,10 +450,30 @@ class ProjectController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Project::class);
+        $this->authorize(
+            'import',
+            Project::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
