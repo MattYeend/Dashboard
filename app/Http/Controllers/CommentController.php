@@ -34,7 +34,7 @@ class CommentController extends Controller
     ) {}
 
     /**
-     * Display a paginated listing of comments.
+     * Display a listing of the resource.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -65,7 +65,7 @@ class CommentController extends Controller
     }
 
     /**
-     * Display the specified comment.
+     * Display the specified resource.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -85,13 +85,15 @@ class CommentController extends Controller
 
         return Inertia::render(
             'Comments/Show',
-            $data);
+            $data
+        );
     }
 
     /**
      * Store a newly created comment.
      *
-     * Authorisation is handled upstream by StoreCommentRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreCommentRequest.
      */
     public function store(StoreCommentRequest $request): JsonResponse|RedirectResponse
     {
@@ -101,13 +103,18 @@ class CommentController extends Controller
             return response()->json($comment, 201);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Comment added.'
+            );
     }
 
     /**
      * Update the specified comment in storage.
      *
-     * Authorisation is handled upstream by UpdateCommentRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdateCommentRequest.
      */
     public function update(
         UpdateCommentRequest $request,
@@ -122,17 +129,21 @@ class CommentController extends Controller
             return response()->json($comment);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Comment updated.'
+            );
     }
 
     /**
-     * Remove the specified comment from storage.
+     * Soft delete a comment.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
     public function destroy(
-        Comment $comment,
-        Request $request
+        Request $request,
+        Comment $comment
     ): JsonResponse|RedirectResponse {
         $this->authorize(
             'delete',
@@ -148,7 +159,11 @@ class CommentController extends Controller
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Comment deleted.'
+            );
     }
 
     /**
@@ -156,8 +171,6 @@ class CommentController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -179,13 +192,17 @@ class CommentController extends Controller
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Comment restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted comment.
      *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -207,7 +224,11 @@ class CommentController extends Controller
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Comment permanently deleted.'
+            );
     }
 
     /**
@@ -223,7 +244,7 @@ class CommentController extends Controller
         );
 
         $result = $this->management->bulkDelete(
-            $request->input('ids'),
+            $request->validated('ids'),
             $request->user(),
             fn (Comment $comment) => $this->authorize('delete', $comment)
         );
@@ -232,7 +253,11 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                count($result['deleted']).' comments deleted.'
+            );
     }
 
     /**
@@ -257,7 +282,11 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                count($result['restored']).' comments restored.'
+            );
     }
 
     /**
@@ -350,18 +379,23 @@ class CommentController extends Controller
 
     /**
      * Get the list of selectable "owner" options for a given commentable type.
+     *
+     * Authorises via the 'viewAny' policy, as the options are only needed
+     * when filtering or building a comment. The type is cast to a string so an array
+     * query parameter cannot reach the QueryService.
      */
     public function commentableOptions(Request $request): JsonResponse
     {
-        $type = $request->query(
-            'type',
-            ''
+        $this->authorize(
+            'viewAny',
+            Comment::class
         );
 
-        $options = $this->query->getCommentableOptions($type);
+        $options = $this->query->getCommentableOptions(
+            $request->string('type')->toString()
+        );
 
-        return response()
-            ->json($options);
+        return response()->json($options);
     }
 
     /**
@@ -406,11 +440,18 @@ class CommentController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
