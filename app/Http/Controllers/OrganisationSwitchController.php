@@ -27,10 +27,17 @@ class OrganisationSwitchController extends Controller
 
     /**
      * Set the given organisation as current for the authenticated user.
+     *
+     * Authorises via the 'switch' policy before proceeding.
      */
-    public function update(Request $request, Organisation $organisation): RedirectResponse
-    {
-        $this->authorize('switch', $organisation);
+    public function update(
+        Request $request,
+        Organisation $organisation
+    ): RedirectResponse {
+        $this->authorize(
+            'switch',
+            $organisation
+        );
 
         $user = $request->user();
 
@@ -44,8 +51,16 @@ class OrganisationSwitchController extends Controller
             ]);
         }
 
-        $request->session()->put('current_organisation_id', $organisation->id);
+        $request->session()->put(
+            'current_organisation_id',
+            $organisation->id
+        );
 
-        return redirect()->route('dashboard');
+        return redirect()
+            ->route('dashboard')
+            ->with(
+                'success',
+                'Organisation switched.'
+            );
     }
 }
