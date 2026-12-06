@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Companies;
 
+use App\Models\Activity;
 use App\Models\Company;
 use App\Models\Industry;
 use App\Models\Organisation;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Contacts\FormatterService as ContactFormatterService;
 use App\Services\Deals\FormatterService as DealFormatterService;
 use App\Services\Orders\FormatterService as OrderFormatterService;
@@ -27,7 +29,8 @@ class QueryService
         protected readonly FormatterService $formatterService,
         protected readonly ContactFormatterService $contactFormatterService,
         protected readonly OrderFormatterService $orderFormatterService,
-        protected readonly DealFormatterService $dealFormatterService
+        protected readonly DealFormatterService $dealFormatterService,
+        protected readonly ActivityPolicyAuthorisationService $activityPolicy,
     ) {}
 
     /**
@@ -71,7 +74,16 @@ class QueryService
         ]);
 
         return array_merge(
-            ['company' => $this->formatterService->format($company)],
+            [
+                'company' => $this->formatterService->format($company),
+                'activity_permissions_meta' => [
+                    'can_create' => $user->can('create', Activity::class),
+                    'can_export' => $this->activityPolicy->canExport($user, $company->id),
+                ],
+                'interaction_log_permissions_meta' => [
+                    'can_create' => $user->can('create interaction logs'),
+                ],
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),
