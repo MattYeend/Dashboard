@@ -67,7 +67,10 @@ class QueryService
         $emailTemplate->loadMissing(self::RELATIONS);
 
         return array_merge(
-            ['emailTemplate' => $this->formatterService->format($emailTemplate)],
+            [
+                'emailTemplate' => $this->formatterService->format($emailTemplate),
+                'canEdit' => $user->can('update', $emailTemplate),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

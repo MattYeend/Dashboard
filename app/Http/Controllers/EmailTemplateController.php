@@ -117,17 +117,12 @@ class EmailTemplateController extends Controller
             $emailTemplate
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $emailTemplate
-            ),
-            ['canEdit' => $request->user()->can('update', $emailTemplate)],
-        );
-
         return Inertia::render(
             'EmailTemplates/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $emailTemplate
+                )
         );
     }
 
