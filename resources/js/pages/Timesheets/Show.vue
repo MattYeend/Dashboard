@@ -10,15 +10,20 @@ import {
     index as timesheetsIndex,
 } from '@/routes/timesheets';
 import type { Timesheet } from '@/types';
+import type { TimesheetWeekGridData } from '@/types/forms';
+import TimesheetApprovalActions from './components/TimesheetApprovalActions.vue';
 import TimesheetApprovalDetails from './components/TimesheetApprovalDetails.vue';
 import TimesheetAuditDetails from './components/TimesheetAuditDetails.vue';
 import TimesheetBasicDetails from './components/TimesheetBasicDetails.vue';
+import TimesheetReviewGrid from './components/TimesheetReviewGrid.vue';
 import TimesheetStatusPill from './components/TimesheetStatusPill.vue';
 
 interface Props {
     timesheet: Timesheet;
     canEdit?: boolean;
     canDelete?: boolean;
+    canApprove?: boolean;
+    grid: TimesheetWeekGridData;
 }
 
 const props = defineProps<Props>();
@@ -83,7 +88,12 @@ function destroy(): void {
             </div>
 
             <div class="space-y-6">
+                <TimesheetApprovalActions
+                    v-if="canApprove"
+                    :timesheet-id="timesheet.id"
+                />
                 <TimesheetBasicDetails :timesheet="timesheet" />
+                <TimesheetReviewGrid :grid="grid" />
                 <TimesheetApprovalDetails :timesheet="timesheet" />
                 <TimesheetAuditDetails :timesheet="timesheet" />
             </div>
