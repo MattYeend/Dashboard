@@ -77,7 +77,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['course' => $this->formatterService->format($course)],
+            [
+                'course' => $this->formatterService->format($course),
+                'canEdit' => $canManage,
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

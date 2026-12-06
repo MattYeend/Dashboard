@@ -119,17 +119,12 @@ class CourseController extends Controller
             $course
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $course
-            ),
-            ['canEdit' => $request->user()->can('update', $course)],
-        );
-
         return Inertia::render(
             'Courses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $course
+                )
         );
     }
 
