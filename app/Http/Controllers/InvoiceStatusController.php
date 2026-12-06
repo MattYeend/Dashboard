@@ -27,20 +27,21 @@ class InvoiceStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated invoice statuses to the InvoiceStatuses/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', InvoiceStatus::class);
+        $this->authorize(
+            'viewAny',
+            InvoiceStatus::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,17 +54,23 @@ class InvoiceStatusController extends Controller
             ])
         );
 
-        return Inertia::render('InvoiceStatuses/Index', $data);
+        return Inertia::render(
+            'InvoiceStatuses/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new invoice status.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', InvoiceStatus::class);
+        $this->authorize(
+            'create',
+            InvoiceStatus::class
+        );
 
         return Inertia::render('InvoiceStatuses/Create');
     }
@@ -71,69 +78,86 @@ class InvoiceStatusController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreInvoiceStatusRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreInvoiceStatusRequest.
      */
-    public function store(
-        StoreInvoiceStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreInvoiceStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $invoiceStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($invoiceStatus, 201);
         }
 
-        return redirect()->route('invoice-statuses.show', $invoiceStatus->id);
+        return redirect()
+            ->route(
+                'invoice-statuses.show',
+                $invoiceStatus->id
+            )
+            ->with(
+                'success',
+                'Invoice status created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single invoiceStatus to the InvoiceStatuses/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         InvoiceStatus $invoiceStatus,
         Request $request
     ): Response {
-        $this->authorize('view', $invoiceStatus);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $invoiceStatus
         );
 
-        return Inertia::render('InvoiceStatuses/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $invoiceStatus
+            ),
+            ['canEdit' => $request->user()->can('update', $invoiceStatus)],
+        );
+
+        return Inertia::render(
+            'InvoiceStatuses/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing invoice status.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(InvoiceStatus $invoiceStatus, Request $request): Response
-    {
-        $this->authorize('update', $invoiceStatus);
+    public function edit(
+        InvoiceStatus $invoiceStatus,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $invoiceStatus
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $invoiceStatus
         );
 
-        return Inertia::render('InvoiceStatuses/Edit', $data);
+        return Inertia::render(
+            'InvoiceStatuses/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateInvoiceStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateInvoiceStatusRequest.
      */
     public function update(
         UpdateInvoiceStatusRequest $request,
@@ -148,42 +172,53 @@ class InvoiceStatusController extends Controller
             return response()->json($invoiceStatus);
         }
 
-        return redirect()->route('invoice-statuses.show', $invoiceStatus->id);
+        return redirect()
+            ->route(
+                'invoice-statuses.show',
+                $invoiceStatus->id
+            )
+            ->with(
+                'success',
+                'Invoice status updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an invoice status.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * invoiceStatus instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         InvoiceStatus $invoiceStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $invoiceStatus);
+        $this->authorize(
+            'delete',
+            $invoiceStatus
+        );
 
         $this->management->destroy(
             $invoiceStatus,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoice-statuses.index');
+        return redirect()
+            ->route('invoice-statuses.index')
+            ->with(
+                'success',
+                'Invoice status deleted.'
+            );
     }
 
     /**
-     * Restore a soft-deleted invoiceStatus.
+     * Restore a soft-deleted invoice status.
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -191,27 +226,32 @@ class InvoiceStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceStatus = InvoiceStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $invoiceStatus);
+        $this->authorize(
+            'restore',
+            $invoiceStatus
+        );
 
         $this->management->restore(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoice-statuses.index');
+        return redirect()
+            ->route('invoice-statuses.index')
+            ->with(
+                'success',
+                'Invoice status restored.'
+            );
     }
 
     /**
-     * Permanently delete a soft-deleted invoiceStatus.
+     * Permanently delete a soft-deleted invoice status.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -219,18 +259,26 @@ class InvoiceStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceStatus = InvoiceStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $invoiceStatus);
+        $this->authorize(
+            'forceDelete',
+            $invoiceStatus
+        );
 
         $this->management->forceDelete(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('invoice-statuses.index');
+        return redirect()
+            ->route('invoice-statuses.index')
+            ->with(
+                'success',
+                'Invoice status permanently deleted.'
+            );
     }
 
     /**
@@ -240,7 +288,10 @@ class InvoiceStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', InvoiceStatus::class);
+        $this->authorize(
+            'bulkDelete',
+            InvoiceStatus::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -252,7 +303,12 @@ class InvoiceStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('invoice-statuses.index');
+        return redirect()
+            ->route('invoice-statuses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' invoice statuses deleted.'
+            );
     }
 
     /**
@@ -262,7 +318,10 @@ class InvoiceStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', InvoiceStatus::class);
+        $this->authorize(
+            'bulkRestore',
+            InvoiceStatus::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -274,7 +333,12 @@ class InvoiceStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('invoice-statuses.index');
+        return redirect()
+            ->route('invoice-statuses.index')
+            ->with(
+                'success',
+                count($result['restored']).' invoice statuses restored.'
+            );
     }
 
     /**
@@ -292,7 +356,10 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -302,7 +369,10 @@ class InvoiceStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', InvoiceStatus::class);
+        $this->authorize(
+            'export',
+            InvoiceStatus::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -321,9 +391,18 @@ class InvoiceStatusController extends Controller
     public function importPreview(ImportInvoiceStatusRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -333,10 +412,30 @@ class InvoiceStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', InvoiceStatus::class);
+        $this->authorize(
+            'import',
+            InvoiceStatus::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
