@@ -32,9 +32,9 @@ class ActivityController extends Controller
      * Display a listing of the resource.
      *
      * Returns a single record's paginated timeline as JSON. There is no
-     * dedicated Activities/Index Inertia page - this is called from
-     * ActivityTimeline.vue, embedded on the Company/Contact/Deal/Order
-     * Show pages, via axios.
+     * dedicated Activities/Index Inertia page: this is called from
+     * ActivityTimeline.vue, embedded on the Company, Contact, Deal and
+     * Order Show pages, via axios.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -68,10 +68,8 @@ class ActivityController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreActivityRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreActivityRequest.
      */
     public function store(StoreActivityRequest $request): JsonResponse|RedirectResponse
     {
@@ -81,11 +79,19 @@ class ActivityController extends Controller
             return response()->json($activity, 201);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Activity logged.'
+            );
     }
 
     /**
-     * Update an existing activity.
+     * Update the specified resource in storage.
+     *
+     * Validation is handled upstream by UpdateActivityRequest. The
+     * 'update' policy is also checked here, as the request can be reached
+     * for activities the user is not allowed to modify.
      */
     public function update(
         UpdateActivityRequest $request,
@@ -105,17 +111,17 @@ class ActivityController extends Controller
             return response()->json($activity);
         }
 
-        return redirect()
-            ->route('activities.index');
+        return back()
+            ->with(
+                'success',
+                'Activity updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an activity.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * activity instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -131,11 +137,15 @@ class ActivityController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Activity deleted.'
+            );
     }
 
     /**
@@ -143,8 +153,6 @@ class ActivityController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -162,20 +170,21 @@ class ActivityController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Activity restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted activity.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -193,18 +202,21 @@ class ActivityController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'Activity permanently deleted.'
+            );
     }
 
     /**
      * Bulk soft-delete multiple activities.
      *
-     * Authorises the bulk action itself, then each activity individually
-     * via the 'delete' policy.
+     * Authorises each activity individually via the 'delete' policy.
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
@@ -223,14 +235,17 @@ class ActivityController extends Controller
             return response()->json($result);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                count($result['deleted']).' activities deleted.'
+            );
     }
 
     /**
      * Bulk restore multiple soft-deleted activities.
      *
-     * Authorises the bulk action itself, then each activity individually
-     * via the 'restore' policy.
+     * Authorises each activity individually via the 'restore' policy.
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
@@ -249,7 +264,11 @@ class ActivityController extends Controller
             return response()->json($result);
         }
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                count($result['restored']).' activities restored.'
+            );
     }
 
     /**
