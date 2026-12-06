@@ -8,9 +8,7 @@ use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Companies\ImportCompanyRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
-use App\Models\Activity;
 use App\Models\Company;
-use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Companies\DuplicateDetectionService;
 use App\Services\Companies\ManagementService;
 use App\Services\Companies\MergeService;
@@ -111,7 +109,7 @@ class CompanyController extends Controller
             );
     }
 
-        /**
+    /**
      * Display the specified resource.
      *
      * Passes a single company to the Companies/Show Inertia page.

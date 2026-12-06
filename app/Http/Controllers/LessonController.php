@@ -142,10 +142,10 @@ class LessonController extends Controller
             ),
             [
                 'navigation' => $this->query->neighbours(
-                    $request->user(), 
+                    $request->user(),
                     $lesson
-                    )
-                    ],
+                ),
+            ],
         );
 
         return Inertia::render(

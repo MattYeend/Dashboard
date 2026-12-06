@@ -128,9 +128,9 @@ class CampaignController extends Controller
         return Inertia::render(
             'Campaigns/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $campaign
-                )
+            )
         );
     }
 

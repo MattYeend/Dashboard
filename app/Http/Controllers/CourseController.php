@@ -122,9 +122,9 @@ class CourseController extends Controller
         return Inertia::render(
             'Courses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $course
-                )
+            )
         );
     }
 

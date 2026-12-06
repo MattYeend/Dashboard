@@ -120,9 +120,9 @@ class EmailTemplateController extends Controller
         return Inertia::render(
             'EmailTemplates/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $emailTemplate
-                )
+            )
         );
     }
 

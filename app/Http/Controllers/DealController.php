@@ -112,7 +112,7 @@ class DealController extends Controller
             );
     }
 
-        /**
+    /**
      * Display the specified resource.
      *
      * Passes a single deal to the Deals/Show Inertia page.
