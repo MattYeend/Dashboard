@@ -33,13 +33,16 @@ class LessonController extends Controller
     ) {}
 
     /**
-     * Display the lesson list.
+     * Display a listing of the resource.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Lesson::class);
+        $this->authorize(
+            'viewAny',
+            Lesson::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,18 +58,25 @@ class LessonController extends Controller
             ])
         );
 
-        return Inertia::render('Lessons/Index', $data);
+        return Inertia::render(
+            'Lessons/Index',
+            $data
+        );
     }
 
     /**
-     * Show the create form, optionally pre-selecting a course.
+     * Show the form for creating a new lesson, optionally pre-selecting
+     * a course.
      *
      * The pre-selected course is only honoured when it is one the user is
      * allowed to choose, so a query string cannot reveal other courses.
      */
     public function create(Request $request): Response
     {
-        $this->authorize('create', Lesson::class);
+        $this->authorize(
+            'create',
+            Lesson::class
+        );
 
         $formData = $this->query->getFormData($request->user());
 
@@ -77,16 +87,20 @@ class LessonController extends Controller
             ? $requestedCourseId
             : null;
 
-        return Inertia::render('Lessons/Create', [
-            ...$formData,
-            'selected_course_id' => $selectedCourseId,
-        ]);
+        return Inertia::render(
+            'Lessons/Create',
+            [
+                ...$formData,
+                'selected_course_id' => $selectedCourseId,
+            ]
+        );
     }
 
     /**
-     * Store a newly created lesson.
+     * Store a newly created resource in storage.
      *
-     * Validation and authorisation are handled upstream by StoreLessonRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreLessonRequest.
      */
     public function store(StoreLessonRequest $request): JsonResponse|RedirectResponse
     {
@@ -97,8 +111,14 @@ class LessonController extends Controller
         }
 
         return redirect()
-            ->route('lessons.show', $lesson->id)
-            ->with('success', 'Lesson created.');
+            ->route(
+                'lessons.show',
+                $lesson->id
+            )
+            ->with(
+                'success',
+                'Lesson created.'
+            );
     }
 
     /**
@@ -110,17 +130,29 @@ class LessonController extends Controller
         Lesson $lesson,
         Request $request
     ): Response {
-        $this->authorize('view', $lesson);
+        $this->authorize(
+            'view',
+            $lesson
+        );
 
         $data = array_merge(
-            $this->query->getById($request->user(), $lesson),
+            $this->query->getById(
+                $request->user(),
+                $lesson
+            ),
             [
-                'navigation' => $this->query->neighbours($request->user(), $lesson),
+                'navigation' => $this->query->neighbours(
+                    $request->user(),
+                    $lesson
+                ),
                 'canEdit' => $request->user()->can('update', $lesson),
             ],
         );
 
-        return Inertia::render('Lessons/Show', $data);
+        return Inertia::render(
+            'Lessons/Show',
+            $data
+        );
     }
 
     /**
@@ -132,34 +164,53 @@ class LessonController extends Controller
         Lesson $lesson,
         Request $request
     ): Response {
-        $this->authorize('update', $lesson);
+        $this->authorize(
+            'update',
+            $lesson
+        );
 
         $data = array_merge(
-            $this->query->getById($request->user(), $lesson),
+            $this->query->getById(
+                $request->user(),
+                $lesson
+            ),
             $this->query->getFormData($request->user()),
         );
 
-        return Inertia::render('Lessons/Edit', $data);
+        return Inertia::render(
+            'Lessons/Edit',
+            $data
+        );
     }
 
     /**
-     * Update the specified lesson.
+     * Update the specified resource in storage.
      *
-     * Validation and authorisation are handled upstream by UpdateLessonRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdateLessonRequest.
      */
     public function update(
         UpdateLessonRequest $request,
         Lesson $lesson
     ): JsonResponse|RedirectResponse {
-        $lesson = $this->management->update($request, $lesson);
+        $lesson = $this->management->update(
+            $request,
+            $lesson
+        );
 
         if ($request->wantsJson()) {
             return response()->json($lesson);
         }
 
         return redirect()
-            ->route('lessons.show', $lesson->id)
-            ->with('success', 'Lesson updated.');
+            ->route(
+                'lessons.show',
+                $lesson->id
+            )
+            ->with(
+                'success',
+                'Lesson updated.'
+            );
     }
 
     /**
@@ -171,9 +222,15 @@ class LessonController extends Controller
         Request $request,
         Lesson $lesson
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $lesson);
+        $this->authorize(
+            'delete',
+            $lesson
+        );
 
-        $this->management->destroy($lesson, $request->user());
+        $this->management->destroy(
+            $lesson,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -181,7 +238,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('success', 'Lesson deleted.');
+            ->with(
+                'success',
+                'Lesson deleted.'
+            );
     }
 
     /**
@@ -196,9 +256,15 @@ class LessonController extends Controller
     ): JsonResponse|RedirectResponse {
         $lesson = Lesson::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $lesson);
+        $this->authorize(
+            'restore',
+            $lesson
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -206,7 +272,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('success', 'Lesson restored.');
+            ->with(
+                'success',
+                'Lesson restored.'
+            );
     }
 
     /**
@@ -220,9 +289,15 @@ class LessonController extends Controller
     ): JsonResponse|RedirectResponse {
         $lesson = Lesson::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $lesson);
+        $this->authorize(
+            'forceDelete',
+            $lesson
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -230,7 +305,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('success', 'Lesson permanently deleted.');
+            ->with(
+                'success',
+                'Lesson permanently deleted.'
+            );
     }
 
     /**
@@ -240,7 +318,10 @@ class LessonController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Lesson::class);
+        $this->authorize(
+            'bulkDelete',
+            Lesson::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -254,7 +335,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('success', count($result['deleted']).' lessons deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' lessons deleted.'
+            );
     }
 
     /**
@@ -264,7 +348,10 @@ class LessonController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Lesson::class);
+        $this->authorize(
+            'bulkRestore',
+            Lesson::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -278,7 +365,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('success', count($result['restored']).' lessons restored.');
+            ->with(
+                'success',
+                count($result['restored']).' lessons restored.'
+            );
     }
 
     /**
@@ -300,12 +390,20 @@ class LessonController extends Controller
         );
 
         if ($request->wantsJson()) {
-            return response()->json(['message' => 'Lessons reordered.']);
+            return response()->json([
+                'message' => 'Lessons reordered.',
+            ]);
         }
 
         return redirect()
-            ->route('courses.show', $course->id)
-            ->with('success', 'Lessons reordered.');
+            ->route(
+                'courses.show',
+                $course->id
+            )
+            ->with(
+                'success',
+                'Lessons reordered.'
+            );
     }
 
     /**
@@ -323,7 +421,10 @@ class LessonController extends Controller
 
         return redirect()
             ->route('lessons.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -333,7 +434,10 @@ class LessonController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', Lesson::class);
+        $this->authorize(
+            'export',
+            Lesson::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -356,9 +460,18 @@ class LessonController extends Controller
     public function importPreview(ImportLessonRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -368,9 +481,17 @@ class LessonController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Lesson::class);
+        $this->authorize(
+            'import',
+            Lesson::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -378,9 +499,12 @@ class LessonController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 }
