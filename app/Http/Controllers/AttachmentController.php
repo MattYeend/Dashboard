@@ -11,6 +11,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -18,6 +19,9 @@ class AttachmentController extends Controller
 {
     use AuthorizesRequests;
 
+    /**
+     * Inject the required services into the controller.
+     */
     public function __construct(
         protected readonly ManagementService $management,
     ) {}
@@ -25,8 +29,8 @@ class AttachmentController extends Controller
     /**
      * Store a newly uploaded attachment.
      *
-     * Validation (including MIME/size checks) is handled upstream by
-     * StoreAttachmentRequest.
+     * Validation (including MIME and size checks) and authorisation are
+     * handled upstream by StoreAttachmentRequest.
      */
     public function store(StoreAttachmentRequest $request): JsonResponse|RedirectResponse
     {
@@ -37,13 +41,17 @@ class AttachmentController extends Controller
         }
 
         return redirect()
-            ->back();
+            ->back()
+            ->with(
+                'success',
+                'Attachment uploaded.'
+            );
     }
 
     /**
      * Download an attachment's file.
      *
-     * The file is streamed from the private disk - never a public URL -
+     * The file is streamed from the private disk, never a public URL,
      * and gated by the 'download' policy on every request.
      */
     public function download(Attachment $attachment): StreamedResponse
@@ -64,9 +72,13 @@ class AttachmentController extends Controller
 
     /**
      * Soft delete an attachment.
+     *
+     * Authorises via the 'delete' policy before proceeding.
      */
-    public function destroy(Attachment $attachment): JsonResponse|RedirectResponse
-    {
+    public function destroy(
+        Request $request,
+        Attachment $attachment
+    ): JsonResponse|RedirectResponse {
         $this->authorize(
             'delete',
             $attachment
@@ -74,14 +86,18 @@ class AttachmentController extends Controller
 
         $this->management->destroy(
             $attachment,
-            request()->user()
+            $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->back();
+            ->back()
+            ->with(
+                'success',
+                'Attachment deleted.'
+            );
     }
 }
