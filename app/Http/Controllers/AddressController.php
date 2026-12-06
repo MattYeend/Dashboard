@@ -34,8 +34,6 @@ class AddressController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated addresses to the Addresses/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
@@ -74,21 +72,17 @@ class AddressController extends Controller
             Address::class
         );
 
-        $data = $this->query->getFormData();
-
         return Inertia::render(
             'Addresses/Create',
-            $data
+            $this->query->getFormData()
         );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreAddressRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreAddressRequest.
      */
     public function store(StoreAddressRequest $request): JsonResponse|RedirectResponse
     {
@@ -98,18 +92,21 @@ class AddressController extends Controller
             return response()->json($address, 201);
         }
 
-        return redirect()->route(
-            'addresses.show',
-            $address->id
-        );
+        return redirect()
+            ->route(
+                'addresses.show',
+                $address->id
+            )
+            ->with(
+                'success',
+                'Address created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single address to the Addresses/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Address $address,
@@ -120,9 +117,12 @@ class AddressController extends Controller
             $address
         );
 
-        $data = $this->query->getById(
-            $request->user(),
-            $address
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $address
+            ),
+            ['canEdit' => $request->user()->can('update', $address)],
         );
 
         return Inertia::render(
@@ -159,11 +159,8 @@ class AddressController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateAddressRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateAddressRequest.
      */
     public function update(
         UpdateAddressRequest $request,
@@ -178,19 +175,21 @@ class AddressController extends Controller
             return response()->json($address);
         }
 
-        return redirect()->route(
-            'addresses.show',
-            $address->id
-        );
+        return redirect()
+            ->route(
+                'addresses.show',
+                $address->id
+            )
+            ->with(
+                'success',
+                'Address updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an address.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * address instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -206,12 +205,16 @@ class AddressController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('addresses.index');
+            ->route('addresses.index')
+            ->with(
+                'success',
+                'Address deleted.'
+            );
     }
 
     /**
@@ -219,8 +222,6 @@ class AddressController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -238,21 +239,22 @@ class AddressController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('addresses.index');
+            ->route('addresses.index')
+            ->with(
+                'success',
+                'Address restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted address.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -265,14 +267,21 @@ class AddressController extends Controller
             $address
         );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('addresses.index');
+            ->route('addresses.index')
+            ->with(
+                'success',
+                'Address permanently deleted.'
+            );
     }
 
     /**
@@ -298,7 +307,11 @@ class AddressController extends Controller
         }
 
         return redirect()
-            ->route('addresses.index');
+            ->route('addresses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' addresses deleted.'
+            );
     }
 
     /**
@@ -324,7 +337,32 @@ class AddressController extends Controller
         }
 
         return redirect()
-            ->route('addresses.index');
+            ->route('addresses.index')
+            ->with(
+                'success',
+                count($result['restored']).' addresses restored.'
+            );
+    }
+
+    /**
+     * Get the list of selectable "owner" options for a given addressable type.
+     *
+     * Authorises via the 'create' policy, as the options are only needed
+     * when building a address. The type is cast to a string so an array
+     * query parameter cannot reach the QueryService.
+     */
+    public function addressableOptions(Request $request): JsonResponse
+    {
+        $this->authorize(
+            'create',
+            Address::class
+        );
+
+        $options = $this->query->getAddressableOptions(
+            $request->string('type')->toString()
+        );
+
+        return response()->json($options);
     }
 
     /**
@@ -369,22 +407,6 @@ class AddressController extends Controller
     }
 
     /**
-     * Get the list of selectable "owner" options for a given addressable type.
-     */
-    public function addressableOptions(Request $request): JsonResponse
-    {
-        $type = $request->query(
-            'type',
-            ''
-        );
-
-        $options = $this->query->getAddressableOptions($type);
-
-        return response()
-            ->json($options);
-    }
-
-    /**
      * Parse and validate an uploaded CSV, returning a per-row preview
      * without persisting anything.
      *
@@ -426,11 +448,18 @@ class AddressController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
