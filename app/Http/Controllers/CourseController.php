@@ -75,16 +75,15 @@ class CourseController extends Controller
 
         return Inertia::render(
             'Courses/Create',
-            $this->query->getFormData(
-                $request->user()
-            )
+            $this->query->getFormData($request->user())
         );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreCourseRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreCourseRequest.
      */
     public function store(StoreCourseRequest $request): JsonResponse|RedirectResponse
     {
@@ -121,10 +120,7 @@ class CourseController extends Controller
 
         return Inertia::render(
             'Courses/Show',
-            $this->query->getById(
-                $request->user(),
-                $course
-            )
+            $this->query->getById($request->user(), $course)
         );
     }
 
@@ -159,7 +155,8 @@ class CourseController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation and authorisation are handled upstream by UpdateCourseRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdateCourseRequest.
      */
     public function update(
         UpdateCourseRequest $request,
@@ -175,7 +172,10 @@ class CourseController extends Controller
         }
 
         return redirect()
-            ->route('courses.show', $course->id)
+            ->route(
+                'courses.show',
+                $course->id
+            )
             ->with(
                 'success',
                 'Course updated.'
@@ -400,7 +400,8 @@ class CourseController extends Controller
             'token' => $token,
             ...$importer->preview(
                 $token,
-                $request->user()->id),
+                $request->user()->id
+            ),
         ]);
     }
 
@@ -429,7 +430,9 @@ class CourseController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
         return response()
