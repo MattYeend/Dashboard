@@ -28,8 +28,8 @@ class PaymentController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -39,7 +39,10 @@ class PaymentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Payment::class);
+        $this->authorize(
+            'viewAny',
+            Payment::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,17 +61,23 @@ class PaymentController extends Controller
             ])
         );
 
-        return Inertia::render('Payments/Index', $data);
+        return Inertia::render(
+            'Payments/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for recording a payment, optionally for a given invoice.
+     * Show the form for creating a new payment.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(Request $request): Response
     {
-        $this->authorize('create', Payment::class);
+        $this->authorize(
+            'create',
+            Payment::class
+        );
 
         return Inertia::render(
             'Payments/Create',
@@ -77,14 +86,13 @@ class PaymentController extends Controller
     }
 
     /**
-     * Store a newly recorded payment.
+     * Store a newly created resource in storage.
      *
-     * Validation and authorisation are handled by StorePaymentRequest. The
-     * user returns to the invoice, where the new balance is shown.
+     * Validation and authorisation are handled upstream by
+     * StorePaymentRequest.
      */
-    public function store(
-        StorePaymentRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StorePaymentRequest $request): JsonResponse|RedirectResponse
+    {
         $payment = $this->management->store($request);
 
         if ($request->wantsJson()) {
@@ -92,8 +100,14 @@ class PaymentController extends Controller
         }
 
         return redirect()
-            ->route('invoices.show', $payment->invoice_id)
-            ->with('success', 'Payment recorded.');
+            ->route(
+                'invoices.show',
+                $payment->invoice_id
+            )
+            ->with(
+                'success',
+                'Payment recorded.'
+            );
     }
 
     /**
@@ -101,72 +115,88 @@ class PaymentController extends Controller
      *
      * Authorises via the 'view' policy before rendering.
      */
-    public function show(Payment $payment, Request $request): Response
-    {
-        $this->authorize('view', $payment);
+    public function show(
+        Payment $payment,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'view',
+            $payment
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $payment
+            ),
+            ['canEdit' => $request->user()->can('update', $payment)],
+        );
 
         return Inertia::render(
             'Payments/Show',
-            $this->query->getById($request->user(), $payment)
+            $data
         );
     }
 
     /**
-     * Show the form for editing a payment that has not completed.
+     * Show the form for editing an existing payment.
      *
-     * Authorises via the 'update' policy before rendering, which refuses a
-     * completed payment.
+     * Authorises via the 'update' policy before rendering.
+     *
+     * A completed payment is refused by the policy.
      */
-    public function edit(Payment $payment, Request $request): Response
-    {
-        $this->authorize('update', $payment);
+    public function edit(
+        Payment $payment,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $payment
+        );
+
+        $data = $this->query->getById(
+            $request->user(),
+            $payment
+        );
 
         return Inertia::render(
             'Payments/Edit',
-            $this->query->getById($request->user(), $payment)
+            $data
         );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation and authorisation are handled by UpdatePaymentRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdatePaymentRequest.
      */
     public function update(
         UpdatePaymentRequest $request,
         Payment $payment
     ): JsonResponse|RedirectResponse {
-        $payment = $this->management->update($request, $payment);
+        $payment = $this->management->update(
+            $request,
+            $payment
+        );
 
         if ($request->wantsJson()) {
             return response()->json($payment);
         }
 
-        return redirect()->route('payments.show', $payment->id);
-    }
-
-    /**
-     * Refund all or part of a completed payment.
-     *
-     * Validation and authorisation are handled by RefundPaymentRequest.
-     */
-    public function refund(
-        RefundPaymentRequest $request,
-        Payment $payment
-    ): JsonResponse|RedirectResponse {
-        $refund = $this->management->refund($request, $payment);
-
-        if ($request->wantsJson()) {
-            return response()->json(['id' => $refund->id], 201);
-        }
-
         return redirect()
-            ->route('invoices.show', $payment->invoice_id)
-            ->with('success', 'Refund recorded.');
+            ->route(
+                'payments.show',
+                $payment->id
+            )
+            ->with(
+                'success',
+                'Payment updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a payment.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
@@ -174,22 +204,33 @@ class PaymentController extends Controller
         Request $request,
         Payment $payment
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $payment);
+        $this->authorize(
+            'delete',
+            $payment
+        );
 
-        $this->management->destroy($payment, $request->user());
+        $this->management->destroy(
+            $payment,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('payments.index');
+        return redirect()
+            ->route('payments.index')
+            ->with(
+                'success',
+                'Payment deleted.'
+            );
     }
 
     /**
      * Restore a soft-deleted payment.
      *
-     * Route model binding excludes trashed records, so the model is
-     * resolved manually. Authorises via the 'restore' policy.
+     * Resolves the trashed model manually since route model binding
+     * excludes soft-deleted records by default.
      */
     public function restore(
         int $id,
@@ -197,21 +238,32 @@ class PaymentController extends Controller
     ): JsonResponse|RedirectResponse {
         $payment = Payment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $payment);
+        $this->authorize(
+            'restore',
+            $payment
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('payments.index');
+        return redirect()
+            ->route('payments.index')
+            ->with(
+                'success',
+                'Payment restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted payment.
      *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -219,15 +271,26 @@ class PaymentController extends Controller
     ): JsonResponse|RedirectResponse {
         $payment = Payment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $payment);
+        $this->authorize(
+            'forceDelete',
+            $payment
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('payments.index');
+        return redirect()
+            ->route('payments.index')
+            ->with(
+                'success',
+                'Payment permanently deleted.'
+            );
     }
 
     /**
@@ -237,7 +300,10 @@ class PaymentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Payment::class);
+        $this->authorize(
+            'bulkDelete',
+            Payment::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -249,7 +315,12 @@ class PaymentController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('payments.index');
+        return redirect()
+            ->route('payments.index')
+            ->with(
+                'success',
+                count($result['deleted']).' payments deleted.'
+            );
     }
 
     /**
@@ -259,7 +330,10 @@ class PaymentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Payment::class);
+        $this->authorize(
+            'bulkRestore',
+            Payment::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -271,7 +345,42 @@ class PaymentController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('payments.index');
+        return redirect()
+            ->route('payments.index')
+            ->with(
+                'success',
+                count($result['restored']).' payments restored.'
+            );
+    }
+
+    /**
+     * Refund all or part of a completed payment.
+     *
+     * Validation and authorisation are handled upstream by
+     * RefundPaymentRequest.
+     */
+    public function refund(
+        RefundPaymentRequest $request,
+        Payment $payment
+    ): JsonResponse|RedirectResponse {
+        $refund = $this->management->refund(
+            $request,
+            $payment
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json(['id' => $refund->id], 201);
+        }
+
+        return redirect()
+            ->route(
+                'invoices.show',
+                $payment->invoice_id
+            )
+            ->with(
+                'success',
+                'Refund recorded.'
+            );
     }
 
     /**
@@ -289,7 +398,10 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -299,7 +411,10 @@ class PaymentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Payment::class);
+        $this->authorize(
+            'export',
+            Payment::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -318,9 +433,18 @@ class PaymentController extends Controller
     public function importPreview(ImportPaymentRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -330,10 +454,30 @@ class PaymentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Payment::class);
+        $this->authorize(
+            'import',
+            Payment::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
