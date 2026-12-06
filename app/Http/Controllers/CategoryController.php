@@ -34,8 +34,6 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated categories to the Categories/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
@@ -74,21 +72,17 @@ class CategoryController extends Controller
             Category::class
         );
 
-        $data = $this->query->getFormData();
-
         return Inertia::render(
             'Categories/Create',
-            $data
+            $this->query->getFormData()
         );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreIndustryRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreCategoryRequest.
      */
     public function store(StoreCategoryRequest $request): JsonResponse|RedirectResponse
     {
@@ -102,15 +96,17 @@ class CategoryController extends Controller
             ->route(
                 'categories.show',
                 $category->id
+            )
+            ->with(
+                'success',
+                'Category created.'
             );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single category to the Categories/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Category $category,
@@ -121,9 +117,12 @@ class CategoryController extends Controller
             $category
         );
 
-        $data = $this->query->getById(
-            $request->user(),
-            $category
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $category
+            ),
+            ['canEdit' => $request->user()->can('update', $category)],
         );
 
         return Inertia::render(
@@ -163,11 +162,8 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateIndustryRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateCategoryRequest.
      */
     public function update(
         UpdateCategoryRequest $request,
@@ -186,16 +182,17 @@ class CategoryController extends Controller
             ->route(
                 'categories.show',
                 $category->id
+            )
+            ->with(
+                'success',
+                'Category updated.'
             );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a category.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * category instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -211,12 +208,16 @@ class CategoryController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('categories.index');
+            ->route('categories.index')
+            ->with(
+                'success',
+                'Category deleted.'
+            );
     }
 
     /**
@@ -224,8 +225,6 @@ class CategoryController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -243,21 +242,22 @@ class CategoryController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('categories.index');
+            ->route('categories.index')
+            ->with(
+                'success',
+                'Category restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted category.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -275,12 +275,16 @@ class CategoryController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('categories.index');
+            ->route('categories.index')
+            ->with(
+                'success',
+                'Category permanently deleted.'
+            );
     }
 
     /**
@@ -306,7 +310,11 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route('categories.index');
+            ->route('categories.index')
+            ->with(
+                'success',
+                count($result['deleted']).' categories deleted.'
+            );
     }
 
     /**
@@ -332,7 +340,11 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route('categories.index');
+            ->route('categories.index')
+            ->with(
+                'success',
+                count($result['restored']).' categories restored.'
+            );
     }
 
     /**
@@ -418,11 +430,18 @@ class CategoryController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
