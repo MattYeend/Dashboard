@@ -101,7 +101,10 @@ class CampaignController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.show', $campaign->id)
+            ->route(
+                'campaigns.show',
+                $campaign->id
+            )
             ->with(
                 'success',
                 'Campaign created.'
@@ -184,7 +187,10 @@ class CampaignController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.show', $campaign->id)
+            ->route(
+                'campaigns.show',
+                $campaign->id
+            )
             ->with(
                 'success',
                 'Campaign updated.'
@@ -409,8 +415,8 @@ class CampaignController extends Controller
             ...$importer->preview(
                 $token,
                 $request->user()->id
-            )]
-        );
+            ),
+        ]);
     }
 
     /**
@@ -438,8 +444,9 @@ class CampaignController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()
-                ->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
         return response()
@@ -459,7 +466,10 @@ class CampaignController extends Controller
     ): JsonResponse|RedirectResponse {
         return $this->transition(
             $request,
-            fn () => $action->execute($campaign, Date::parse($request->validated('scheduled_at'))),
+            fn () => $action->execute(
+                $campaign,
+                Date::parse($request->validated('scheduled_at'))
+            ),
             'Campaign scheduled.'
         );
     }
@@ -474,7 +484,10 @@ class CampaignController extends Controller
         Campaign $campaign,
         PauseCampaign $action
     ): JsonResponse|RedirectResponse {
-        $this->authorize('pause', $campaign);
+        $this->authorize(
+            'pause',
+            $campaign
+        );
 
         return $this->transition(
             $request,
@@ -493,7 +506,10 @@ class CampaignController extends Controller
         Campaign $campaign,
         ResumeCampaign $action
     ): JsonResponse|RedirectResponse {
-        $this->authorize('resume', $campaign);
+        $this->authorize(
+            'resume',
+            $campaign
+        );
 
         return $this->transition(
             $request,
@@ -512,7 +528,10 @@ class CampaignController extends Controller
         Campaign $campaign,
         CancelCampaign $action
     ): JsonResponse|RedirectResponse {
-        $this->authorize('cancel', $campaign);
+        $this->authorize(
+            'cancel',
+            $campaign
+        );
 
         return $this->transition(
             $request,
@@ -536,10 +555,9 @@ class CampaignController extends Controller
             $campaign = $callback();
         } catch (CampaignTransitionException $e) {
             if ($request->wantsJson()) {
-                return response()
-                    ->json([
-                        'message' => $e->getMessage(),
-                    ], 422);
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 422);
             }
 
             return back()->withErrors([
