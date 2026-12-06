@@ -118,17 +118,9 @@ class EmailSuppressionController extends Controller
             $emailSuppression
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $emailSuppression
-            ),
-            ['canEdit' => $request->user()->can('update', $emailSuppression)],
-        );
-
         return Inertia::render(
             'EmailSuppressions/Show',
-            $data
+            $this->query->getById($request->user(), $emailSuppression)
         );
     }
 

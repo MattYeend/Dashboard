@@ -70,7 +70,10 @@ class QueryService
         $emailSuppression->loadMissing(self::RELATIONS);
 
         return array_merge(
-            ['emailSuppression' => $this->formatterService->format($emailSuppression)],
+            [
+                'emailSuppression' => $this->formatterService->format($emailSuppression),
+                'canEdit' => $user->can('update', $emailSuppression),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
