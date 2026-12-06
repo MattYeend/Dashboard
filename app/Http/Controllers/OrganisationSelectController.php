@@ -19,15 +19,24 @@ class OrganisationSelectController extends Controller
 {
     /**
      * Show the organisations the user belongs to, so they can pick one.
+     *
+     * Only organisations the authenticated user is a member of are
+     * returned, and only the id and name columns are exposed.
      */
     public function index(Request $request): Response
     {
         $organisations = $request->user()
             ->organisations()
-            ->get(['organisations.id', 'organisations.name']);
+            ->get([
+                'organisations.id',
+                'organisations.name',
+            ]);
 
-        return Inertia::render('Organisations/Select', [
-            'organisations' => $organisations,
-        ]);
+        return Inertia::render(
+            'Organisations/Select',
+            [
+                'organisations' => $organisations,
+            ]
+        );
     }
 }
