@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Contacts;
 
+use App\Models\Activity;
 use App\Models\Contact;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\TrashFilterService;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,6 +23,7 @@ class QueryService
         protected readonly FilterService $filterService,
         protected readonly FormatterService $formatterService,
         protected readonly ContactableTypeRegistryService $registry,
+        protected readonly ActivityPolicyAuthorisationService $activityPolicy
     ) {}
 
     /**
@@ -58,7 +61,16 @@ class QueryService
         ]);
 
         return array_merge(
-            ['contact' => $this->formatterService->format($contact)],
+            [
+                'contact' => $this->formatterService->format($contact),
+                'activity_permissions_meta' => [
+                    'can_create' => $user->can('create', Activity::class),
+                    'can_export' => $this->activityPolicy->canExport($user, $contact->id),
+                ],
+                'interaction_log_permissions_meta' => [
+                    'can_create' => $user->can('create interaction logs'),
+                ],
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),
