@@ -100,23 +100,16 @@ class CrossTenantReferencesTest extends TestCase
     }
 
     #[DataProvider('authModes')]
-    public function test_company_response_does_not_list_users_from_other_organisations(string $mode): void
+    public function test_company_cannot_use_an_account_manager_outside_the_organisation(string $mode): void
     {
         $own = $this->makeOrganisation();
-        $other = $this->makeOrganisation();
         $user = $this->makeMember($own);
-        $outsider = $this->makeMember($other);
-        $company = $own->execute(fn () => Company::factory()->create());
-        $company->users()->attach([$user->id, $outsider->id]);
+        $outsider = User::factory()->create();
 
-        $response = $this->authenticateAs($user, $own, $mode)
-            ->getJson("/api/companies/{$company->id}")
-            ->assertOk();
-
-        $ids = collect($response->json('users'))->pluck('id');
-
-        $this->assertTrue($ids->contains($user->id));
-        $this->assertFalse($ids->contains($outsider->id));
+        $this->authenticateAs($user, $own, $mode)
+            ->postJson('/api/companies', ['name' => 'Acme', 'account_manager_id' => $outsider->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('account_manager_id');
     }
 
     #[DataProvider('authModes')]
