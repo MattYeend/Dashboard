@@ -25,20 +25,21 @@ class PlanController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated plans to the Plans/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Plan::class);
+        $this->authorize(
+            'viewAny',
+            Plan::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -50,69 +51,87 @@ class PlanController extends Controller
                 'sort_direction',
                 'per_page',
             ])
-
         );
 
-        return Inertia::render('Plans/Index', $data);
+        return Inertia::render(
+            'Plans/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new plan.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', Plan::class);
+        $this->authorize(
+            'create',
+            Plan::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Plans/Create', $data);
+        return Inertia::render(
+            'Plans/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StorePlanRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StorePlanRequest.
      */
-    public function store(
-        StorePlanRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StorePlanRequest $request): JsonResponse|RedirectResponse
+    {
         $plan = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($plan, 201);
         }
 
-        return redirect()->route('plans.show', $plan->id);
+        return redirect()
+            ->route(
+                'plans.show',
+                $plan->id
+            )
+            ->with(
+                'success',
+                'Plan created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single plan to the Plans/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Plan $plan,
         Request $request
     ): Response {
-        $this->authorize('view', $plan);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $plan
         );
 
-        return Inertia::render('Plans/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $plan
+            ),
+            ['canEdit' => $request->user()->can('update', $plan)],
+        );
+
+        return Inertia::render(
+            'Plans/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing plan.
      *
      * Authorises via the 'update' policy before rendering.
      */
@@ -120,27 +139,30 @@ class PlanController extends Controller
         Plan $plan,
         Request $request
     ): Response {
-        $this->authorize('update', $plan);
+        $this->authorize(
+            'update',
+            $plan
+        );
 
         $data = array_merge(
             $this->query->getById(
                 $request->user(),
                 $plan
             ),
-            $this->query->getFormData()
+            $this->query->getFormData(),
         );
 
-        return Inertia::render('Plans/Edit', $data);
+        return Inertia::render(
+            'Plans/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdatePlanRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdatePlanRequest.
      */
     public function update(
         UpdatePlanRequest $request,
@@ -155,33 +177,46 @@ class PlanController extends Controller
             return response()->json($plan);
         }
 
-        return redirect()->route('plans.show', $plan->id);
+        return redirect()
+            ->route(
+                'plans.show',
+                $plan->id
+            )
+            ->with(
+                'success',
+                'Plan updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a plan.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * plan instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Plan $plan
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $plan);
+        $this->authorize(
+            'delete',
+            $plan
+        );
 
         $this->management->destroy(
             $plan,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('plans.index');
+        return redirect()
+            ->route('plans.index')
+            ->with(
+                'success',
+                'Plan deleted.'
+            );
     }
 
     /**
@@ -189,8 +224,6 @@ class PlanController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -198,27 +231,32 @@ class PlanController extends Controller
     ): JsonResponse|RedirectResponse {
         $plan = Plan::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $plan);
+        $this->authorize(
+            'restore',
+            $plan
+        );
 
         $this->management->restore(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('plans.index');
+        return redirect()
+            ->route('plans.index')
+            ->with(
+                'success',
+                'Plan restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted plan.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -226,18 +264,26 @@ class PlanController extends Controller
     ): JsonResponse|RedirectResponse {
         $plan = Plan::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $plan);
+        $this->authorize(
+            'forceDelete',
+            $plan
+        );
 
         $this->management->forceDelete(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('plans.index');
+        return redirect()
+            ->route('plans.index')
+            ->with(
+                'success',
+                'Plan permanently deleted.'
+            );
     }
 
     /**
@@ -247,7 +293,10 @@ class PlanController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Plan::class);
+        $this->authorize(
+            'bulkDelete',
+            Plan::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -259,7 +308,12 @@ class PlanController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('plans.index');
+        return redirect()
+            ->route('plans.index')
+            ->with(
+                'success',
+                count($result['deleted']).' plans deleted.'
+            );
     }
 
     /**
@@ -269,7 +323,10 @@ class PlanController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Plan::class);
+        $this->authorize(
+            'bulkRestore',
+            Plan::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -281,6 +338,11 @@ class PlanController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('plans.index');
+        return redirect()
+            ->route('plans.index')
+            ->with(
+                'success',
+                count($result['restored']).' plans restored.'
+            );
     }
 }
