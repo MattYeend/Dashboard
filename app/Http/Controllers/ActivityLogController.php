@@ -24,20 +24,21 @@ class ActivityLogController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated activity logs to the ActivityLogs/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Log::class);
+        $this->authorize(
+            'viewAny',
+            Log::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -61,12 +62,11 @@ class ActivityLogController extends Controller
     }
 
     /**
-     * Remove the specified activity log entry from storage.
+     * Permanently delete an activity log entry.
      *
-     * Authorises via the 'delete' policy before proceeding.
-     *
-     * Activity logs are hard-deleted, so this is a permanent removal
-     * rather than the soft-delete used by other resources.
+     * Authorises via the 'delete' policy before proceeding. Activity logs
+     * are hard-deleted, so this is a permanent removal rather than the
+     * soft delete used by other resources.
      */
     public function destroy(
         Request $request,
@@ -87,13 +87,18 @@ class ActivityLogController extends Controller
         }
 
         return redirect()
-            ->route('activity-logs.index');
+            ->route('activity-logs.index')
+            ->with(
+                'success',
+                'Activity log entry deleted.'
+            );
     }
 
     /**
      * Bulk permanently delete multiple activity log entries.
      *
      * Authorises each activity log individually via the 'delete' policy.
+     * The ids are taken from the validated request data only.
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
@@ -103,7 +108,7 @@ class ActivityLogController extends Controller
         );
 
         $result = $this->management->bulkDelete(
-            $request->input('ids'),
+            $request->validated('ids'),
             $request->user(),
             fn (Log $log) => $this->authorize('delete', $log)
         );
@@ -113,7 +118,11 @@ class ActivityLogController extends Controller
         }
 
         return redirect()
-            ->route('activity-logs.index');
+            ->route('activity-logs.index')
+            ->with(
+                'success',
+                'Activity log entries deleted.'
+            );
     }
 
     /**
@@ -123,7 +132,10 @@ class ActivityLogController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Log::class);
+        $this->authorize(
+            'export',
+            Log::class
+        );
 
         return $this->management->export(
             $request->only([
