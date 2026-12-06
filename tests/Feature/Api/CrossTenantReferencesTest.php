@@ -107,6 +107,7 @@ class CrossTenantReferencesTest extends TestCase
         $user = $this->makeMember($own);
         $outsider = $this->makeMember($other);
         $company = $own->execute(fn () => Company::factory()->create());
+        $company->users()->attach([$user->id, $outsider->id]);
 
         $response = $this->authenticateAs($user, $own, $mode)
             ->getJson("/api/companies/{$company->id}")

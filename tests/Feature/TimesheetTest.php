@@ -615,8 +615,14 @@ describe('update', function () {
 
     test('a submitted or approved timesheet cannot be updated', function () {
         $admin = $this->adminUser();
-        $submitted = Timesheet::factory()->submitted()->create(['user_id' => $admin->id]);
-        $approved = Timesheet::factory()->approved()->create(['user_id' => $admin->id]);
+        $submitted = Timesheet::factory()->submitted()->create([
+            'user_id' => $admin->id,
+            'week_start' => '2026-11-02',
+        ]);
+        $approved = Timesheet::factory()->approved()->create([
+            'user_id' => $admin->id,
+            'week_start' => '2026-11-09',
+        ]);
 
         $this->actingAs($admin)
             ->putJson("/timesheets/{$submitted->id}", ['week_start' => '2026-11-23'])
@@ -696,9 +702,9 @@ describe('destroy', function () {
         $admin = $this->adminUser();
 
         foreach ([
-            Timesheet::factory()->submitted()->create(['user_id' => $admin->id]),
-            Timesheet::factory()->approved()->create(['user_id' => $admin->id]),
-            Timesheet::factory()->rejected()->create(['user_id' => $admin->id]),
+            Timesheet::factory()->submitted()->create(['user_id' => $admin->id, 'week_start' => '2026-11-02']),
+            Timesheet::factory()->approved()->create(['user_id' => $admin->id, 'week_start' => '2026-11-09']),
+            Timesheet::factory()->rejected()->create(['user_id' => $admin->id, 'week_start' => '2026-11-16']),
         ] as $timesheet) {
             $this->actingAs($admin)
                 ->deleteJson("/timesheets/{$timesheet->id}")
