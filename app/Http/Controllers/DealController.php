@@ -49,7 +49,10 @@ class DealController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Deal::class);
+        $this->authorize(
+            'viewAny',
+            Deal::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -62,7 +65,10 @@ class DealController extends Controller
             ])
         );
 
-        return Inertia::render('Deals/Index', $data);
+        return Inertia::render(
+            'Deals/Index',
+            $data
+        );
     }
 
     /**
@@ -72,11 +78,17 @@ class DealController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Deal::class);
+        $this->authorize(
+            'create',
+            Deal::class
+        );
 
         $data = $this->query->getFormData();
 
-        return Inertia::render('Deals/Create', $data);
+        return Inertia::render(
+            'Deals/Create',
+            $data
+        );
     }
 
     /**
@@ -109,7 +121,10 @@ class DealController extends Controller
         Deal $deal,
         Request $request
     ): Response {
-        $this->authorize('view', $deal);
+        $this->authorize(
+            'view',
+            $deal
+        );
 
         $data = $this->query->getById(
             $request->user(),
@@ -125,7 +140,10 @@ class DealController extends Controller
             'can_create' => $request->user()->can('create interaction logs'),
         ];
 
-        return Inertia::render('Deals/Show', $data);
+        return Inertia::render(
+            'Deals/Show',
+            $data
+        );
     }
 
     /**
@@ -137,7 +155,10 @@ class DealController extends Controller
         Deal $deal,
         Request $request
     ): Response {
-        $this->authorize('update', $deal);
+        $this->authorize(
+            'update',
+            $deal
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -147,7 +168,10 @@ class DealController extends Controller
             $this->query->getFormData()
         );
 
-        return Inertia::render('Deals/Edit', $data);
+        return Inertia::render(
+            'Deals/Edit',
+            $data
+        );
     }
 
     /**
@@ -163,7 +187,10 @@ class DealController extends Controller
         UpdateDealRequest $request,
         Deal $deal
     ): JsonResponse|RedirectResponse {
-        $deal = $this->management->update($request, $deal);
+        $deal = $this->management->update(
+            $request,
+            $deal
+        );
 
         if ($request->wantsJson()) {
             return response()->json($deal);
@@ -184,9 +211,15 @@ class DealController extends Controller
         Request $request,
         Deal $deal
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $deal);
+        $this->authorize(
+            'delete',
+            $deal
+        );
 
-        $this->management->destroy($deal, $request->user());
+        $this->management->destroy(
+            $deal,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -209,9 +242,15 @@ class DealController extends Controller
     ): JsonResponse|RedirectResponse {
         $deal = Deal::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $deal);
+        $this->authorize(
+            'restore',
+            $deal
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -234,9 +273,15 @@ class DealController extends Controller
     ): JsonResponse|RedirectResponse {
         $deal = Deal::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $deal);
+        $this->authorize(
+            'forceDelete',
+            $deal
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -252,7 +297,10 @@ class DealController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Deal::class);
+        $this->authorize(
+            'bulkDelete',
+            Deal::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -274,7 +322,10 @@ class DealController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Deal::class);
+        $this->authorize(
+            'bulkRestore',
+            Deal::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -314,7 +365,10 @@ class DealController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Deal::class);
+        $this->authorize(
+            'export',
+            Deal::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -329,7 +383,10 @@ class DealController extends Controller
      */
     public function board(Request $request): Response
     {
-        $this->authorize('viewAny', Deal::class);
+        $this->authorize(
+            'viewAny',
+            Deal::class
+        );
 
         $pipelineId = $request->integer('pipeline_id') ?: Pipeline::query()->value('id');
 
@@ -358,9 +415,14 @@ class DealController extends Controller
     /**
      * Move the deal to a different pipeline stage.
      */
-    public function updateStage(UpdateDealStageRequest $request, Deal $deal): JsonResponse|RedirectResponse
-    {
-        $this->authorize('updateStage', $deal);
+    public function updateStage(
+        UpdateDealStageRequest $request,
+        Deal $deal
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'updateStage',
+            $deal
+        );
 
         $deal = $this->pipelineStageUpdaterService->move(
             $deal,
@@ -390,7 +452,12 @@ class DealController extends Controller
         $importer = $this->management->importer();
         $token = $importer->storeUpload($request->file('file'), $request->user()->id);
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id),
+        ]);
     }
 
     /**
@@ -400,10 +467,18 @@ class DealController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Deal::class);
+        $this->authorize(
+            'import',
+            Deal::class
+        );
 
         $request->validate(['token' => ['required', 'uuid']]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        return response()->json(
+            $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            )
+        );
     }
 }
