@@ -20,6 +20,21 @@ use Illuminate\Database\Eloquent\Builder;
 class QueryService
 {
     /**
+     * Relations eager loaded for the index, show and edit views.
+     *
+     * @var list<string>
+     */
+    private const RELATIONS = [
+        'industry',
+        'accountManager',
+        'tags',
+        'creator',
+        'updater',
+        'deleter',
+        'restorer',
+    ];
+
+    /**
      * Inject the required services into the query service.
      */
     public function __construct(
@@ -57,34 +72,18 @@ class QueryService
     }
 
     /**
-     * Get a single company by ID.
+     * Get a single company by ID, with the dropdown data needed by the edit form.
      *
      * @return array<string, mixed>
      */
     public function getById(User $user, Company $company): array
     {
-        $company->loadMissing([
-            'industry',
-            'accountManager',
-            'tags',
-            'creator',
-            'updater',
-            'deleter',
-            'restorer',
-        ]);
+        $company->loadMissing(self::RELATIONS);
 
         return array_merge(
-            [
-                'company' => $this->formatterService->format($company),
-                'activity_permissions_meta' => [
-                    'can_create' => $user->can('create', Activity::class),
-                    'can_export' => $this->activityPolicy->canExport($user, $company->id),
-                ],
-                'interaction_log_permissions_meta' => [
-                    'can_create' => $user->can('create interaction logs'),
-                ],
-            ],
-            $this->getFormData(),
+            ['company' => $this->formatterService->format($company)],
+            $this->getActivityMeta($user, $company),
+            $this->getRelatedSummaries($company),
             $this->getPermissions($user),
             $this->baseData(),
         );
@@ -147,15 +146,7 @@ class QueryService
      */
     protected function buildQuery(array $filters): Builder
     {
-        $query = Company::query()->with([
-            'industry',
-            'accountManager',
-            'tags',
-            'creator',
-            'updater',
-            'deleter',
-            'restorer',
-        ]);
+        $query = Company::query()->with(self::RELATIONS);
 
         $query = $this->filterService->applyAll($query, $filters);
 
@@ -204,6 +195,24 @@ class QueryService
                 'can_create' => $user->can('create', Company::class),
                 'can_view_any' => $user->can('viewAny', Company::class),
                 'can_export' => $user->can('export', Company::class),
+            ],
+        ];
+    }
+
+    /**
+     * Get the activity and interaction log permissions for a company.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getActivityMeta(User $user, Company $company): array
+    {
+        return [
+            'activity_permissions_meta' => [
+                'can_create' => $user->can('create', Activity::class),
+                'can_export' => $this->activityPolicy->canExport($user, $company->id),
+            ],
+            'interaction_log_permissions_meta' => [
+                'can_create' => $user->can('create interaction logs'),
             ],
         ];
     }

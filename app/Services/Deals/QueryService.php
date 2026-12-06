@@ -84,21 +84,6 @@ class QueryService
             ['deal' => $this->formatterService->format($deal)],
             $this->getPermissions($user),
             $this->baseData(),
-        );
-    }
-
-    /**
-     * Get all data required by the Deals/Show page.
-     *
-     * Extends the base deal payload with the activity and interaction
-     * log permissions used by the Show page widgets.
-     *
-     * @return array<string, mixed>
-     */
-    public function getShowData(User $user, Deal $deal): array
-    {
-        return array_merge(
-            $this->getById($user, $deal),
             $this->getActivityMeta($user, $deal),
         );
     }

@@ -128,7 +128,7 @@ class DealController extends Controller
             $deal
         );
 
-        $data = $this->query->getShowData(
+        $data = $this->query->getById(
             $request->user(),
             $deal
         );

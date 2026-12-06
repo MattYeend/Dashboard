@@ -111,12 +111,12 @@ class CompanyController extends Controller
             );
     }
 
-    /**
+        /**
      * Display the specified resource.
      *
      * Passes a single company to the Companies/Show Inertia page.
      *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Company $company,
@@ -130,20 +130,6 @@ class CompanyController extends Controller
         $data = $this->query->getById(
             $request->user(),
             $company
-        );
-
-        $data['activity_permissions_meta'] = [
-            'can_create' => $request->user()->can('create', Activity::class),
-            'can_export' => app(ActivityPolicyAuthorisationService::class)->canExport($request->user(), $company->id),
-        ];
-
-        $data['interaction_log_permissions_meta'] = [
-            'can_create' => $request->user()->can('create interaction logs'),
-        ];
-
-        $data = array_merge(
-            $data,
-            $this->query->getRelatedSummaries($company)
         );
 
         return Inertia::render(
