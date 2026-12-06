@@ -36,13 +36,14 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated orders to the Orders/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Order::class);
+        $this->authorize(
+            'viewAny',
+            Order::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,7 +56,10 @@ class OrderController extends Controller
             ])
         );
 
-        return Inertia::render('Orders/Index', $data);
+        return Inertia::render(
+            'Orders/Index',
+            $data
+        );
     }
 
     /**
@@ -65,20 +69,22 @@ class OrderController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Order::class);
+        $this->authorize(
+            'create',
+            Order::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Orders/Create', $data);
+        return Inertia::render(
+            'Orders/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreOrderRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreOrderRequest.
      */
     public function store(StoreOrderRequest $request): JsonResponse|RedirectResponse
     {
@@ -88,33 +94,50 @@ class OrderController extends Controller
             return response()->json($order, 201);
         }
 
-        return redirect()->route('orders.show', $order->id);
+        return redirect()
+            ->route(
+                'orders.show',
+                $order->id
+            )
+            ->with(
+                'success',
+                'Order created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single order to the Orders/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Order $order,
         Request $request
     ): Response {
-        $this->authorize('view', $order);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $order
         );
 
-        $data['activity_permissions_meta'] = [
-            'can_create' => $request->user()->can('create', Activity::class),
-            'can_export' => app(ActivityPolicyAuthorisationService::class)->canExport($request->user(), $order->id),
-        ];
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $order
+            ),
+            [
+                'canEdit' => $request->user()->can('update', $order),
+                'activity_permissions_meta' => [
+                    'can_create' => $request->user()->can('create', Activity::class),
+                    'can_export' => app(ActivityPolicyAuthorisationService::class)
+                        ->canExport($request->user(), $order->id),
+                ],
+            ],
+        );
 
-        return Inertia::render('Orders/Show', $data);
+        return Inertia::render(
+            'Orders/Show',
+            $data
+        );
     }
 
     /**
@@ -126,59 +149,84 @@ class OrderController extends Controller
         Order $order,
         Request $request
     ): Response {
-        $this->authorize('update', $order);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'update',
             $order
         );
 
-        return Inertia::render('Orders/Edit', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $order
+            ),
+            $this->query->getFormData(),
+        );
+
+        return Inertia::render(
+            'Orders/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateOrderRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateOrderRequest.
      */
     public function update(
         UpdateOrderRequest $request,
         Order $order
     ): JsonResponse|RedirectResponse {
-        $order = $this->management->update($request, $order);
+        $order = $this->management->update(
+            $request,
+            $order
+        );
 
         if ($request->wantsJson()) {
             return response()->json($order);
         }
 
-        return redirect()->route('orders.show', $order->id);
+        return redirect()
+            ->route(
+                'orders.show',
+                $order->id
+            )
+            ->with(
+                'success',
+                'Order updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete an order.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * order instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Order $order
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $order);
+        $this->authorize(
+            'delete',
+            $order
+        );
 
-        $this->management->destroy($order, $request->user());
+        $this->management->destroy(
+            $order,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('orders.index');
+        return redirect()
+            ->route('orders.index')
+            ->with(
+                'success',
+                'Order deleted.'
+            );
     }
 
     /**
@@ -186,8 +234,6 @@ class OrderController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -195,24 +241,32 @@ class OrderController extends Controller
     ): JsonResponse|RedirectResponse {
         $order = Order::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $order);
+        $this->authorize(
+            'restore',
+            $order
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('orders.index');
+        return redirect()
+            ->route('orders.index')
+            ->with(
+                'success',
+                'Order restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted order.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -220,15 +274,26 @@ class OrderController extends Controller
     ): JsonResponse|RedirectResponse {
         $order = Order::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $order);
+        $this->authorize(
+            'forceDelete',
+            $order
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('orders.index');
+        return redirect()
+            ->route('orders.index')
+            ->with(
+                'success',
+                'Order permanently deleted.'
+            );
     }
 
     /**
@@ -238,7 +303,10 @@ class OrderController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Order::class);
+        $this->authorize(
+            'bulkDelete',
+            Order::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -250,7 +318,12 @@ class OrderController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('orders.index');
+        return redirect()
+            ->route('orders.index')
+            ->with(
+                'success',
+                count($result['deleted']).' orders deleted.'
+            );
     }
 
     /**
@@ -260,7 +333,10 @@ class OrderController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Order::class);
+        $this->authorize(
+            'bulkRestore',
+            Order::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -272,7 +348,12 @@ class OrderController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('orders.index');
+        return redirect()
+            ->route('orders.index')
+            ->with(
+                'success',
+                count($result['restored']).' orders restored.'
+            );
     }
 
     /**
@@ -290,7 +371,10 @@ class OrderController extends Controller
 
         return redirect()
             ->route('orders.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -300,7 +384,10 @@ class OrderController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Order::class);
+        $this->authorize(
+            'export',
+            Order::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -312,12 +399,21 @@ class OrderController extends Controller
 
     /**
      * Get the list of selectable "owner" options for a given orderable type.
+     *
+     * Authorises via the 'create' policy, as the options are only needed
+     * when building an order. The type is cast to a string so an array
+     * query parameter cannot reach the QueryService.
      */
     public function orderableOptions(Request $request): JsonResponse
     {
-        $type = $request->query('type', '');
+        $this->authorize(
+            'create',
+            Order::class
+        );
 
-        $options = $this->query->getOrderableOptions($type);
+        $options = $this->query->getOrderableOptions(
+            $request->string('type')->toString()
+        );
 
         return response()->json($options);
     }
@@ -331,9 +427,18 @@ class OrderController extends Controller
     public function importPreview(ImportOrderRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -343,10 +448,30 @@ class OrderController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Order::class);
+        $this->authorize(
+            'import',
+            Order::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
