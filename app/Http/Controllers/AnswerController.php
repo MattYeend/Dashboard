@@ -28,8 +28,8 @@ class AnswerController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -46,13 +46,16 @@ class AnswerController extends Controller
 
         $filters = $this->validatedFilters($request);
 
-        return Inertia::render('Answers/Index', [
-            ...$this->query->getPaginated(
-                $request->user(),
-                $filters
-            ),
-            'filters' => $filters,
-        ]);
+        return Inertia::render(
+            'Answers/Index',
+            [
+                ...$this->query->getPaginated(
+                    $request->user(),
+                    $filters
+                ),
+                'filters' => $filters,
+            ]
+        );
     }
 
     /**
@@ -67,15 +70,24 @@ class AnswerController extends Controller
             Answer::class
         );
 
-        $request->validate(['question_id' => ['nullable', 'integer', 'min:1']]);
-
-        return Inertia::render('Answers/Create', [
-            ...$this->query->getFormData(),
-            'default_question_id' => $request->integer('question_id') ?: null,
-            'permissions_meta' => [
-                'can_view_correct' => $request->user()->can('viewCorrect', Answer::class),
+        $request->validate([
+            'question_id' => [
+                'nullable',
+                'integer',
+                'min:1',
             ],
         ]);
+
+        return Inertia::render(
+            'Answers/Create',
+            [
+                ...$this->query->getFormData(),
+                'default_question_id' => $request->integer('question_id') ?: null,
+                'permissions_meta' => [
+                    'can_view_correct' => $request->user()->can('viewCorrect', Answer::class),
+                ],
+            ]
+        );
     }
 
     /**
@@ -90,15 +102,19 @@ class AnswerController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json(
-                $this->query->format($request->user(),
-                    $answer),
-                201);
+                $this->query->format(
+                    $request->user(),
+                    $answer
+                ),
+                201
+            );
         }
 
-        return to_route(
-            'answers.show',
-            $answer
-        )
+        return redirect()
+            ->route(
+                'answers.show',
+                $answer->id
+            )
             ->with(
                 'success',
                 'Answer created.'
@@ -106,7 +122,7 @@ class AnswerController extends Controller
     }
 
     /**
-     * Display the specified answer.
+     * Display the specified resource.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -119,17 +135,19 @@ class AnswerController extends Controller
             $answer
         );
 
+        $data = $this->query->getById(
+            $request->user(),
+            $answer
+        );
+
         return Inertia::render(
             'Answers/Show',
-            $this->query->getById(
-                $request->user(),
-                $answer
-            )
+            $data
         );
     }
 
     /**
-     * Show the form for editing the specified answer.
+     * Show the form for editing an existing answer.
      *
      * Authorises via the 'update' policy before rendering.
      */
@@ -142,12 +160,14 @@ class AnswerController extends Controller
             $answer
         );
 
+        $data = $this->query->getById(
+            $request->user(),
+            $answer
+        );
+
         return Inertia::render(
             'Answers/Edit',
-            $this->query->getById(
-                $request->user(),
-                $answer
-            )
+            $data
         );
     }
 
@@ -161,7 +181,10 @@ class AnswerController extends Controller
         UpdateAnswerRequest $request,
         Answer $answer
     ): JsonResponse|RedirectResponse {
-        $answer = $this->management->update($request, $answer);
+        $answer = $this->management->update(
+            $request,
+            $answer
+        );
 
         if ($request->wantsJson()) {
             return response()->json(
@@ -172,7 +195,11 @@ class AnswerController extends Controller
             );
         }
 
-        return to_route('answers.show', $answer)
+        return redirect()
+            ->route(
+                'answers.show',
+                $answer->id
+            )
             ->with(
                 'success',
                 'Answer updated.'
@@ -180,7 +207,7 @@ class AnswerController extends Controller
     }
 
     /**
-     * Soft delete the specified answer.
+     * Soft delete an answer.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
@@ -202,7 +229,8 @@ class AnswerController extends Controller
             return response()->json(null, 204);
         }
 
-        return to_route('answers.index')
+        return redirect()
+            ->route('answers.index')
             ->with(
                 'success',
                 'Answer deleted.'
@@ -226,13 +254,20 @@ class AnswerController extends Controller
             $answer
         );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return to_route('answers.show', $id)
+        return redirect()
+            ->route(
+                'answers.show',
+                $id
+            )
             ->with(
                 'success',
                 'Answer restored.'
@@ -240,9 +275,9 @@ class AnswerController extends Controller
     }
 
     /**
-     * Permanently delete an answer.
+     * Permanently delete a soft-deleted answer.
      *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -255,13 +290,17 @@ class AnswerController extends Controller
             $answer
         );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return to_route('answers.index')
+        return redirect()
+            ->route('answers.index')
             ->with(
                 'success',
                 'Answer permanently deleted.'
@@ -290,10 +329,11 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()->with(
-            'success',
-            count($result['deleted']).' answer(s) deleted.'
-        );
+        return back()
+            ->with(
+                'success',
+                count($result['deleted']).' answers deleted.'
+            );
     }
 
     /**
@@ -318,10 +358,11 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()->with(
-            'success',
-            count($result['restored']).' answer(s) restored.'
-        );
+        return back()
+            ->with(
+                'success',
+                count($result['restored']).' answers restored.'
+            );
     }
 
     /**
@@ -340,7 +381,7 @@ class AnswerController extends Controller
         return back()
             ->with(
                 'success',
-                "{$result['imported']} answer(s) imported."
+                "{$result['imported']} answers imported."
             )
             ->with(
                 'import_skipped',
@@ -361,6 +402,7 @@ class AnswerController extends Controller
             'export',
             Answer::class
         );
+
         $this->authorize(
             'viewCorrect',
             Answer::class
@@ -405,8 +447,15 @@ class AnswerController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Answer::class);
-        $this->authorize('viewCorrect', Answer::class);
+        $this->authorize(
+            'import',
+            Answer::class
+        );
+
+        $this->authorize(
+            'viewCorrect',
+            Answer::class
+        );
 
         $request->validate([
             'token' => [
@@ -415,12 +464,19 @@ class AnswerController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 
     /**
@@ -469,7 +525,8 @@ class AnswerController extends Controller
                 ]),
             ],
             'per_page' => [
-                'nullable', 'integer',
+                'nullable',
+                'integer',
                 Rule::in([
                     10,
                     15,
