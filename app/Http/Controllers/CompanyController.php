@@ -8,7 +8,9 @@ use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Companies\ImportCompanyRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
+use App\Models\Activity;
 use App\Models\Company;
+use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Companies\DuplicateDetectionService;
 use App\Services\Companies\ManagementService;
 use App\Services\Companies\MergeService;
@@ -37,8 +39,6 @@ class CompanyController extends Controller
 
     /**
      * Display a listing of the resource.
-     *
-     * Passes paginated companies to the Companies/Index Inertia page.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
@@ -78,21 +78,17 @@ class CompanyController extends Controller
             Company::class
         );
 
-        $data = $this->query->getFormData();
-
         return Inertia::render(
             'Companies/Create',
-            $data
+            $this->query->getFormData()
         );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreCompanyRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreCompanyRequest.
      */
     public function store(StoreCompanyRequest $request): JsonResponse|RedirectResponse
     {
@@ -106,6 +102,10 @@ class CompanyController extends Controller
             ->route(
                 'companies.show',
                 $company->id
+            )
+            ->with(
+                'success',
+                'Company created.'
             );
     }
 
@@ -164,11 +164,8 @@ class CompanyController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateCompanyRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateCompanyRequest.
      */
     public function update(
         UpdateCompanyRequest $request,
@@ -187,16 +184,17 @@ class CompanyController extends Controller
             ->route(
                 'companies.show',
                 $company->id
+            )
+            ->with(
+                'success',
+                'Company updated.'
             );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a company.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * company instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
@@ -212,12 +210,16 @@ class CompanyController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route('companies.index');
+            ->route('companies.index')
+            ->with(
+                'success',
+                'Company deleted.'
+            );
     }
 
     /**
@@ -225,8 +227,6 @@ class CompanyController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -244,20 +244,22 @@ class CompanyController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('companies.index');
+        return redirect()
+            ->route('companies.index')
+            ->with(
+                'success',
+                'Company restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted company.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -275,11 +277,16 @@ class CompanyController extends Controller
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('companies.index');
+        return redirect()
+            ->route('companies.index')
+            ->with(
+                'success',
+                'Company permanently deleted.'
+            );
     }
 
     /**
@@ -305,7 +312,11 @@ class CompanyController extends Controller
         }
 
         return redirect()
-            ->route('companies.index');
+            ->route('companies.index')
+            ->with(
+                'success',
+                count($result['deleted']).' companies deleted.'
+            );
     }
 
     /**
@@ -331,7 +342,93 @@ class CompanyController extends Controller
         }
 
         return redirect()
-            ->route('companies.index');
+            ->route('companies.index')
+            ->with(
+                'success',
+                count($result['restored']).' companies restored.'
+            );
+    }
+
+    /**
+     * Display likely duplicate company pairs for review.
+     *
+     * Authorises via the 'viewAny' policy before returning data.
+     */
+    public function duplicates(Request $request): Response
+    {
+        $this->authorize(
+            'viewAny',
+            Company::class
+        );
+
+        $candidates = $this->duplicateDetection->findCandidates()
+            ->map(fn (array $pair) => [
+                'company' => [
+                    'id' => $pair['company']->id,
+                    'name' => $pair['company']->name,
+                    'email' => $pair['company']->email,
+                    'phone' => $pair['company']->phone,
+                ],
+                'duplicate' => [
+                    'id' => $pair['duplicate']->id,
+                    'name' => $pair['duplicate']->name,
+                    'email' => $pair['duplicate']->email,
+                    'phone' => $pair['duplicate']->phone,
+                ],
+                'reason' => $pair['reason'],
+            ]);
+
+        return Inertia::render(
+            'Companies/Duplicates',
+            [
+                'candidates' => $candidates,
+                'permissions_meta' => [
+                    'can_merge' => $request->user()->can('merge companies'),
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Merge the duplicate company into the given survivor.
+     *
+     * Authorises via the 'merge' policy on both records before
+     * proceeding.
+     */
+    public function merge(
+        Company $company,
+        Company $duplicate,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'merge',
+            $company
+        );
+
+        $this->authorize(
+            'merge',
+            $duplicate
+        );
+
+        $survivor = $this->mergeService->merge(
+            $company,
+            $duplicate,
+            $request->user()
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($survivor);
+        }
+
+        return redirect()
+            ->route(
+                'companies.show',
+                $survivor->id
+            )
+            ->with(
+                'success',
+                'Companies merged.'
+            );
     }
 
     /**
@@ -376,80 +473,6 @@ class CompanyController extends Controller
     }
 
     /**
-     * Display likely duplicate company pairs for review.
-     *
-     * Authorises via the 'viewAny' policy before returning data.
-     */
-    public function duplicates(Request $request): Response
-    {
-        $this->authorize(
-            'viewAny',
-            Company::class
-        );
-
-        $candidates = $this->duplicateDetection->findCandidates()
-            ->map(fn (array $pair) => [
-                'company' => [
-                    'id' => $pair['company']->id,
-                    'name' => $pair['company']->name,
-                    'email' => $pair['company']->email,
-                    'phone' => $pair['company']->phone,
-                ],
-                'duplicate' => [
-                    'id' => $pair['duplicate']->id,
-                    'name' => $pair['duplicate']->name,
-                    'email' => $pair['duplicate']->email,
-                    'phone' => $pair['duplicate']->phone,
-                ],
-                'reason' => $pair['reason'],
-            ]);
-
-        return Inertia::render('Companies/Duplicates', [
-            'candidates' => $candidates,
-            'permissions_meta' => [
-                'can_merge' => $request->user()->can('merge companies'),
-            ],
-        ]);
-    }
-
-    /**
-     * Merge the duplicate company into the given survivor.
-     *
-     * Authorises via the 'merge' policy on both records before
-     * proceeding.
-     */
-    public function merge(
-        Company $company,
-        Company $duplicate,
-        Request $request
-    ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'merge',
-            $company
-        );
-        $this->authorize(
-            'merge',
-            $duplicate
-        );
-
-        $survivor = $this->mergeService->merge(
-            $company,
-            $duplicate,
-            $request->user()
-        );
-
-        if ($request->wantsJson()) {
-            return response()->json($survivor);
-        }
-
-        return redirect()
-            ->route(
-                'companies.show',
-                $survivor->id
-            );
-    }
-
-    /**
      * Parse and validate an uploaded CSV, returning a per-row preview
      * without persisting anything.
      *
@@ -491,11 +514,18 @@ class CompanyController extends Controller
             ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
