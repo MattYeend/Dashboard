@@ -34,13 +34,14 @@ class LabelController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated labels to the Labels/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Label::class);
+        $this->authorize(
+            'viewAny',
+            Label::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +54,10 @@ class LabelController extends Controller
             ])
         );
 
-        return Inertia::render('Labels/Index', $data);
+        return Inertia::render(
+            'Labels/Index',
+            $data
+        );
     }
 
     /**
@@ -63,7 +67,10 @@ class LabelController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Label::class);
+        $this->authorize(
+            'create',
+            Label::class
+        );
 
         return Inertia::render('Labels/Create');
     }
@@ -71,10 +78,8 @@ class LabelController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreLabelRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreLabelRequest.
      */
     public function store(StoreLabelRequest $request): JsonResponse|RedirectResponse
     {
@@ -84,13 +89,19 @@ class LabelController extends Controller
             return response()->json($label, 201);
         }
 
-        return redirect()->route('labels.show', $label->id);
+        return redirect()
+            ->route(
+                'labels.show',
+                $label->id
+            )
+            ->with(
+                'success',
+                'Label created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single label to the Labels/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -98,14 +109,23 @@ class LabelController extends Controller
         Label $label,
         Request $request
     ): Response {
-        $this->authorize('view', $label);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $label
         );
 
-        return Inertia::render('Labels/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $label
+            ),
+            ['canEdit' => $request->user()->can('update', $label)],
+        );
+
+        return Inertia::render(
+            'Labels/Show',
+            $data
+        );
     }
 
     /**
@@ -117,59 +137,81 @@ class LabelController extends Controller
         Label $label,
         Request $request
     ): Response {
-        $this->authorize('update', $label);
+        $this->authorize(
+            'update',
+            $label
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $label
         );
 
-        return Inertia::render('Labels/Edit', $data);
+        return Inertia::render(
+            'Labels/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateLabelRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateLabelRequest.
      */
     public function update(
         UpdateLabelRequest $request,
         Label $label
     ): JsonResponse|RedirectResponse {
-        $label = $this->management->update($request, $label);
+        $label = $this->management->update(
+            $request,
+            $label
+        );
 
         if ($request->wantsJson()) {
             return response()->json($label);
         }
 
-        return redirect()->route('labels.show', $label->id);
+        return redirect()
+            ->route(
+                'labels.show',
+                $label->id
+            )
+            ->with(
+                'success',
+                'Label updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a label.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * label instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Label $label
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $label);
+        $this->authorize(
+            'delete',
+            $label
+        );
 
-        $this->management->destroy($label, $request->user());
+        $this->management->destroy(
+            $label,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('labels.index');
+        return redirect()
+            ->route('labels.index')
+            ->with(
+                'success',
+                'Label deleted.'
+            );
     }
 
     /**
@@ -177,8 +219,6 @@ class LabelController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -186,24 +226,32 @@ class LabelController extends Controller
     ): JsonResponse|RedirectResponse {
         $label = Label::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $label);
+        $this->authorize(
+            'restore',
+            $label
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('labels.index');
+        return redirect()
+            ->route('labels.index')
+            ->with(
+                'success',
+                'Label restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted label.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -211,15 +259,26 @@ class LabelController extends Controller
     ): JsonResponse|RedirectResponse {
         $label = Label::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $label);
+        $this->authorize(
+            'forceDelete',
+            $label
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('labels.index');
+        return redirect()
+            ->route('labels.index')
+            ->with(
+                'success',
+                'Label permanently deleted.'
+            );
     }
 
     /**
@@ -229,7 +288,10 @@ class LabelController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Label::class);
+        $this->authorize(
+            'bulkDelete',
+            Label::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -241,7 +303,12 @@ class LabelController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('labels.index');
+        return redirect()
+            ->route('labels.index')
+            ->with(
+                'success',
+                count($result['deleted']).' labels deleted.'
+            );
     }
 
     /**
@@ -251,7 +318,10 @@ class LabelController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Label::class);
+        $this->authorize(
+            'bulkRestore',
+            Label::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -263,7 +333,12 @@ class LabelController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('labels.index');
+        return redirect()
+            ->route('labels.index')
+            ->with(
+                'success',
+                count($result['restored']).' labels restored.'
+            );
     }
 
     /**
@@ -281,7 +356,10 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -291,7 +369,10 @@ class LabelController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Label::class);
+        $this->authorize(
+            'export',
+            Label::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -310,9 +391,18 @@ class LabelController extends Controller
     public function importPreview(ImportLabelRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -322,10 +412,30 @@ class LabelController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Label::class);
+        $this->authorize(
+            'import',
+            Label::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
