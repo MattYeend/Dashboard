@@ -13,37 +13,57 @@ use Inertia\Response;
 
 class NotificationController extends Controller
 {
+    /**
+     * Inject the required services into the controller.
+     */
     public function __construct(
-        protected readonly QueryService $queryService,
-        protected readonly UpdaterService $updaterService,
+        protected readonly QueryService $query,
+        protected readonly UpdaterService $updater,
     ) {}
 
     /**
      * Display a paginated list of the authenticated user's notifications.
+     *
+     * Notifications are always scoped to the authenticated user by the
+     * QueryService, so no policy check is required.
      */
     public function index(Request $request): Response
     {
-        return Inertia::render('Notifications/Index', [
-            'notifications' => $this->queryService->paginated($request->user()),
-        ]);
+        return Inertia::render(
+            'Notifications/Index',
+            [
+                'notifications' => $this->query->paginated($request->user()),
+            ]
+        );
     }
 
     /**
-     * Return the authenticated user's unread notifications.
+     * Display the authenticated user's unread notifications.
      */
     public function unread(Request $request): Response
     {
-        return Inertia::render('Notifications/Unread', [
-            'notifications' => $this->queryService->unread($request->user()),
-        ]);
+        return Inertia::render(
+            'Notifications/Unread',
+            [
+                'notifications' => $this->query->unread($request->user()),
+            ]
+        );
     }
 
     /**
      * Mark a single notification as read.
+     *
+     * The UpdaterService only touches notifications belonging to the
+     * authenticated user.
      */
-    public function markAsRead(Request $request, string $id): RedirectResponse
-    {
-        $this->updaterService->markAsRead($request->user(), $id);
+    public function markAsRead(
+        Request $request,
+        string $id
+    ): RedirectResponse {
+        $this->updater->markAsRead(
+            $request->user(),
+            $id
+        );
 
         return back();
     }
@@ -53,8 +73,12 @@ class NotificationController extends Controller
      */
     public function markAllAsRead(Request $request): RedirectResponse
     {
-        $this->updaterService->markAllAsRead($request->user());
+        $this->updater->markAllAsRead($request->user());
 
-        return back();
+        return back()
+            ->with(
+                'success',
+                'All notifications marked as read.'
+            );
     }
 }
