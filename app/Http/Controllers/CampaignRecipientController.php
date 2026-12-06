@@ -34,8 +34,10 @@ class CampaignRecipientController extends Controller
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Campaign $campaign, Request $request): Response
-    {
+    public function index(
+        Campaign $campaign,
+        Request $request
+    ): Response {
         $this->authorize(
             'viewAny',
             CampaignRecipient::class
@@ -110,8 +112,14 @@ class CampaignRecipientController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.campaign-recipients.index', $campaign->id)
-            ->with('success', 'Campaign recipient deleted.');
+            ->route(
+                'campaigns.campaign-recipients.index',
+                $campaign->id
+            )
+            ->with(
+                'success',
+                'Campaign recipient deleted.'
+            );
     }
 
     /**
@@ -145,8 +153,14 @@ class CampaignRecipientController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.campaign-recipients.index', $campaign->id)
-            ->with('success', 'Campaign recipient restored.');
+            ->route(
+                'campaigns.campaign-recipients.index',
+                $campaign->id
+            )
+            ->with(
+                'success',
+                'Campaign recipient restored.'
+            );
     }
 
     /**
@@ -179,8 +193,14 @@ class CampaignRecipientController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.campaign-recipients.index', $campaign->id)
-            ->with('success', 'Campaign recipient permanently deleted.');
+            ->route(
+                'campaigns.campaign-recipients.index',
+                $campaign->id
+            )
+            ->with(
+                'success',
+                'Campaign recipient permanently deleted.'
+            );
     }
 
     /**
@@ -209,8 +229,14 @@ class CampaignRecipientController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.campaign-recipients.index', $campaign->id)
-            ->with('success', count($result['deleted']).' campaign recipients deleted.');
+            ->route(
+                'campaigns.campaign-recipients.index',
+                $campaign->id
+            )
+            ->with(
+                'success',
+                count($result['deleted']).' campaign recipients deleted.'
+            );
     }
 
     /**
@@ -239,8 +265,14 @@ class CampaignRecipientController extends Controller
         }
 
         return redirect()
-            ->route('campaigns.campaign-recipients.index', $campaign->id)
-            ->with('success', count($result['restored']).' campaign recipients restored.');
+            ->route(
+                'campaigns.campaign-recipients.index',
+                $campaign->id
+            )
+            ->with(
+                'success',
+                count($result['restored']).' campaign recipients restored.'
+            );
     }
 
     /**

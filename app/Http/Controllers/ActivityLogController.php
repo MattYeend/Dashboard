@@ -86,7 +86,8 @@ class ActivityLogController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('activity-logs.index');
+        return redirect()
+            ->route('activity-logs.index');
     }
 
     /**
@@ -96,7 +97,10 @@ class ActivityLogController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Log::class);
+        $this->authorize(
+            'bulkDelete',
+            Log::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->input('ids'),
@@ -108,7 +112,8 @@ class ActivityLogController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('activity-logs.index');
+        return redirect()
+            ->route('activity-logs.index');
     }
 
     /**

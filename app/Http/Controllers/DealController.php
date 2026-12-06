@@ -107,7 +107,11 @@ class DealController extends Controller
             return response()->json($deal, 201);
         }
 
-        return redirect()->route('deals.show', $deal->id);
+        return redirect()
+            ->route(
+                'deals.show',
+                $deal->id
+            );
     }
 
     /**
@@ -196,7 +200,11 @@ class DealController extends Controller
             return response()->json($deal);
         }
 
-        return redirect()->route('deals.show', $deal->id);
+        return redirect()
+            ->route(
+                'deals.show',
+                $deal->id
+            );
     }
 
     /**
@@ -225,7 +233,8 @@ class DealController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('deals.index');
+        return redirect()
+            ->route('deals.index');
     }
 
     /**
@@ -256,7 +265,8 @@ class DealController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('deals.index');
+        return redirect()
+            ->route('deals.index');
     }
 
     /**
@@ -287,7 +297,8 @@ class DealController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('deals.index');
+        return redirect()
+            ->route('deals.index');
     }
 
     /**
@@ -312,7 +323,8 @@ class DealController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('deals.index');
+        return redirect()
+            ->route('deals.index');
     }
 
     /**
@@ -337,7 +349,8 @@ class DealController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('deals.index');
+        return redirect()
+            ->route('deals.index');
     }
 
     /**
@@ -355,7 +368,10 @@ class DealController extends Controller
 
         return redirect()
             ->route('deals.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -438,7 +454,12 @@ class DealController extends Controller
             );
         }
 
-        return redirect()->route('deals.board')->with('success', 'Deal stage updated.');
+        return redirect()
+            ->route('deals.board')
+            ->with(
+                'success',
+                'Deal stage updated.'
+            );
     }
 
     /**
@@ -450,7 +471,10 @@ class DealController extends Controller
     public function importPreview(ImportDealRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
         return response()->json([
             'token' => $token,
@@ -472,7 +496,12 @@ class DealController extends Controller
             Deal::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

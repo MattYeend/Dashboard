@@ -167,7 +167,8 @@ class CommentController extends Controller
 
         $this->authorize(
             'restore',
-            $comment);
+            $comment
+        );
 
         $this->management->restore(
             $id,
@@ -272,7 +273,11 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back()->with('import_result', $result);
+        return back()
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -348,11 +353,15 @@ class CommentController extends Controller
      */
     public function commentableOptions(Request $request): JsonResponse
     {
-        $type = $request->query('type', '');
+        $type = $request->query(
+            'type',
+            ''
+        );
 
         $options = $this->query->getCommentableOptions($type);
 
-        return response()->json($options);
+        return response()
+            ->json($options);
     }
 
     /**
@@ -390,7 +399,12 @@ class CommentController extends Controller
             Comment::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

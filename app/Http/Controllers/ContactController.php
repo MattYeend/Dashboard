@@ -104,7 +104,11 @@ class ContactController extends Controller
             return response()->json($contact, 201);
         }
 
-        return redirect()->route('contacts.show', $contact->id);
+        return redirect()
+            ->route(
+                'contacts.show',
+                $contact->id
+            );
     }
 
     /**
@@ -190,7 +194,11 @@ class ContactController extends Controller
             return response()->json($contact);
         }
 
-        return redirect()->route('contacts.show', $contact->id);
+        return redirect()
+            ->route(
+                'contacts.show',
+                $contact->id
+            );
     }
 
     /**
@@ -210,13 +218,17 @@ class ContactController extends Controller
             $contact
         );
 
-        $this->management->destroy($contact, $request->user());
+        $this->management->destroy(
+            $contact,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('contacts.index');
+        return redirect()
+            ->route('contacts.index');
     }
 
     /**
@@ -238,13 +250,17 @@ class ContactController extends Controller
             $contact
         );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('contacts.index');
+        return redirect()
+            ->route('contacts.index');
     }
 
     /**
@@ -272,7 +288,8 @@ class ContactController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('contacts.index');
+        return redirect()
+            ->route('contacts.index');
     }
 
     /**
@@ -282,7 +299,10 @@ class ContactController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Contact::class);
+        $this->authorize(
+            'bulkDelete',
+            Contact::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -294,7 +314,8 @@ class ContactController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('contacts.index');
+        return redirect()
+            ->route('contacts.index');
     }
 
     /**
@@ -319,7 +340,8 @@ class ContactController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('contacts.index');
+        return redirect()
+            ->route('contacts.index');
     }
 
     /**
@@ -337,7 +359,10 @@ class ContactController extends Controller
 
         return redirect()
             ->route('contacts.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -365,11 +390,15 @@ class ContactController extends Controller
      */
     public function contactableOptions(Request $request): JsonResponse
     {
-        $type = $request->query('type', '');
+        $type = $request->query(
+            'type',
+            ''
+        );
 
         $options = $this->query->getContactableOptions($type);
 
-        return response()->json($options);
+        return response()
+            ->json($options);
     }
 
     /**
@@ -437,7 +466,11 @@ class ContactController extends Controller
             return response()->json($survivor);
         }
 
-        return redirect()->route('contacts.show', $survivor->id);
+        return redirect()
+            ->route(
+                'contacts.show',
+                $survivor->id
+            );
     }
 
     /**
@@ -474,7 +507,12 @@ class ContactController extends Controller
             Contact::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

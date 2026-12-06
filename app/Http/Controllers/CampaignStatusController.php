@@ -74,7 +74,9 @@ class CampaignStatusController extends Controller
             CampaignStatus::class
         );
 
-        return Inertia::render('CampaignStatuses/Create');
+        return Inertia::render(
+            'CampaignStatuses/Create'
+        );
     }
 
     /**
@@ -94,7 +96,11 @@ class CampaignStatusController extends Controller
             return response()->json($campaignStatus, 201);
         }
 
-        return redirect()->route('campaign-statuses.show', $campaignStatus->id);
+        return redirect()
+            ->route(
+                'campaign-statuses.show',
+                $campaignStatus->id
+            );
     }
 
     /**
@@ -129,8 +135,10 @@ class CampaignStatusController extends Controller
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(CampaignStatus $campaignStatus, Request $request): Response
-    {
+    public function edit(
+        CampaignStatus $campaignStatus,
+        Request $request
+    ): Response {
         $this->authorize(
             'update',
             $campaignStatus
@@ -169,7 +177,11 @@ class CampaignStatusController extends Controller
             return response()->json($campaignStatus);
         }
 
-        return redirect()->route('campaign-statuses.show', $campaignStatus->id);
+        return redirect()
+            ->route(
+                'campaign-statuses.show',
+                $campaignStatus->id
+            );
     }
 
     /**
@@ -198,7 +210,8 @@ class CampaignStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('campaign-statuses.index');
+        return redirect()
+            ->route('campaign-statuses.index');
     }
 
     /**
@@ -229,7 +242,8 @@ class CampaignStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('campaign-statuses.index');
+        return redirect()
+            ->route('campaign-statuses.index');
     }
 
     /**
@@ -260,7 +274,8 @@ class CampaignStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('campaign-statuses.index');
+        return redirect()
+            ->route('campaign-statuses.index');
     }
 
     /**
@@ -285,7 +300,8 @@ class CampaignStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('campaign-statuses.index');
+        return redirect()
+            ->route('campaign-statuses.index');
     }
 
     /**
@@ -310,7 +326,8 @@ class CampaignStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('campaign-statuses.index');
+        return redirect()
+            ->route('campaign-statuses.index');
     }
 
     /**
@@ -328,7 +345,10 @@ class CampaignStatusController extends Controller
 
         return redirect()
             ->route('campaign-statuses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -386,7 +406,12 @@ class CampaignStatusController extends Controller
             CampaignStatus::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

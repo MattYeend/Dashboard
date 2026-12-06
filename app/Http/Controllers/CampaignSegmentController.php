@@ -93,8 +93,14 @@ class CampaignSegmentController extends Controller
         }
 
         return redirect()
-            ->route('campaign-segments.show', $campaignSegment->id)
-            ->with('success', 'Campaign segment created.');
+            ->route(
+                'campaign-segments.show',
+                $campaignSegment->id
+            )
+            ->with(
+                'success',
+                'Campaign segment created.'
+            );
     }
 
     /**
@@ -172,8 +178,14 @@ class CampaignSegmentController extends Controller
         }
 
         return redirect()
-            ->route('campaign-segments.show', $campaignSegment->id)
-            ->with('success', 'Campaign segment updated.');
+            ->route(
+                'campaign-segments.show',
+                $campaignSegment->id
+            )
+            ->with(
+                'success',
+                'Campaign segment updated.'
+            );
     }
 
     /**
@@ -202,7 +214,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('success', 'Campaign segment deleted.');
+            ->with(
+                'success',
+                'Campaign segment deleted.'
+            );
     }
 
     /**
@@ -233,7 +248,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('success', 'Campaign segment restored.');
+            ->with(
+                'success',
+                'Campaign segment restored.'
+            );
     }
 
     /**
@@ -264,7 +282,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('success', 'Campaign segment permanently deleted.');
+            ->with(
+                'success',
+                'Campaign segment permanently deleted.'
+            );
     }
 
     /**
@@ -291,7 +312,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('success', count($result['deleted']).' campaign segments deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' campaign segments deleted.'
+            );
     }
 
     /**
@@ -318,7 +342,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('success', count($result['restored']).' campaign segments restored.');
+            ->with(
+                'success',
+                count($result['restored']).' campaign segments restored.'
+            );
     }
 
     /**
@@ -336,7 +363,10 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -368,15 +398,24 @@ class CampaignSegmentController extends Controller
     public function importPreview(ImportCampaignSegmentRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
         try {
             $preview = $importer->preview($token, $request->user()->id);
         } catch (RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json(['token' => $token, ...$preview]);
+        return response()
+            ->json([
+                'token' => $token,
+                ...$preview,
+            ]);
     }
 
     /**
@@ -391,7 +430,12 @@ class CampaignSegmentController extends Controller
             CampaignSegment::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -399,9 +443,12 @@ class CampaignSegmentController extends Controller
                 $request->user()->id
             );
         } catch (RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 }

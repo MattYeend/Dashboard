@@ -25,7 +25,10 @@ class ApiTokenController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', PersonalAccessToken::class);
+        $this->authorize(
+            'viewAny',
+            PersonalAccessToken::class
+        );
 
         return Inertia::render('ApiTokens/Index', [
             'tokens' => $this->managementService->forUser(
@@ -40,7 +43,10 @@ class ApiTokenController extends Controller
      */
     public function store(StoreApiTokenRequest $request): RedirectResponse
     {
-        $this->authorize('create', PersonalAccessToken::class);
+        $this->authorize(
+            'create',
+            PersonalAccessToken::class
+        );
 
         $newToken = $this->managementService->create(
             $request->user(),
@@ -51,7 +57,10 @@ class ApiTokenController extends Controller
 
         return redirect()
             ->route('api-tokens.index')
-            ->with('plainTextToken', $newToken->plainTextToken);
+            ->with(
+                'plainTextToken',
+                $newToken->plainTextToken
+            );
     }
 
     /**
@@ -61,11 +70,18 @@ class ApiTokenController extends Controller
         UpdateApiTokenRequest $request,
         PersonalAccessToken $apiToken
     ): RedirectResponse {
-        $this->authorize('update', $apiToken);
+        $this->authorize(
+            'update',
+            $apiToken
+        );
 
-        $this->managementService->update($apiToken, $request->validated());
+        $this->managementService->update(
+            $apiToken,
+            $request->validated()
+        );
 
-        return redirect()->route('api-tokens.index');
+        return redirect()
+            ->route('api-tokens.index');
     }
 
     /**
@@ -79,6 +95,7 @@ class ApiTokenController extends Controller
 
         $this->managementService->delete($apiToken);
 
-        return redirect()->route('api-tokens.index');
+        return redirect()
+            ->route('api-tokens.index');
     }
 }

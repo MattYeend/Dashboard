@@ -29,7 +29,9 @@ class DashboardWidgetPreferenceController extends Controller
     public function index(Request $request): JsonResponse
     {
         return response()->json([
-            'widgets' => $this->queryService->forUser($request->user()),
+            'widgets' => $this->queryService->forUser(
+                $request->user()
+            ),
         ]);
     }
 

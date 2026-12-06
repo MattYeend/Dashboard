@@ -98,7 +98,11 @@ class CategoryController extends Controller
             return response()->json($category, 201);
         }
 
-        return redirect()->route('categories.show', $category->id);
+        return redirect()
+            ->route(
+                'categories.show',
+                $category->id
+            );
     }
 
     /**
@@ -178,7 +182,11 @@ class CategoryController extends Controller
             return response()->json($category);
         }
 
-        return redirect()->route('categories.show', $category->id);
+        return redirect()
+            ->route(
+                'categories.show',
+                $category->id
+            );
     }
 
     /**
@@ -207,7 +215,8 @@ class CategoryController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('categories.index');
+        return redirect()
+            ->route('categories.index');
     }
 
     /**
@@ -238,7 +247,8 @@ class CategoryController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('categories.index');
+        return redirect()
+            ->route('categories.index');
     }
 
     /**
@@ -269,7 +279,8 @@ class CategoryController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('categories.index');
+        return redirect()
+            ->route('categories.index');
     }
 
     /**
@@ -294,7 +305,8 @@ class CategoryController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('categories.index');
+        return redirect()
+            ->route('categories.index');
     }
 
     /**
@@ -319,7 +331,8 @@ class CategoryController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('categories.index');
+        return redirect()
+            ->route('categories.index');
     }
 
     /**
@@ -337,7 +350,10 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -395,7 +411,12 @@ class CategoryController extends Controller
             Category::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

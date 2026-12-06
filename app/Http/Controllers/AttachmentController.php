@@ -36,7 +36,8 @@ class AttachmentController extends Controller
             return response()->json($attachment, 201);
         }
 
-        return redirect()->back();
+        return redirect()
+            ->back();
     }
 
     /**
@@ -80,6 +81,7 @@ class AttachmentController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->back();
+        return redirect()
+            ->back();
     }
 }

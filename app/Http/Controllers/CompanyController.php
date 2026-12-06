@@ -104,7 +104,11 @@ class CompanyController extends Controller
             return response()->json($company, 201);
         }
 
-        return redirect()->route('companies.show', $company->id);
+        return redirect()
+            ->route(
+                'companies.show',
+                $company->id
+            );
     }
 
     /**
@@ -195,7 +199,11 @@ class CompanyController extends Controller
             return response()->json($company);
         }
 
-        return redirect()->route('companies.show', $company->id);
+        return redirect()
+            ->route(
+                'companies.show',
+                $company->id
+            );
     }
 
     /**
@@ -224,7 +232,8 @@ class CompanyController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('companies.index');
+        return redirect()
+            ->route('companies.index');
     }
 
     /**
@@ -311,7 +320,8 @@ class CompanyController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('companies.index');
+        return redirect()
+            ->route('companies.index');
     }
 
     /**
@@ -336,7 +346,8 @@ class CompanyController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('companies.index');
+        return redirect()
+            ->route('companies.index');
     }
 
     /**
@@ -354,7 +365,10 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -364,7 +378,10 @@ class CompanyController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Company::class);
+        $this->authorize(
+            'export',
+            Company::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -381,7 +398,10 @@ class CompanyController extends Controller
      */
     public function duplicates(Request $request): Response
     {
-        $this->authorize('viewAny', Company::class);
+        $this->authorize(
+            'viewAny',
+            Company::class
+        );
 
         $candidates = $this->duplicateDetection->findCandidates()
             ->map(fn (array $pair) => [
@@ -419,8 +439,14 @@ class CompanyController extends Controller
         Company $duplicate,
         Request $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('merge', $company);
-        $this->authorize('merge', $duplicate);
+        $this->authorize(
+            'merge',
+            $company
+        );
+        $this->authorize(
+            'merge',
+            $duplicate
+        );
 
         $survivor = $this->mergeService->merge(
             $company,
@@ -432,7 +458,11 @@ class CompanyController extends Controller
             return response()->json($survivor);
         }
 
-        return redirect()->route('companies.show', $survivor->id);
+        return redirect()
+            ->route(
+                'companies.show',
+                $survivor->id
+            );
     }
 
     /**
@@ -470,7 +500,12 @@ class CompanyController extends Controller
             Company::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(

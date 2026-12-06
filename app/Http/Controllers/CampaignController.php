@@ -102,7 +102,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.show', $campaign->id)
-            ->with('success', 'Campaign created.');
+            ->with(
+                'success',
+                'Campaign created.'
+            );
     }
 
     /**
@@ -182,7 +185,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.show', $campaign->id)
-            ->with('success', 'Campaign updated.');
+            ->with(
+                'success',
+                'Campaign updated.'
+            );
     }
 
     /**
@@ -210,7 +216,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('success', 'Campaign deleted.');
+            ->with(
+                'success',
+                'Campaign deleted.'
+            );
     }
 
     /**
@@ -241,7 +250,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('success', 'Campaign restored.');
+            ->with(
+                'success',
+                'Campaign restored.'
+            );
     }
 
     /**
@@ -271,7 +283,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('success', 'Campaign permanently deleted.');
+            ->with(
+                'success',
+                'Campaign permanently deleted.'
+            );
     }
 
     /**
@@ -349,7 +364,10 @@ class CampaignController extends Controller
 
         return redirect()
             ->route('campaigns.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -407,7 +425,12 @@ class CampaignController extends Controller
             Campaign::class
         );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -415,10 +438,12 @@ class CampaignController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()
+                ->json(['message' => $e->getMessage()], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 
     /**
@@ -511,16 +536,25 @@ class CampaignController extends Controller
             $campaign = $callback();
         } catch (CampaignTransitionException $e) {
             if ($request->wantsJson()) {
-                return response()->json(['message' => $e->getMessage()], 422);
+                return response()
+                    ->json([
+                        'message' => $e->getMessage(),
+                    ], 422);
             }
 
-            return back()->withErrors(['campaign' => $e->getMessage()]);
+            return back()->withErrors([
+                'campaign' => $e->getMessage(),
+            ]);
         }
 
         if ($request->wantsJson()) {
             return response()->json($campaign);
         }
 
-        return back()->with('success', $message);
+        return back()
+            ->with(
+                'success',
+                $message
+            );
     }
 }

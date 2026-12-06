@@ -38,7 +38,10 @@ class EmailTemplateController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', EmailTemplate::class);
+        $this->authorize(
+            'viewAny',
+            EmailTemplate::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -51,7 +54,10 @@ class EmailTemplateController extends Controller
             ])
         );
 
-        return Inertia::render('EmailTemplates/Index', $data);
+        return Inertia::render(
+            'EmailTemplates/Index',
+            $data
+        );
     }
 
     /**
@@ -61,7 +67,10 @@ class EmailTemplateController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', EmailTemplate::class);
+        $this->authorize(
+            'create',
+            EmailTemplate::class
+        );
 
         return Inertia::render(
             'EmailTemplates/Create',
@@ -84,8 +93,14 @@ class EmailTemplateController extends Controller
         }
 
         return redirect()
-            ->route('email-templates.show', $emailTemplate->id)
-            ->with('success', 'Email template created.');
+            ->route(
+                'email-templates.show',
+                $emailTemplate->id
+            )
+            ->with(
+                'success',
+                'Email template created.'
+            );
     }
 
     /**
@@ -97,7 +112,10 @@ class EmailTemplateController extends Controller
         EmailTemplate $emailTemplate,
         Request $request
     ): Response {
-        $this->authorize('view', $emailTemplate);
+        $this->authorize(
+            'view',
+            $emailTemplate
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -107,7 +125,10 @@ class EmailTemplateController extends Controller
             ['canEdit' => $request->user()->can('update', $emailTemplate)],
         );
 
-        return Inertia::render('EmailTemplates/Show', $data);
+        return Inertia::render(
+            'EmailTemplates/Show',
+            $data
+        );
     }
 
     /**
@@ -119,7 +140,10 @@ class EmailTemplateController extends Controller
         EmailTemplate $emailTemplate,
         Request $request
     ): Response {
-        $this->authorize('update', $emailTemplate);
+        $this->authorize(
+            'update',
+            $emailTemplate
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -129,7 +153,10 @@ class EmailTemplateController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render('EmailTemplates/Edit', $data);
+        return Inertia::render(
+            'EmailTemplates/Edit',
+            $data
+        );
     }
 
     /**
@@ -142,15 +169,24 @@ class EmailTemplateController extends Controller
         UpdateEmailTemplateRequest $request,
         EmailTemplate $emailTemplate
     ): JsonResponse|RedirectResponse {
-        $emailTemplate = $this->management->update($request, $emailTemplate);
+        $emailTemplate = $this->management->update(
+            $request,
+            $emailTemplate
+        );
 
         if ($request->wantsJson()) {
             return response()->json($emailTemplate);
         }
 
         return redirect()
-            ->route('email-templates.show', $emailTemplate->id)
-            ->with('success', 'Email template updated.');
+            ->route(
+                'email-templates.show',
+                $emailTemplate->id
+            )
+            ->with(
+                'success',
+                'Email template updated.'
+            );
     }
 
     /**
@@ -162,9 +198,15 @@ class EmailTemplateController extends Controller
         Request $request,
         EmailTemplate $emailTemplate
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $emailTemplate);
+        $this->authorize(
+            'delete',
+            $emailTemplate
+        );
 
-        $this->management->destroy($emailTemplate, $request->user());
+        $this->management->destroy(
+            $emailTemplate,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -172,7 +214,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('success', 'Email template deleted.');
+            ->with(
+                'success',
+                'Email template deleted.'
+            );
     }
 
     /**
@@ -187,9 +232,15 @@ class EmailTemplateController extends Controller
     ): JsonResponse|RedirectResponse {
         $emailTemplate = EmailTemplate::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $emailTemplate);
+        $this->authorize(
+            'restore',
+            $emailTemplate
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -197,7 +248,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('success', 'Email template restored.');
+            ->with(
+                'success',
+                'Email template restored.'
+            );
     }
 
     /**
@@ -211,9 +265,15 @@ class EmailTemplateController extends Controller
     ): JsonResponse|RedirectResponse {
         $emailTemplate = EmailTemplate::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $emailTemplate);
+        $this->authorize(
+            'forceDelete',
+            $emailTemplate
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -221,7 +281,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('success', 'Email template permanently deleted.');
+            ->with(
+                'success',
+                'Email template permanently deleted.'
+            );
     }
 
     /**
@@ -231,7 +294,10 @@ class EmailTemplateController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', EmailTemplate::class);
+        $this->authorize(
+            'bulkDelete',
+            EmailTemplate::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -245,7 +311,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('success', count($result['deleted']).' email templates deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' email templates deleted.'
+            );
     }
 
     /**
@@ -255,7 +324,10 @@ class EmailTemplateController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', EmailTemplate::class);
+        $this->authorize(
+            'bulkRestore',
+            EmailTemplate::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -269,7 +341,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('success', count($result['restored']).' email templates restored.');
+            ->with(
+                'success',
+                count($result['restored']).' email templates restored.'
+            );
     }
 
     /**
@@ -287,7 +362,10 @@ class EmailTemplateController extends Controller
 
         return redirect()
             ->route('email-templates.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -297,7 +375,10 @@ class EmailTemplateController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', EmailTemplate::class);
+        $this->authorize(
+            'export',
+            EmailTemplate::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -316,9 +397,18 @@ class EmailTemplateController extends Controller
     public function importPreview(ImportEmailTemplateRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -328,9 +418,17 @@ class EmailTemplateController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', EmailTemplate::class);
+        $this->authorize(
+            'import',
+            EmailTemplate::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -338,9 +436,12 @@ class EmailTemplateController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 }

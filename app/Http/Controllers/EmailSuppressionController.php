@@ -38,7 +38,10 @@ class EmailSuppressionController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', EmailSuppression::class);
+        $this->authorize(
+            'viewAny',
+            EmailSuppression::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -52,7 +55,10 @@ class EmailSuppressionController extends Controller
             ])
         );
 
-        return Inertia::render('EmailSuppressions/Index', $data);
+        return Inertia::render(
+            'EmailSuppressions/Index',
+            $data
+        );
     }
 
     /**
@@ -62,7 +68,10 @@ class EmailSuppressionController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', EmailSuppression::class);
+        $this->authorize(
+            'create',
+            EmailSuppression::class
+        );
 
         return Inertia::render(
             'EmailSuppressions/Create',
@@ -85,8 +94,14 @@ class EmailSuppressionController extends Controller
         }
 
         return redirect()
-            ->route('email-suppressions.show', $emailSuppression->id)
-            ->with('success', 'Email suppression created.');
+            ->route(
+                'email-suppressions.show',
+                $emailSuppression->id
+            )
+            ->with(
+                'success',
+                'Email suppression created.'
+            );
     }
 
     /**
@@ -98,7 +113,10 @@ class EmailSuppressionController extends Controller
         EmailSuppression $emailSuppression,
         Request $request
     ): Response {
-        $this->authorize('view', $emailSuppression);
+        $this->authorize(
+            'view',
+            $emailSuppression
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -108,7 +126,10 @@ class EmailSuppressionController extends Controller
             ['canEdit' => $request->user()->can('update', $emailSuppression)],
         );
 
-        return Inertia::render('EmailSuppressions/Show', $data);
+        return Inertia::render(
+            'EmailSuppressions/Show',
+            $data
+        );
     }
 
     /**
@@ -120,7 +141,10 @@ class EmailSuppressionController extends Controller
         EmailSuppression $emailSuppression,
         Request $request
     ): Response {
-        $this->authorize('update', $emailSuppression);
+        $this->authorize(
+            'update',
+            $emailSuppression
+        );
 
         $data = array_merge(
             $this->query->getById(
@@ -130,7 +154,10 @@ class EmailSuppressionController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render('EmailSuppressions/Edit', $data);
+        return Inertia::render(
+            'EmailSuppressions/Edit',
+            $data
+        );
     }
 
     /**
@@ -143,15 +170,24 @@ class EmailSuppressionController extends Controller
         UpdateEmailSuppressionRequest $request,
         EmailSuppression $emailSuppression
     ): JsonResponse|RedirectResponse {
-        $emailSuppression = $this->management->update($request, $emailSuppression);
+        $emailSuppression = $this->management->update(
+            $request,
+            $emailSuppression
+        );
 
         if ($request->wantsJson()) {
             return response()->json($emailSuppression);
         }
 
         return redirect()
-            ->route('email-suppressions.show', $emailSuppression->id)
-            ->with('success', 'Email suppression updated.');
+            ->route(
+                'email-suppressions.show',
+                $emailSuppression->id
+            )
+            ->with(
+                'success',
+                'Email suppression updated.'
+            );
     }
 
     /**
@@ -164,9 +200,15 @@ class EmailSuppressionController extends Controller
         Request $request,
         EmailSuppression $emailSuppression
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $emailSuppression);
+        $this->authorize(
+            'delete',
+            $emailSuppression
+        );
 
-        $this->management->destroy($emailSuppression, $request->user());
+        $this->management->destroy(
+            $emailSuppression,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -174,7 +216,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('success', 'Email suppression deleted.');
+            ->with(
+                'success',
+                'Email suppression deleted.'
+            );
     }
 
     /**
@@ -189,9 +234,15 @@ class EmailSuppressionController extends Controller
     ): JsonResponse|RedirectResponse {
         $emailSuppression = EmailSuppression::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $emailSuppression);
+        $this->authorize(
+            'restore',
+            $emailSuppression
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -199,7 +250,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('success', 'Email suppression restored.');
+            ->with(
+                'success',
+                'Email suppression restored.'
+            );
     }
 
     /**
@@ -213,9 +267,15 @@ class EmailSuppressionController extends Controller
     ): JsonResponse|RedirectResponse {
         $emailSuppression = EmailSuppression::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $emailSuppression);
+        $this->authorize(
+            'forceDelete',
+            $emailSuppression
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -223,7 +283,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('success', 'Email suppression permanently deleted.');
+            ->with(
+                'success',
+                'Email suppression permanently deleted.'
+            );
     }
 
     /**
@@ -233,7 +296,10 @@ class EmailSuppressionController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', EmailSuppression::class);
+        $this->authorize(
+            'bulkDelete',
+            EmailSuppression::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -247,7 +313,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('success', count($result['deleted']).' email suppressions deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' email suppressions deleted.'
+            );
     }
 
     /**
@@ -257,7 +326,10 @@ class EmailSuppressionController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', EmailSuppression::class);
+        $this->authorize(
+            'bulkRestore',
+            EmailSuppression::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -271,7 +343,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('success', count($result['restored']).' email suppressions restored.');
+            ->with(
+                'success',
+                count($result['restored']).' email suppressions restored.'
+            );
     }
 
     /**
@@ -289,7 +364,10 @@ class EmailSuppressionController extends Controller
 
         return redirect()
             ->route('email-suppressions.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -299,7 +377,10 @@ class EmailSuppressionController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', EmailSuppression::class);
+        $this->authorize(
+            'export',
+            EmailSuppression::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -319,9 +400,18 @@ class EmailSuppressionController extends Controller
     public function importPreview(ImportEmailSuppressionRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -331,9 +421,17 @@ class EmailSuppressionController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', EmailSuppression::class);
+        $this->authorize(
+            'import',
+            EmailSuppression::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -341,9 +439,12 @@ class EmailSuppressionController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 }

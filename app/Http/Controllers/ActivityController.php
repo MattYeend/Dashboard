@@ -40,7 +40,10 @@ class ActivityController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('viewAny', Activity::class);
+        $this->authorize(
+            'viewAny',
+            Activity::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,7 +61,8 @@ class ActivityController extends Controller
             ])
         );
 
-        return response()->json($data);
+        return response()
+            ->json($data);
     }
 
     /**
@@ -101,7 +105,8 @@ class ActivityController extends Controller
             return response()->json($activity);
         }
 
-        return redirect()->route('activities.index');
+        return redirect()
+            ->route('activities.index');
     }
 
     /**
@@ -152,7 +157,10 @@ class ActivityController extends Controller
             $activity
         );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -180,7 +188,10 @@ class ActivityController extends Controller
             $activity
         );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
@@ -248,7 +259,10 @@ class ActivityController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Activity::class);
+        $this->authorize(
+            'export',
+            Activity::class
+        );
 
         return $this->management->export(
             $request->only([

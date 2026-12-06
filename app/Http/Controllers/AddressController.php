@@ -196,7 +196,10 @@ class AddressController extends Controller
         Request $request,
         Address $address
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $address);
+        $this->authorize(
+            'delete',
+            $address
+        );
 
         $this->management->destroy(
             $address,
@@ -207,7 +210,8 @@ class AddressController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('addresses.index');
+        return redirect()
+            ->route('addresses.index');
     }
 
     /**
@@ -224,15 +228,22 @@ class AddressController extends Controller
     ): JsonResponse|RedirectResponse {
         $address = Address::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $address);
+        $this->authorize(
+            'restore',
+            $address
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if (request()->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('addresses.index');
+        return redirect()
+            ->route('addresses.index');
     }
 
     /**
@@ -249,7 +260,10 @@ class AddressController extends Controller
     ): JsonResponse|RedirectResponse {
         $address = Address::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $address);
+        $this->authorize(
+            'forceDelete',
+            $address
+        );
 
         $this->management->forceDelete($id, $request->user());
 
@@ -257,7 +271,8 @@ class AddressController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('addresses.index');
+        return redirect()
+            ->route('addresses.index');
     }
 
     /**
@@ -267,7 +282,10 @@ class AddressController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Address::class);
+        $this->authorize(
+            'bulkDelete',
+            Address::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -279,7 +297,8 @@ class AddressController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('addresses.index');
+        return redirect()
+            ->route('addresses.index');
     }
 
     /**
@@ -289,7 +308,10 @@ class AddressController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Address::class);
+        $this->authorize(
+            'bulkRestore',
+            Address::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -301,7 +323,8 @@ class AddressController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('addresses.index');
+        return redirect()
+            ->route('addresses.index');
     }
 
     /**
@@ -319,7 +342,10 @@ class AddressController extends Controller
 
         return redirect()
             ->route('addresses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -329,7 +355,10 @@ class AddressController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Address::class);
+        $this->authorize(
+            'export',
+            Address::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -344,11 +373,15 @@ class AddressController extends Controller
      */
     public function addressableOptions(Request $request): JsonResponse
     {
-        $type = $request->query('type', '');
+        $type = $request->query(
+            'type',
+            ''
+        );
 
         $options = $this->query->getAddressableOptions($type);
 
-        return response()->json($options);
+        return response()
+            ->json($options);
     }
 
     /**
@@ -381,9 +414,17 @@ class AddressController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Address::class);
+        $this->authorize(
+            'import',
+            Address::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         return response()->json(
             $this->management->importer()->commit(
