@@ -26,76 +26,174 @@ class SettingController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
-        private readonly FormatterService $formatter,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
+        protected readonly FormatterService $formatter,
     ) {}
 
     /**
      * Display the settings landing page.
      *
-     * Accessible to any user who can view at least one settings
-     * group; the page itself uses the `permissions` prop to decide
-     * which group links/tabs to surface.
+     * Accessible to any user who can view at least one settings group. The
+     * page uses the 'permissions' prop to decide which group links and tabs
+     * to surface.
+     *
+     * Authorises via the 'viewAny' policy before rendering.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Setting::class);
+        $this->authorize(
+            'viewAny',
+            Setting::class
+        );
 
-        return Inertia::render('settings/Index', $this->pageData($request));
+        return Inertia::render(
+            'settings/Index',
+            $this->pageData($request)
+        );
     }
 
     /**
      * Display the general settings page.
      *
-     * Explicitly authorised per-page (rather than left to the
-     * frontend to hide) - a direct GET to a group's page a user
-     * cannot view is rejected server-side, not just visually hidden.
+     * Authorised per page rather than left to the frontend to hide, so a
+     * direct GET to a group the user cannot view is rejected server side.
+     *
+     * Authorises via the 'viewGeneral' policy before rendering.
      */
     public function general(Request $request): Response
     {
-        $this->authorize('viewGeneral', Setting::class);
+        $this->authorize(
+            'viewGeneral',
+            Setting::class
+        );
 
-        return Inertia::render('settings/general', $this->pageData($request));
+        return Inertia::render(
+            'settings/general',
+            $this->pageData($request)
+        );
     }
 
     /**
      * Display the system settings page.
+     *
+     * Authorises via the 'viewSystem' policy before rendering.
      */
     public function system(Request $request): Response
     {
-        $this->authorize('viewSystem', Setting::class);
+        $this->authorize(
+            'viewSystem',
+            Setting::class
+        );
 
-        return Inertia::render('settings/system', $this->pageData($request));
+        return Inertia::render(
+            'settings/system',
+            $this->pageData($request)
+        );
     }
 
     /**
      * Display the security settings page.
      *
-     * Rendered at 'settings/security-policy' rather than
-     * 'settings/security' - the bare settings/security URI already
-     * belongs to the starter kit's personal account security page
-     * (Settings\SecurityController@edit, password/2FA for the
-     * logged-in user's own account). Reusing that segment for our
-     * app-wide security settings would silently shadow one of the
-     * two GET routes depending on registration order, so this group
-     * gets its own URI and Inertia component name. The PUT endpoint
-     * this page submits to is unaffected - /settings/security was
-     * never claimed by the account controller, only the GET verb was.
+     * Rendered at 'settings/security-policy' rather than 'settings/security'
+     * because the bare settings/security URI already belongs to the starter
+     * kit's personal account security page (Settings\SecurityController@edit).
+     * Reusing that segment would silently shadow one of the two GET routes
+     * depending on registration order, so this group has its own URI and
+     * Inertia component name. The PUT endpoint is unaffected.
+     *
+     * Authorises via the 'viewSecurity' policy before rendering.
      */
     public function securityPolicy(Request $request): Response
     {
-        $this->authorize('viewSecurity', Setting::class);
+        $this->authorize(
+            'viewSecurity',
+            Setting::class
+        );
 
-        return Inertia::render('settings/security-policy', $this->pageData($request));
+        return Inertia::render(
+            'settings/security-policy',
+            $this->pageData($request)
+        );
+    }
+
+    /**
+     * Update the general settings group.
+     *
+     * Validation and authorisation are handled upstream by
+     * UpdateGeneralSettingRequest, which checks the 'updateGeneral' policy
+     * ability (backed by the 'edit settings' permission).
+     */
+    public function updateGeneral(UpdateGeneralSettingRequest $request): JsonResponse|RedirectResponse
+    {
+        $setting = $this->management->updateGeneral($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($this->formatter->format($setting));
+        }
+
+        return redirect()
+            ->route('settings.general')
+            ->with(
+                'success',
+                'General settings updated.'
+            );
+    }
+
+    /**
+     * Update the system settings group.
+     *
+     * Validation and authorisation are handled upstream by
+     * UpdateSystemSettingRequest, which checks the 'updateSystem' policy
+     * ability (backed by the 'edit system settings' permission), distinct
+     * from the general 'edit settings' permission.
+     */
+    public function updateSystem(UpdateSystemSettingRequest $request): JsonResponse|RedirectResponse
+    {
+        $setting = $this->management->updateSystem($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($this->formatter->format($setting));
+        }
+
+        return redirect()
+            ->route('settings.system')
+            ->with(
+                'success',
+                'System settings updated.'
+            );
+    }
+
+    /**
+     * Update the security settings group.
+     *
+     * Validation and authorisation are handled upstream by
+     * UpdateSecuritySettingRequest, which checks the 'updateSecurity' policy
+     * ability (backed by the 'edit security settings' permission), distinct
+     * from both the general and system edit permissions.
+     */
+    public function updateSecurity(UpdateSecuritySettingRequest $request): JsonResponse|RedirectResponse
+    {
+        $setting = $this->management->updateSecurity($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($this->formatter->format($setting));
+        }
+
+        return redirect()
+            ->route('settings.security-policy')
+            ->with(
+                'success',
+                'Security settings updated.'
+            );
     }
 
     /**
      * Build the shared prop payload for all three settings pages.
      *
-     * Every page receives the full permissions set (not just its own
-     * group's flags) so a shared settings tab/nav component can show
-     * or hide links to the other two groups without a separate request.
+     * Every page receives the full permissions set, not just its own group's
+     * flags, so a shared tab or nav component can show or hide links to the
+     * other groups without a separate request.
      *
      * @return array{setting: array<string, mixed>, permissions: array<string, bool>}
      */
@@ -108,67 +206,5 @@ class SettingController extends Controller
             'setting' => $this->formatter->format($setting),
             'permissions' => $permissions,
         ];
-    }
-
-    /**
-     * Update the general settings group.
-     *
-     * Validation and authorisation are handled upstream by
-     * UpdateGeneralSettingRequest, which checks the 'updateGeneral'
-     * policy ability (backed by the 'edit settings' permission) via
-     * its authorize() method.
-     */
-    public function updateGeneral(
-        UpdateGeneralSettingRequest $request
-    ): JsonResponse|RedirectResponse {
-        $setting = $this->management->updateGeneral($request);
-
-        if ($request->wantsJson()) {
-            return response()->json($this->formatter->format($setting));
-        }
-
-        return redirect()->route('settings.general');
-    }
-
-    /**
-     * Update the system settings group.
-     *
-     * Validation and authorisation are handled upstream by
-     * UpdateSystemSettingRequest, which checks the 'updateSystem'
-     * policy ability (backed by the 'edit system settings'
-     * permission) via its authorize() method - distinct from the
-     * general 'edit settings' permission.
-     */
-    public function updateSystem(
-        UpdateSystemSettingRequest $request
-    ): JsonResponse|RedirectResponse {
-        $setting = $this->management->updateSystem($request);
-
-        if ($request->wantsJson()) {
-            return response()->json($this->formatter->format($setting));
-        }
-
-        return redirect()->route('settings.system');
-    }
-
-    /**
-     * Update the security settings group.
-     *
-     * Validation and authorisation are handled upstream by
-     * UpdateSecuritySettingRequest, which checks the 'updateSecurity'
-     * policy ability (backed by the 'edit security settings'
-     * permission) via its authorize() method - distinct from both the
-     * general and system edit permissions.
-     */
-    public function updateSecurity(
-        UpdateSecuritySettingRequest $request
-    ): JsonResponse|RedirectResponse {
-        $setting = $this->management->updateSecurity($request);
-
-        if ($request->wantsJson()) {
-            return response()->json($this->formatter->format($setting));
-        }
-
-        return redirect()->route('settings.security-policy');
     }
 }
