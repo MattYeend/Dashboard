@@ -36,7 +36,10 @@ class RegistrationInterestController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', RegistrationInterest::class);
+        $this->authorize(
+            'viewAny',
+            RegistrationInterest::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -49,7 +52,27 @@ class RegistrationInterestController extends Controller
             ])
         );
 
-        return Inertia::render('RegistrationInterests/Index', $data);
+        return Inertia::render(
+            'RegistrationInterests/Index',
+            $data
+        );
+    }
+
+    /**
+     * Store a newly submitted registration interest.
+     *
+     * This is a public, unauthenticated endpoint. Validation is handled
+     * upstream by StoreRegistrationInterestRequest, which authorises via its
+     * own authorize() method (always true, since anyone may register
+     * interest). No policy check is applied here, and no user account or
+     * session is created. The route must be rate limited.
+     */
+    public function store(StoreRegistrationInterestRequest $request): RedirectResponse
+    {
+        $this->management->store($request);
+
+        return redirect()
+            ->route('register.thanks');
     }
 
     /**
@@ -61,34 +84,24 @@ class RegistrationInterestController extends Controller
         RegistrationInterest $registrationInterest,
         Request $request
     ): Response {
-        $this->authorize('view', $registrationInterest);
+        $this->authorize(
+            'view',
+            $registrationInterest
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $registrationInterest
         );
 
-        return Inertia::render('RegistrationInterests/Show', $data);
+        return Inertia::render(
+            'RegistrationInterests/Show',
+            $data
+        );
     }
 
     /**
-     * Store a newly submitted registration interest.
-     *
-     * This is a public, unauthenticated endpoint - validation is handled
-     * upstream by StoreRegistrationInterestRequest, which authorises via
-     * its own authorize() method (always true, since anyone may register
-     * interest). No policy check is applied here, and no user account or
-     * session is created.
-     */
-    public function store(StoreRegistrationInterestRequest $request): RedirectResponse
-    {
-        $this->management->store($request);
-
-        return redirect()->route('register.thanks');
-    }
-
-    /**
-     * Remove the specified resource from storage.
+     * Soft delete a registration interest.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
@@ -96,15 +109,26 @@ class RegistrationInterestController extends Controller
         Request $request,
         RegistrationInterest $registrationInterest
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $registrationInterest);
+        $this->authorize(
+            'delete',
+            $registrationInterest
+        );
 
-        $this->management->destroy($registrationInterest, $request->user());
+        $this->management->destroy(
+            $registrationInterest,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('registration-interests.index');
+        return redirect()
+            ->route('registration-interests.index')
+            ->with(
+                'success',
+                'Registration interest deleted.'
+            );
     }
 
     /**
@@ -112,22 +136,33 @@ class RegistrationInterestController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
-    public function restore(int $id, Request $request): JsonResponse|RedirectResponse
-    {
-        $interest = RegistrationInterest::onlyTrashed()->findOrFail($id);
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $registrationInterest = RegistrationInterest::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $interest);
+        $this->authorize(
+            'restore',
+            $registrationInterest
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('registration-interests.index');
+        return redirect()
+            ->route('registration-interests.index')
+            ->with(
+                'success',
+                'Registration interest restored.'
+            );
     }
 
     /**
@@ -138,63 +173,92 @@ class RegistrationInterestController extends Controller
      *
      * Authorises via the 'forceDelete' policy before proceeding.
      */
-    public function forceDelete(int $id, Request $request): JsonResponse|RedirectResponse
-    {
-        $interest = RegistrationInterest::onlyTrashed()->findOrFail($id);
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $registrationInterest = RegistrationInterest::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $interest);
+        $this->authorize(
+            'forceDelete',
+            $registrationInterest
+        );
 
-        $this->management->forceDestroy($interest, $request->user());
+        $this->management->forceDestroy(
+            $registrationInterest,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('registration-interests.index');
+        return redirect()
+            ->route('registration-interests.index')
+            ->with(
+                'success',
+                'Registration interest permanently deleted.'
+            );
     }
 
     /**
      * Bulk soft-delete multiple registration interests.
      *
-     * Authorises each interest individually via the 'delete' policy.
+     * Authorises each registration interest individually via the 'delete' policy.
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', RegistrationInterest::class);
+        $this->authorize(
+            'bulkDelete',
+            RegistrationInterest::class
+        );
 
         $result = $this->management->bulkDelete(
-            $request->input('ids'),
+            $request->validated('ids'),
             $request->user(),
-            fn (RegistrationInterest $interest) => $this->authorize('delete', $interest)
+            fn (RegistrationInterest $registrationInterest) => $this->authorize('delete', $registrationInterest)
         );
 
         if ($request->wantsJson()) {
             return response()->json($result);
         }
 
-        return redirect()->route('registration-interests.index');
+        return redirect()
+            ->route('registration-interests.index')
+            ->with(
+                'success',
+                count($result['deleted']).' registration interests deleted.'
+            );
     }
 
     /**
      * Bulk restore multiple soft-deleted registration interests.
      *
-     * Authorises each interest individually via the 'restore' policy.
+     * Authorises each registration interest individually via the 'restore' policy.
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', RegistrationInterest::class);
+        $this->authorize(
+            'bulkRestore',
+            RegistrationInterest::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
             $request->user(),
-            fn (RegistrationInterest $interest) => $this->authorize('restore', $interest)
+            fn (RegistrationInterest $registrationInterest) => $this->authorize('restore', $registrationInterest)
         );
 
         if ($request->wantsJson()) {
             return response()->json($result);
         }
 
-        return redirect()->route('registration-interests.index');
+        return redirect()
+            ->route('registration-interests.index')
+            ->with(
+                'success',
+                count($result['restored']).' registration interests restored.'
+            );
     }
 
     /**
@@ -204,7 +268,10 @@ class RegistrationInterestController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', RegistrationInterest::class);
+        $this->authorize(
+            'export',
+            RegistrationInterest::class
+        );
 
         return $this->management->export(
             $request->only([
