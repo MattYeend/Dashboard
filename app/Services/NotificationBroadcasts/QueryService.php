@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single notification broadcast by ID.
      */
-    public function getById(User $user, NotificationBroadcast $notificationBroadcast): array
+    public function getById(
+        User $user, 
+        NotificationBroadcast $notificationBroadcast
+        ): array
     {
         $notificationBroadcast->loadMissing([
             'sender',
@@ -55,7 +58,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['notificationBroadcast' => $this->formatterService->format($notificationBroadcast)],
+            [
+                'notificationBroadcast' => $this->formatterService->format($notificationBroadcast),
+                'canEdit' => $user->can('update', $notificationBroadcast),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

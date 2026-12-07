@@ -113,17 +113,12 @@ class NotificationBroadcastController extends Controller
             $notificationBroadcast
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $notificationBroadcast
-            ),
-            ['canEdit' => $request->user()->can('update', $notificationBroadcast)],
-        );
-
         return Inertia::render(
             'NotificationBroadcasts/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $notificationBroadcast
+                )
         );
     }
 
