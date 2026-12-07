@@ -47,7 +47,10 @@ class QueryService
     /**
      * Get a single post by ID.
      */
-    public function getById(User $user, Post $post): array
+    public function getById(
+        User $user, 
+        Post $post
+        ): array
     {
         $post->loadCount(['likes', 'comments']);
         $post->loadMissing([
@@ -65,7 +68,13 @@ class QueryService
         ]);
 
         return array_merge(
-            ['post' => $this->formatterService->format($post, $user)],
+            [
+                'post' => $this->formatterService->format($post),
+                'canEdit' => $user->can(
+                    'update', 
+                    $post
+                    ),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

@@ -117,17 +117,12 @@ class PostController extends Controller
             $post
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $post
-            ),
-            ['canEdit' => $request->user()->can('update', $post)],
-        );
-
         return Inertia::render(
             'Posts/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $post
+                )
         );
     }
 
