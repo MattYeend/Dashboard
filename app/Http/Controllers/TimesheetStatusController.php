@@ -117,20 +117,12 @@ class TimesheetStatusController extends Controller
             $timesheetStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $timesheetStatus
-            ),
-            [
-                'canEdit' => $request->user()->can('update', $timesheetStatus),
-                'canDelete' => $request->user()->can('delete', $timesheetStatus),
-            ],
-        );
-
         return Inertia::render(
             'TimesheetStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $timesheetStatus
+                )
         );
     }
 
