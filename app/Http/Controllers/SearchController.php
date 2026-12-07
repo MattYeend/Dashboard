@@ -11,29 +11,39 @@ use Illuminate\Http\Request;
 class SearchController extends Controller
 {
     /**
+     * Minimum number of characters before a search is run.
+     */
+    private const MINIMUM_TERM_LENGTH = 2;
+
+    /**
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly SearchService $searchService
+        protected readonly SearchService $search,
     ) {}
 
     /**
      * Search across users, companies, contacts, orders and deals.
      *
-     * Validates the search term before passing it to the SearchService.
+     * Validates the search term before passing it to the SearchService,
+     * which scopes the results to what the authenticated user may see.
      *
-     * Returns empty result sets when the search term is shorter than
-     * two characters to avoid unnecessary database queries.
+     * Returns empty result sets when the search term is shorter than two
+     * characters to avoid unnecessary database queries.
      */
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
+            'q' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ]);
 
         $term = trim((string) ($validated['q'] ?? ''));
 
-        if (mb_strlen($term) < 2) {
+        if (mb_strlen($term) < self::MINIMUM_TERM_LENGTH) {
             return response()->json([
                 'users' => [],
                 'companies' => [],
@@ -44,7 +54,10 @@ class SearchController extends Controller
         }
 
         return response()->json(
-            $this->searchService->search($request->user(), $term)
+            $this->search->search(
+                $request->user(),
+                $term
+            )
         );
     }
 }
