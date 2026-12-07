@@ -114,17 +114,12 @@ class InvoiceStatusController extends Controller
             $invoiceStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $invoiceStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $invoiceStatus)],
-        );
-
         return Inertia::render(
             'InvoiceStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $invoiceStatus
+                )
         );
     }
 

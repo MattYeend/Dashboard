@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single invoiceStatus by ID.
      */
-    public function getById(User $user, InvoiceStatus $invoiceStatus): array
+    public function getById(
+        User $user, 
+        InvoiceStatus $invoiceStatus
+        ): array
     {
         $invoiceStatus->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['invoiceStatus' => $this->formatterService->format($invoiceStatus)],
+            [
+                'invoiceStatus' => $this->formatterService->format($invoiceStatus),
+                'canEdit' => $user->can('update', $invoiceStatus),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
