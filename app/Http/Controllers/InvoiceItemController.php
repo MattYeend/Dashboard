@@ -127,18 +127,13 @@ class InvoiceItemController extends Controller
             $invoiceItem
         );
 
-        $data = array_merge(
+        return Inertia::render(
+            'InvoiceItems/Show',
             $this->query->getById(
                 $request->user(),
                 $invoice,
                 $invoiceItem
-            ),
-            ['canEdit' => $request->user()->can('update', $invoiceItem)],
-        );
-
-        return Inertia::render(
-            'InvoiceItems/Show',
-            $data
+            )
         );
     }
 
