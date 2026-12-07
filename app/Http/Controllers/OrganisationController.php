@@ -128,9 +128,9 @@ class OrganisationController extends Controller
         return Inertia::render(
             'Organisations/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $organisation
-                )
+            )
         );
     }
 

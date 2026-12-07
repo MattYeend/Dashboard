@@ -120,9 +120,9 @@ class PostController extends Controller
         return Inertia::render(
             'Posts/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $post
-                )
+            )
         );
     }
 

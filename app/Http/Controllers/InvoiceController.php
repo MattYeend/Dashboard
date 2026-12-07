@@ -122,9 +122,9 @@ class InvoiceController extends Controller
         return Inertia::render(
             'Invoices/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $invoice
-                )
+            )
         );
     }
 

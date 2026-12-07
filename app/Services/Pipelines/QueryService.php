@@ -46,10 +46,9 @@ class QueryService
      * Get a single pipeline by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Pipeline $pipeline
-        ): array
-    {
+    ): array {
         $pipeline->loadMissing([
             'status',
             'stages',

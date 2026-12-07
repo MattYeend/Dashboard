@@ -117,9 +117,9 @@ class InvoiceStatusController extends Controller
         return Inertia::render(
             'InvoiceStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $invoiceStatus
-                )
+            )
         );
     }
 

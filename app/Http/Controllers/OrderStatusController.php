@@ -117,9 +117,9 @@ class OrderStatusController extends Controller
         return Inertia::render(
             'OrderStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $orderStatus
-                )
+            )
         );
     }
 

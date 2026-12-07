@@ -45,10 +45,9 @@ class QueryService
      * Get a single pipelineStatus by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         PipelineStatus $pipelineStatus
-        ): array
-    {
+    ): array {
         $pipelineStatus->loadMissing([
             'creator',
             'updater',
@@ -60,9 +59,9 @@ class QueryService
             [
                 'pipelineStatus' => $this->formatterService->format($pipelineStatus),
                 'canEdit' => $user->can(
-                    'update', 
+                    'update',
                     $pipelineStatus
-                    ),
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),

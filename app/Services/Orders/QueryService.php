@@ -9,8 +9,8 @@ use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Tag;
 use App\Models\User;
-use App\Services\TrashFilterService;
 use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
+use App\Services\TrashFilterService;
 use Illuminate\Database\Eloquent\Builder;
 
 class QueryService

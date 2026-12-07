@@ -120,9 +120,9 @@ class CategoryController extends Controller
         return Inertia::render(
             'Categories/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $category
-                )
+            )
         );
     }
 

@@ -45,10 +45,9 @@ class QueryService
      * Get a single campaignStatus by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         CampaignStatus $campaignStatus
-        ): array
-    {
+    ): array {
         $campaignStatus->loadMissing([
             'creator',
             'updater',

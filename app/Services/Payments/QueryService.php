@@ -62,14 +62,13 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         Payment $payment
-        ): array
-    {
+    ): array {
         $payment->loadMissing([
             'refunds.status', '
-            refunds.creator'
-            ]);
+            refunds.creator',
+        ]);
 
         return array_merge(
             [

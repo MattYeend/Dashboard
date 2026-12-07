@@ -127,9 +127,9 @@ class PaymentController extends Controller
         return Inertia::render(
             'Payments/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $payment
-                )
+            )
         );
     }
 

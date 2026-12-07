@@ -120,9 +120,9 @@ class AddressController extends Controller
         return Inertia::render(
             'Addresses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $address
-                )
+            )
         );
     }
 

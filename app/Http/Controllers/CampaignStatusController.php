@@ -117,9 +117,9 @@ class CampaignStatusController extends Controller
         return Inertia::render(
             'CampaignStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $campaignStatus
-                )
+            )
         );
     }
 

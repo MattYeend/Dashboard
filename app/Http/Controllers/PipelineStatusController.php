@@ -117,9 +117,9 @@ class PipelineStatusController extends Controller
         return Inertia::render(
             'PipelineStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $pipelineStatus
-                )
+            )
         );
     }
 

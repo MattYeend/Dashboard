@@ -8,9 +8,7 @@ use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Orders\ImportOrderRequest;
 use App\Http\Requests\Orders\StoreOrderRequest;
 use App\Http\Requests\Orders\UpdateOrderRequest;
-use App\Models\Activity;
 use App\Models\Order;
-use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use App\Services\Orders\ManagementService;
 use App\Services\Orders\QueryService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -122,9 +120,9 @@ class OrderController extends Controller
         return Inertia::render(
             'Orders/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $order
-                )
+            )
         );
     }
 

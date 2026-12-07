@@ -69,10 +69,9 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         Project $project
-        ): array
-    {
+    ): array {
         $project->loadMissing(self::RELATIONS);
 
         return array_merge(

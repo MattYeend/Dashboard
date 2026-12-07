@@ -45,10 +45,9 @@ class QueryService
      * Get a single label by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Label $label
-        ): array
-    {
+    ): array {
         $label->loadMissing([
             'creator',
             'updater',

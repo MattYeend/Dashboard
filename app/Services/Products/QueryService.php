@@ -50,10 +50,9 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         Product $product
-        ): array
-    {
+    ): array {
         $product->loadMissing([
             'creator',
             'updater',
@@ -65,9 +64,9 @@ class QueryService
             [
                 'product' => $this->formatterService->format($product),
                 'canEdit' => $user->can(
-                    'update', 
+                    'update',
                     $product
-                    ),
+                ),
             ],
             $this->getFormData(),
             $this->getPermissions($user),

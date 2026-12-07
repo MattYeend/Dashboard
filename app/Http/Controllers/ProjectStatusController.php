@@ -120,9 +120,9 @@ class ProjectStatusController extends Controller
         return Inertia::render(
             'ProjectStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $projectStatus
-                )
+            )
         );
     }
 

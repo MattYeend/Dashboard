@@ -45,10 +45,9 @@ class QueryService
      * Get a single orderStatus by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         OrderStatus $orderStatus
-        ): array
-    {
+    ): array {
         $orderStatus->loadMissing([
             'creator',
             'updater',

@@ -18,11 +18,11 @@ class QueryService
      * @var array<int, string>
      */
     private const RELATIONS = [
-        'creator', 
-        'updater', 
-        'deleter', 
-        'restorer'
-        ];
+        'creator',
+        'updater',
+        'deleter',
+        'restorer',
+    ];
 
     /**
      * Inject the required services into the query service.
@@ -63,23 +63,22 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         TimesheetStatus $timesheetStatus
-        ): array
-    {
+    ): array {
         $timesheetStatus->loadMissing(self::RELATIONS);
 
         return array_merge(
             [
                 'timesheetStatus' => $this->formatterService->format($timesheetStatus),
                 'canEdit' => $user->can(
-                    'update', 
+                    'update',
                     $timesheetStatus
-                    ),
+                ),
                 'canDelete' => $user->can(
-                    'delete', 
+                    'delete',
                     $timesheetStatus
-                    ),
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),

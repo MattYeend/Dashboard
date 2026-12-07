@@ -118,9 +118,9 @@ class PermissionController extends Controller
         return Inertia::render(
             'Permissions/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $permission
-                )
+            )
         );
     }
 

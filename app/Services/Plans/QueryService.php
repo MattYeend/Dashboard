@@ -45,10 +45,9 @@ class QueryService
      * Get a single plan by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Plan $plan
-        ): array
-    {
+    ): array {
         $plan->loadMissing([
             'creator',
             'updater',

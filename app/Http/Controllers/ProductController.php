@@ -122,9 +122,9 @@ class ProductController extends Controller
         return Inertia::render(
             'Products/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $product
-                )
+            )
         );
     }
 

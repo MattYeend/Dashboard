@@ -45,10 +45,9 @@ class QueryService
      * Get a single invoiceStatus by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         InvoiceStatus $invoiceStatus
-        ): array
-    {
+    ): array {
         $invoiceStatus->loadMissing([
             'creator',
             'updater',

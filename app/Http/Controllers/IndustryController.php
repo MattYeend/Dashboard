@@ -120,9 +120,9 @@ class IndustryController extends Controller
         return Inertia::render(
             'Industries/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $industry
-                )
+            )
         );
     }
 

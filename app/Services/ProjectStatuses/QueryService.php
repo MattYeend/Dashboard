@@ -58,19 +58,18 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         ProjectStatus $projectStatus
-        ): array
-    {
+    ): array {
         $projectStatus->loadMissing(self::RELATIONS);
 
         return array_merge(
             [
                 'projectStatus' => $this->formatterService->format($projectStatus),
                 'canEdit' => $user->can(
-                    'update', 
+                    'update',
                     $projectStatus
-                    ),
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),

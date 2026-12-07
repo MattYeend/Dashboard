@@ -48,10 +48,9 @@ class QueryService
      * Get a single post by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Post $post
-        ): array
-    {
+    ): array {
         $post->loadCount(['likes', 'comments']);
         $post->loadMissing([
             'categories',
@@ -71,9 +70,9 @@ class QueryService
             [
                 'post' => $this->formatterService->format($post),
                 'canEdit' => $user->can(
-                    'update', 
+                    'update',
                     $post
-                    ),
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),

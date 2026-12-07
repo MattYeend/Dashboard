@@ -119,9 +119,9 @@ class PlanController extends Controller
         return Inertia::render(
             'Plans/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $plan
-                )
+            )
         );
     }
 

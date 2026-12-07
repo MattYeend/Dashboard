@@ -120,9 +120,9 @@ class TimesheetStatusController extends Controller
         return Inertia::render(
             'TimesheetStatuses/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $timesheetStatus
-                )
+            )
         );
     }
 

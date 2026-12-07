@@ -117,9 +117,9 @@ class LabelController extends Controller
         return Inertia::render(
             'Labels/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $label
-                )
+            )
         );
     }
 

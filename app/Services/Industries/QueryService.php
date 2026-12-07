@@ -45,10 +45,9 @@ class QueryService
      * Get a single industry by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Industry $industry
-        ): array
-    {
+    ): array {
         $industry->loadMissing([
             'creator',
             'updater',

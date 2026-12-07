@@ -50,10 +50,9 @@ class QueryService
      * @return array<string, mixed>
      */
     public function getById(
-        User $user, 
+        User $user,
         PaymentStatus $paymentStatus
-        ): array
-    {
+    ): array {
         $paymentStatus->loadMissing([
             'creator',
             'updater',

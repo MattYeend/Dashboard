@@ -53,10 +53,9 @@ class QueryService
      * Get a single invoice by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         Invoice $invoice
-        ): array
-    {
+    ): array {
         $invoice->loadMissing([
             'company',
             'contact.addresses',

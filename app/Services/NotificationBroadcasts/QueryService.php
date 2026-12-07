@@ -45,10 +45,9 @@ class QueryService
      * Get a single notification broadcast by ID.
      */
     public function getById(
-        User $user, 
+        User $user,
         NotificationBroadcast $notificationBroadcast
-        ): array
-    {
+    ): array {
         $notificationBroadcast->loadMissing([
             'sender',
             'creator',

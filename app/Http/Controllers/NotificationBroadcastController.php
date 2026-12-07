@@ -116,9 +116,9 @@ class NotificationBroadcastController extends Controller
         return Inertia::render(
             'NotificationBroadcasts/Show',
             $this->query->getById(
-                $request->user(), 
+                $request->user(),
                 $notificationBroadcast
-                )
+            )
         );
     }
 
