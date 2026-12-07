@@ -27,20 +27,21 @@ class TicketPriorityController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated ticket priorities to the TicketPriorities/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', TicketPriority::class);
+        $this->authorize(
+            'viewAny',
+            TicketPriority::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,17 +54,23 @@ class TicketPriorityController extends Controller
             ])
         );
 
-        return Inertia::render('TicketPriorities/Index', $data);
+        return Inertia::render(
+            'TicketPriorities/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new ticket priority.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', TicketPriority::class);
+        $this->authorize(
+            'create',
+            TicketPriority::class
+        );
 
         return Inertia::render('TicketPriorities/Create');
     }
@@ -71,69 +78,86 @@ class TicketPriorityController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreTicketPriorityRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreTicketPriorityRequest.
      */
-    public function store(
-        StoreTicketPriorityRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreTicketPriorityRequest $request): JsonResponse|RedirectResponse
+    {
         $ticketPriority = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($ticketPriority, 201);
         }
 
-        return redirect()->route('ticket-priorities.show', $ticketPriority->id);
+        return redirect()
+            ->route(
+                'ticket-priorities.show',
+                $ticketPriority->id
+            )
+            ->with(
+                'success',
+                'Ticket priority created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single ticketPriority to the TicketPriorities/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         TicketPriority $ticketPriority,
         Request $request
     ): Response {
-        $this->authorize('view', $ticketPriority);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $ticketPriority
         );
 
-        return Inertia::render('TicketPriorities/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $ticketPriority
+            ),
+            ['canEdit' => $request->user()->can('update', $ticketPriority)],
+        );
+
+        return Inertia::render(
+            'TicketPriorities/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing ticket priority.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(TicketPriority $ticketPriority, Request $request): Response
-    {
-        $this->authorize('update', $ticketPriority);
+    public function edit(
+        TicketPriority $ticketPriority,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $ticketPriority
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $ticketPriority
         );
 
-        return Inertia::render('TicketPriorities/Edit', $data);
+        return Inertia::render(
+            'TicketPriorities/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateTicketPriorityRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateTicketPriorityRequest.
      */
     public function update(
         UpdateTicketPriorityRequest $request,
@@ -148,42 +172,53 @@ class TicketPriorityController extends Controller
             return response()->json($ticketPriority);
         }
 
-        return redirect()->route('ticket-priorities.show', $ticketPriority->id);
+        return redirect()
+            ->route(
+                'ticket-priorities.show',
+                $ticketPriority->id
+            )
+            ->with(
+                'success',
+                'Ticket priority updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a ticket priority.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * ticketPriority instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         TicketPriority $ticketPriority
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $ticketPriority);
+        $this->authorize(
+            'delete',
+            $ticketPriority
+        );
 
         $this->management->destroy(
             $ticketPriority,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('ticket-priorities.index');
+        return redirect()
+            ->route('ticket-priorities.index')
+            ->with(
+                'success',
+                'Ticket priority deleted.'
+            );
     }
 
     /**
-     * Restore a soft-deleted ticketPriority.
+     * Restore a soft-deleted ticket priority.
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -191,27 +226,32 @@ class TicketPriorityController extends Controller
     ): JsonResponse|RedirectResponse {
         $ticketPriority = TicketPriority::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $ticketPriority);
+        $this->authorize(
+            'restore',
+            $ticketPriority
+        );
 
         $this->management->restore(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('ticket-priorities.index');
+        return redirect()
+            ->route('ticket-priorities.index')
+            ->with(
+                'success',
+                'Ticket priority restored.'
+            );
     }
 
     /**
-     * Permanently delete a soft-deleted ticketPriority.
+     * Permanently delete a soft-deleted ticket priority.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -219,28 +259,39 @@ class TicketPriorityController extends Controller
     ): JsonResponse|RedirectResponse {
         $ticketPriority = TicketPriority::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $ticketPriority);
+        $this->authorize(
+            'forceDelete',
+            $ticketPriority
+        );
 
         $this->management->forceDelete(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('ticket-priorities.index');
+        return redirect()
+            ->route('ticket-priorities.index')
+            ->with(
+                'success',
+                'Ticket priority permanently deleted.'
+            );
     }
 
     /**
      * Bulk soft-delete multiple ticket priorities.
      *
-     * Authorises each ticket status individually via the 'delete' policy.
+     * Authorises each ticket priority individually via the 'delete' policy.
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', TicketPriority::class);
+        $this->authorize(
+            'bulkDelete',
+            TicketPriority::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -252,17 +303,25 @@ class TicketPriorityController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('ticket-priorities.index');
+        return redirect()
+            ->route('ticket-priorities.index')
+            ->with(
+                'success',
+                count($result['deleted']).' ticket priorities deleted.'
+            );
     }
 
     /**
      * Bulk restore multiple soft-deleted ticket priorities.
      *
-     * Authorises each ticket status individually via the 'restore' policy.
+     * Authorises each ticket priority individually via the 'restore' policy.
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', TicketPriority::class);
+        $this->authorize(
+            'bulkRestore',
+            TicketPriority::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -274,7 +333,12 @@ class TicketPriorityController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('ticket-priorities.index');
+        return redirect()
+            ->route('ticket-priorities.index')
+            ->with(
+                'success',
+                count($result['restored']).' ticket priorities restored.'
+            );
     }
 
     /**
@@ -292,7 +356,10 @@ class TicketPriorityController extends Controller
 
         return redirect()
             ->route('ticket-priorities.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -302,7 +369,10 @@ class TicketPriorityController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', TicketPriority::class);
+        $this->authorize(
+            'export',
+            TicketPriority::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -321,9 +391,18 @@ class TicketPriorityController extends Controller
     public function importPreview(ImportTicketPriorityRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -333,10 +412,30 @@ class TicketPriorityController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', TicketPriority::class);
+        $this->authorize(
+            'import',
+            TicketPriority::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
