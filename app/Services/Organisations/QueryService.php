@@ -18,7 +18,8 @@ class QueryService
         protected readonly SortingService $sortingService,
         protected readonly TrashFilterService $trashFilterService,
         protected readonly FilterService $filterService,
-        protected readonly FormatterService $formatterService
+        protected readonly FormatterService $formatterService,
+        protected readonly PolicyAuthorisationService $authorisation,
     ) {}
 
     /**
@@ -61,7 +62,18 @@ class QueryService
         ]);
 
         return array_merge(
-            ['organisation' => $this->formatterService->format($organisation)],
+            [
+                'organisation' => $this->formatterService->format($organisation),
+                'canEdit' => $user->can('update', $organisation),
+                'can_switch' => $user->can('switch', $organisation),
+                'can_remove_member' => $user->can('removeMember', $organisation),
+                'can_view_billing' => $user->can('viewBilling', $organisation),
+                'can_invite' => $user->can('invite', $organisation),
+                'assignable_roles' => $this->authorisation->assignableRolesFor(
+                    $user,
+                    $organisation
+                ),
+            ],
             ['members' => $this->formatterService->formatMembers($organisation)],
             $this->getPermissions($user),
             $this->baseData(),

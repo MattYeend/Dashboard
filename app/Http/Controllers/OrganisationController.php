@@ -16,7 +16,6 @@ use App\Models\OrganisationDataExport;
 use App\Models\User;
 use App\Services\Organisations\InvitationService;
 use App\Services\Organisations\ManagementService;
-use App\Services\Organisations\PolicyAuthorisationService;
 use App\Services\Organisations\QueryService;
 use App\Services\Plans\FormatterService;
 use App\Services\Plans\SeatCalculatorService;
@@ -41,7 +40,6 @@ class OrganisationController extends Controller
         protected readonly InvitationService $invitations,
         protected readonly SeatCalculatorService $seatCalculator,
         protected readonly FormatterService $formatter,
-        protected readonly PolicyAuthorisationService $authorisation,
     ) {}
 
     /**
@@ -127,27 +125,12 @@ class OrganisationController extends Controller
             $organisation
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $organisation
-            ),
-            [
-                'canEdit' => $request->user()->can('update', $organisation),
-                'can_switch' => $request->user()->can('switch', $organisation),
-                'can_remove_member' => $request->user()->can('removeMember', $organisation),
-                'can_view_billing' => $request->user()->can('viewBilling', $organisation),
-                'can_invite' => $request->user()->can('invite', $organisation),
-                'assignable_roles' => $this->authorisation->assignableRolesFor(
-                    $request->user(),
-                    $organisation
-                ),
-            ],
-        );
-
         return Inertia::render(
             'Organisations/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $organisation
+                )
         );
     }
 
