@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single plan by ID.
      */
-    public function getById(User $user, Plan $plan): array
+    public function getById(
+        User $user, 
+        Plan $plan
+        ): array
     {
         $plan->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['plan' => $this->formatterService->format($plan)],
+            [
+                'plan' => $this->formatterService->format($plan),
+                'canEdit' => $user->can('update', $plan),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

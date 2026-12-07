@@ -116,17 +116,12 @@ class PlanController extends Controller
             $plan
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $plan
-            ),
-            ['canEdit' => $request->user()->can('update', $plan)],
-        );
-
         return Inertia::render(
             'Plans/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $plan
+                )
         );
     }
 
