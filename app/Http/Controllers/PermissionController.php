@@ -115,17 +115,12 @@ class PermissionController extends Controller
             $permission
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $permission
-            ),
-            ['canEdit' => $request->user()->can('update', $permission)],
-        );
-
         return Inertia::render(
             'Permissions/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $permission
+                )
         );
     }
 

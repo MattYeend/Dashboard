@@ -50,7 +50,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, Permission $permission): array
+    public function getById(
+        User $user, 
+        Permission $permission
+        ): array
     {
         $permission->loadMissing([
             'roles',
@@ -61,7 +64,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['permission' => $this->formatterService->format($permission)],
+            [
+                'permission' => $this->formatterService->format($permission),
+                'canEdit' => $user->can('update', $permission),
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),
