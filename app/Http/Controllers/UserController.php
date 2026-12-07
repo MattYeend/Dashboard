@@ -531,7 +531,7 @@ class UserController extends Controller
                 $request->input('token'),
                 $request->user()->id
             );
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
             ], 422);
