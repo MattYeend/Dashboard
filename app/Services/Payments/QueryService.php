@@ -66,8 +66,8 @@ class QueryService
         Payment $payment
     ): array {
         $payment->loadMissing([
-            'refunds.status', '
-            refunds.creator',
+            'refunds.status',
+            'refunds.creator',
         ]);
 
         return array_merge(
@@ -77,7 +77,10 @@ class QueryService
                     ->map(fn (Payment $refund): array => $this->formatterService->format($refund, $user))
                     ->values()
                     ->all(),
-                'canEdit' => $user->can('update', $payment),
+                'canEdit' => $user->can(
+                    'update',
+                    $payment
+                ),
             ],
             $this->getFormData(),
             $this->getPermissions($user),
