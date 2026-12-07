@@ -46,7 +46,11 @@ class QueryService
     /**
      * Get a single pipeline stage by ID, scoped to a pipeline.
      */
-    public function getById(User $user, Pipeline $pipeline, PipelineStage $stage): array
+    public function getById(
+        User $user, 
+        Pipeline $pipeline, 
+        PipelineStage $stage
+        ): array
     {
         $stage->loadMissing([
             'pipeline',
@@ -63,6 +67,10 @@ class QueryService
                     'id' => $pipeline->id,
                     'title' => $pipeline->title,
                 ],
+                'canEdit' => $user->can(
+                    'update', 
+                    $stage
+                    ),
             ],
             $this->getPermissions($user),
             $this->baseData(),

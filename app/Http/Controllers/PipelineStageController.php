@@ -138,18 +138,13 @@ class PipelineStageController extends Controller
             $stage
         );
 
-        $data = array_merge(
+        return Inertia::render(
+            'PipelineStages/Show',
             $this->query->getById(
                 $request->user(),
                 $pipeline,
                 $stage
-            ),
-            ['canEdit' => $request->user()->can('update', $stage)],
-        );
-
-        return Inertia::render(
-            'PipelineStages/Show',
-            $data
+            )
         );
     }
 
