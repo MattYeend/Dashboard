@@ -34,13 +34,14 @@ class TagController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated tags to the Tags/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Tag::class);
+        $this->authorize(
+            'viewAny',
+            Tag::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,7 +54,10 @@ class TagController extends Controller
             ])
         );
 
-        return Inertia::render('Tags/Index', $data);
+        return Inertia::render(
+            'Tags/Index',
+            $data
+        );
     }
 
     /**
@@ -63,7 +67,10 @@ class TagController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Tag::class);
+        $this->authorize(
+            'create',
+            Tag::class
+        );
 
         return Inertia::render('Tags/Create');
     }
@@ -71,10 +78,8 @@ class TagController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreTagRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreTagRequest.
      */
     public function store(StoreTagRequest $request): JsonResponse|RedirectResponse
     {
@@ -84,13 +89,19 @@ class TagController extends Controller
             return response()->json($tag, 201);
         }
 
-        return redirect()->route('tags.show', $tag->id);
+        return redirect()
+            ->route(
+                'tags.show',
+                $tag->id
+            )
+            ->with(
+                'success',
+                'Tag created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single tag to the Tags/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -98,14 +109,23 @@ class TagController extends Controller
         Tag $tag,
         Request $request
     ): Response {
-        $this->authorize('view', $tag);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $tag
         );
 
-        return Inertia::render('Tags/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $tag
+            ),
+            ['canEdit' => $request->user()->can('update', $tag)],
+        );
+
+        return Inertia::render(
+            'Tags/Show',
+            $data
+        );
     }
 
     /**
@@ -117,59 +137,81 @@ class TagController extends Controller
         Tag $tag,
         Request $request
     ): Response {
-        $this->authorize('update', $tag);
+        $this->authorize(
+            'update',
+            $tag
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $tag
         );
 
-        return Inertia::render('Tags/Edit', $data);
+        return Inertia::render(
+            'Tags/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateTagRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateTagRequest.
      */
     public function update(
         UpdateTagRequest $request,
         Tag $tag
     ): JsonResponse|RedirectResponse {
-        $tag = $this->management->update($request, $tag);
+        $tag = $this->management->update(
+            $request,
+            $tag
+        );
 
         if ($request->wantsJson()) {
             return response()->json($tag);
         }
 
-        return redirect()->route('tags.show', $tag->id);
+        return redirect()
+            ->route(
+                'tags.show',
+                $tag->id
+            )
+            ->with(
+                'success',
+                'Tag updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a tag.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * tag instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Tag $tag
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $tag);
+        $this->authorize(
+            'delete',
+            $tag
+        );
 
-        $this->management->destroy($tag, $request->user());
+        $this->management->destroy(
+            $tag,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tags.index');
+        return redirect()
+            ->route('tags.index')
+            ->with(
+                'success',
+                'Tag deleted.'
+            );
     }
 
     /**
@@ -177,8 +219,6 @@ class TagController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -186,24 +226,32 @@ class TagController extends Controller
     ): JsonResponse|RedirectResponse {
         $tag = Tag::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $tag);
+        $this->authorize(
+            'restore',
+            $tag
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tags.index');
+        return redirect()
+            ->route('tags.index')
+            ->with(
+                'success',
+                'Tag restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted tag.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -211,15 +259,26 @@ class TagController extends Controller
     ): JsonResponse|RedirectResponse {
         $tag = Tag::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $tag);
+        $this->authorize(
+            'forceDelete',
+            $tag
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tags.index');
+        return redirect()
+            ->route('tags.index')
+            ->with(
+                'success',
+                'Tag permanently deleted.'
+            );
     }
 
     /**
@@ -229,7 +288,10 @@ class TagController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Tag::class);
+        $this->authorize(
+            'bulkDelete',
+            Tag::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -241,7 +303,12 @@ class TagController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tags.index');
+        return redirect()
+            ->route('tags.index')
+            ->with(
+                'success',
+                count($result['deleted']).' tags deleted.'
+            );
     }
 
     /**
@@ -251,7 +318,10 @@ class TagController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Tag::class);
+        $this->authorize(
+            'bulkRestore',
+            Tag::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -263,7 +333,12 @@ class TagController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tags.index');
+        return redirect()
+            ->route('tags.index')
+            ->with(
+                'success',
+                count($result['restored']).' tags restored.'
+            );
     }
 
     /**
@@ -281,7 +356,10 @@ class TagController extends Controller
 
         return redirect()
             ->route('tags.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -291,7 +369,10 @@ class TagController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Tag::class);
+        $this->authorize(
+            'export',
+            Tag::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -310,9 +391,18 @@ class TagController extends Controller
     public function importPreview(ImportTagRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -322,10 +412,30 @@ class TagController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Tag::class);
+        $this->authorize(
+            'import',
+            Tag::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
