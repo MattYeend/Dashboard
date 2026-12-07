@@ -30,8 +30,8 @@ class QuestionController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -43,14 +43,23 @@ class QuestionController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Question::class);
+        $this->authorize(
+            'viewAny',
+            Question::class
+        );
 
         $filters = $this->validatedFilters($request);
 
-        return Inertia::render('Questions/Index', [
-            ...$this->query->getPaginated($request->user(), $filters),
-            'filters' => $filters,
-        ]);
+        return Inertia::render(
+            'Questions/Index',
+            [
+                ...$this->query->getPaginated(
+                    $request->user(),
+                    $filters
+                ),
+                'filters' => $filters,
+            ]
+        );
     }
 
     /**
@@ -60,13 +69,19 @@ class QuestionController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', Question::class);
+        $this->authorize(
+            'create',
+            Question::class
+        );
 
-        return Inertia::render('Questions/Create', $this->query->getFormData());
+        return Inertia::render(
+            'Questions/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
-     * Store a newly created question.
+     * Store a newly created resource in storage.
      *
      * Validation and authorisation are handled upstream by
      * StoreQuestionRequest.
@@ -79,40 +94,72 @@ class QuestionController extends Controller
             return response()->json($question, 201);
         }
 
-        return to_route('questions.show', $question)
-            ->with('success', 'Question created.');
+        return redirect()
+            ->route(
+                'questions.show',
+                $question->id
+            )
+            ->with(
+                'success',
+                'Question created.'
+            );
     }
 
     /**
-     * Display the specified question.
+     * Display the specified resource.
      *
      * Authorises via the 'view' policy before rendering.
      */
-    public function show(Question $question, Request $request): Response
-    {
-        $this->authorize('view', $question);
+    public function show(
+        Question $question,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'view',
+            $question
+        );
 
-        $data = $this->query->getById($request->user(), $question);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $question
+            ),
+            ['canEdit' => $request->user()->can('update', $question)],
+        );
 
-        return Inertia::render('Questions/Show', $data);
+        return Inertia::render(
+            'Questions/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified question.
+     * Show the form for editing an existing question.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(Question $question, Request $request): Response
-    {
-        $this->authorize('update', $question);
+    public function edit(
+        Question $question,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $question
+        );
 
-        $data = $this->query->getById($request->user(), $question);
+        $data = $this->query->getById(
+            $request->user(),
+            $question
+        );
 
-        return Inertia::render('Questions/Edit', $data);
+        return Inertia::render(
+            'Questions/Edit',
+            $data
+        );
     }
 
     /**
-     * Update the specified question.
+     * Update the specified resource in storage.
      *
      * Validation and authorisation are handled upstream by
      * UpdateQuestionRequest.
@@ -121,33 +168,55 @@ class QuestionController extends Controller
         UpdateQuestionRequest $request,
         Question $question
     ): JsonResponse|RedirectResponse {
-        $question = $this->management->update($request, $question);
+        $question = $this->management->update(
+            $request,
+            $question
+        );
 
         if ($request->wantsJson()) {
             return response()->json($question);
         }
 
-        return to_route('questions.show', $question)
-            ->with('success', 'Question updated.');
+        return redirect()
+            ->route(
+                'questions.show',
+                $question->id
+            )
+            ->with(
+                'success',
+                'Question updated.'
+            );
     }
 
     /**
-     * Soft delete the specified question.
+     * Soft delete a question.
      *
      * Authorises via the 'delete' policy before proceeding.
      */
-    public function destroy(Request $request, Question $question): JsonResponse|RedirectResponse
-    {
-        $this->authorize('delete', $question);
+    public function destroy(
+        Request $request,
+        Question $question
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'delete',
+            $question
+        );
 
-        $this->management->destroy($question, $request->user());
+        $this->management->destroy(
+            $question,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return to_route('questions.index')
-            ->with('success', 'Question deleted.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'Question deleted.'
+            );
     }
 
     /**
@@ -155,53 +224,82 @@ class QuestionController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
-    public function restore(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $question = Question::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $question);
+        $this->authorize(
+            'restore',
+            $question
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return to_route('questions.show', $id)
-            ->with('success', 'Question restored.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'Question restored.'
+            );
     }
 
     /**
-     * Permanently delete a question.
+     * Permanently delete a soft-deleted question.
      *
-     * Authorises via the 'forceDelete' policy before proceeding. Domain
-     * rule violations raised by the service are surfaced as an error.
+     * Only records that are already soft-deleted can be force deleted.
+     * Domain rule violations raised by the service are surfaced as an
+     * error rather than a server failure.
      */
-    public function forceDelete(int $id, Request $request): JsonResponse|RedirectResponse
-    {
-        $question = Question::withTrashed()->findOrFail($id);
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $question = Question::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $question);
+        $this->authorize(
+            'forceDelete',
+            $question
+        );
 
         try {
-            $this->management->forceDelete($id, $request->user());
+            $this->management->forceDelete(
+                $id,
+                $request->user()
+            );
         } catch (DomainException $exception) {
             if ($request->wantsJson()) {
-                return response()->json(['message' => $exception->getMessage()], 422);
+                return response()->json([
+                    'message' => $exception->getMessage(),
+                ], 422);
             }
 
-            return back()->with('error', $exception->getMessage());
+            return back()
+                ->with(
+                    'error',
+                    $exception->getMessage()
+                );
         }
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return to_route('questions.index')
-            ->with('success', 'Question permanently deleted.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                'Question permanently deleted.'
+            );
     }
 
     /**
@@ -211,7 +309,10 @@ class QuestionController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Question::class);
+        $this->authorize(
+            'bulkDelete',
+            Question::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -223,7 +324,12 @@ class QuestionController extends Controller
             return response()->json($result);
         }
 
-        return back()->with('success', count($result['deleted']).' question(s) deleted.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                count($result['deleted']).' questions deleted.'
+            );
     }
 
     /**
@@ -233,7 +339,10 @@ class QuestionController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Question::class);
+        $this->authorize(
+            'bulkRestore',
+            Question::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -245,7 +354,34 @@ class QuestionController extends Controller
             return response()->json($result);
         }
 
-        return back()->with('success', count($result['restored']).' question(s) restored.');
+        return redirect()
+            ->route('questions.index')
+            ->with(
+                'success',
+                count($result['restored']).' questions restored.'
+            );
+    }
+
+    /**
+     * Validate and return the list filters.
+     *
+     * @return array<string, mixed>
+     */
+    private function validatedFilters(Request $request): array
+    {
+        return $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::enum(QuestionType::class)],
+            'questionable_type' => [
+                'nullable',
+                'string',
+                Rule::in(array_keys(config('questions.questionable_types', []))),
+            ],
+            'trashed' => ['nullable', Rule::in(['with', 'only'])],
+            'sort_by' => ['nullable', 'string', 'max:30'],
+            'sort_direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => ['nullable', 'integer', Rule::in([10, 15, 25, 50, 100])],
+        ]);
     }
 
     /**
@@ -262,8 +398,14 @@ class QuestionController extends Controller
         }
 
         return back()
-            ->with('success', "{$result['imported']} question(s) imported.")
-            ->with('import_skipped', $result['skipped']);
+            ->with(
+                'success',
+                "{$result['imported']} question(s) imported."
+            )
+            ->with(
+                'import_skipped',
+                $result['skipped']
+            );
     }
 
     /**
@@ -274,7 +416,10 @@ class QuestionController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', Question::class);
+        $this->authorize(
+            'export',
+            Question::class
+        );
 
         $filters = $this->validatedFilters($request);
 
@@ -294,9 +439,18 @@ class QuestionController extends Controller
     public function importPreview(ImportQuestionRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -306,30 +460,30 @@ class QuestionController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Question::class);
-
-        $request->validate(['token' => ['required', 'uuid']]);
-
-        return response()->json(
-            $this->management->importer()->commit($request->input('token'), $request->user()->id)
+        $this->authorize(
+            'import',
+            Question::class
         );
-    }
 
-    /**
-     * Validate and return the list filters.
-     *
-     * @return array<string, mixed>
-     */
-    private function validatedFilters(Request $request): array
-    {
-        return $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', Rule::enum(QuestionType::class)],
-            'questionable_type' => ['nullable', 'string', Rule::in(array_keys(config('questions.questionable_types', [])))],
-            'trashed' => ['nullable', Rule::in(['with', 'only'])],
-            'sort_by' => ['nullable', 'string', 'max:30'],
-            'sort_direction' => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page' => ['nullable', 'integer', Rule::in([10, 15, 25, 50, 100])],
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
         ]);
+
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
