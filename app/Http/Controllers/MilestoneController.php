@@ -135,18 +135,13 @@ class MilestoneController extends Controller
             $milestone
         );
 
-        $data = array_merge(
+        return Inertia::render(
+            'Milestones/Show',
             $this->query->getById(
                 $request->user(),
                 $project,
                 $milestone
-            ),
-            ['canEdit' => $request->user()->can('update', $milestone)],
-        );
-
-        return Inertia::render(
-            'Milestones/Show',
-            $data
+            )
         );
     }
 
