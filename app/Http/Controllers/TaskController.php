@@ -27,24 +27,25 @@ class TaskController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated tasks to the Tasks/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Task::class);
+        $this->authorize(
+            'viewAny',
+            Task::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
-            request()->only([
+            $request->only([
                 'search',
                 'sort_by',
                 'sort_direction',
@@ -56,66 +57,85 @@ class TaskController extends Controller
             ])
         );
 
-        return Inertia::render('Tasks/Index', $data);
+        return Inertia::render(
+            'Tasks/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new task.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', Task::class);
+        $this->authorize(
+            'create',
+            Task::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Tasks/Create', $data);
+        return Inertia::render(
+            'Tasks/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreTaskRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreTaskRequest.
      */
-    public function store(
-        StoreTaskRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreTaskRequest $request): JsonResponse|RedirectResponse
+    {
         $task = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($task, 201);
         }
 
-        return redirect()->route('tasks.show', $task->id);
+        return redirect()
+            ->route(
+                'tasks.show',
+                $task->id
+            )
+            ->with(
+                'success',
+                'Task created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Passes a single task to the Tasks/Show Inertia page.
-     *
-     * Authorises via the 'view' and 'access' policies before rendering.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         Task $task,
         Request $request
     ): Response {
-        $this->authorize('view', $task);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $task
         );
 
-        return Inertia::render('Tasks/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $task
+            ),
+            ['canEdit' => $request->user()->can('update', $task)],
+        );
+
+        return Inertia::render(
+            'Tasks/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing task.
      *
      * Authorises via the 'update' policy before rendering.
      */
@@ -123,27 +143,30 @@ class TaskController extends Controller
         Task $task,
         Request $request
     ): Response {
-        $this->authorize('update', $task);
+        $this->authorize(
+            'update',
+            $task
+        );
 
         $data = array_merge(
             $this->query->getById(
                 $request->user(),
                 $task
             ),
-            $this->query->getFormData()
+            $this->query->getFormData(),
         );
 
-        return Inertia::render('Tasks/Edit', $data);
+        return Inertia::render(
+            'Tasks/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateTaskRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateTaskRequest.
      */
     public function update(
         UpdateTaskRequest $request,
@@ -158,33 +181,46 @@ class TaskController extends Controller
             return response()->json($task);
         }
 
-        return redirect()->route('tasks.show', $task->id);
+        return redirect()
+            ->route(
+                'tasks.show',
+                $task->id
+            )
+            ->with(
+                'success',
+                'Task updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a task.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * task instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Task $task
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $task);
+        $this->authorize(
+            'delete',
+            $task
+        );
 
         $this->management->destroy(
             $task,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tasks.index');
+        return redirect()
+            ->route('tasks.index')
+            ->with(
+                'success',
+                'Task deleted.'
+            );
     }
 
     /**
@@ -192,8 +228,6 @@ class TaskController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -201,27 +235,32 @@ class TaskController extends Controller
     ): JsonResponse|RedirectResponse {
         $task = Task::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $task);
+        $this->authorize(
+            'restore',
+            $task
+        );
 
         $this->management->restore(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tasks.index');
+        return redirect()
+            ->route('tasks.index')
+            ->with(
+                'success',
+                'Task restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted task.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -229,18 +268,26 @@ class TaskController extends Controller
     ): JsonResponse|RedirectResponse {
         $task = Task::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $task);
+        $this->authorize(
+            'forceDelete',
+            $task
+        );
 
         $this->management->forceDelete(
             $id,
             $request->user()
         );
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tasks.index');
+        return redirect()
+            ->route('tasks.index')
+            ->with(
+                'success',
+                'Task permanently deleted.'
+            );
     }
 
     /**
@@ -250,7 +297,10 @@ class TaskController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Task::class);
+        $this->authorize(
+            'bulkDelete',
+            Task::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -262,7 +312,12 @@ class TaskController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tasks.index');
+        return redirect()
+            ->route('tasks.index')
+            ->with(
+                'success',
+                count($result['deleted']).' tasks deleted.'
+            );
     }
 
     /**
@@ -272,7 +327,10 @@ class TaskController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Task::class);
+        $this->authorize(
+            'bulkRestore',
+            Task::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -284,7 +342,12 @@ class TaskController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tasks.index');
+        return redirect()
+            ->route('tasks.index')
+            ->with(
+                'success',
+                count($result['restored']).' tasks restored.'
+            );
     }
 
     /**
@@ -302,7 +365,10 @@ class TaskController extends Controller
 
         return redirect()
             ->route('tasks.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -312,7 +378,10 @@ class TaskController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Task::class);
+        $this->authorize(
+            'export',
+            Task::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -334,9 +403,18 @@ class TaskController extends Controller
     public function importPreview(ImportTaskRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -346,10 +424,30 @@ class TaskController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Task::class);
+        $this->authorize(
+            'import',
+            Task::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
