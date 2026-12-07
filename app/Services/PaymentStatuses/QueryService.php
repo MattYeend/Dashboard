@@ -49,7 +49,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, PaymentStatus $paymentStatus): array
+    public function getById(
+        User $user, 
+        PaymentStatus $paymentStatus
+        ): array
     {
         $paymentStatus->loadMissing([
             'creator',
@@ -59,7 +62,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['paymentStatus' => $this->formatterService->format($paymentStatus)],
+            [
+                'paymentStatus' => $this->formatterService->format($paymentStatus),
+                'canEdit' => $user->can('update', $paymentStatus),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

@@ -114,17 +114,12 @@ class PaymentStatusController extends Controller
             $paymentStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $paymentStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $paymentStatus)],
-        );
-
         return Inertia::render(
             'PaymentStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $paymentStatus
+                )
         );
     }
 
