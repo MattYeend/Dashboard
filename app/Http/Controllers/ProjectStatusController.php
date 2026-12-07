@@ -117,17 +117,12 @@ class ProjectStatusController extends Controller
             $projectStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $projectStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $projectStatus)],
-        );
-
         return Inertia::render(
             'ProjectStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $projectStatus
+                )
         );
     }
 
