@@ -119,24 +119,12 @@ class OrderController extends Controller
             $order
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $order
-            ),
-            [
-                'canEdit' => $request->user()->can('update', $order),
-                'activity_permissions_meta' => [
-                    'can_create' => $request->user()->can('create', Activity::class),
-                    'can_export' => app(ActivityPolicyAuthorisationService::class)
-                        ->canExport($request->user(), $order->id),
-                ],
-            ],
-        );
-
         return Inertia::render(
             'Orders/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $order
+                )
         );
     }
 

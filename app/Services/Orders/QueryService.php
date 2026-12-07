@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Orders;
 
+use App\Models\Activity;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\TrashFilterService;
+use App\Services\Activities\PolicyAuthorisationService as ActivityPolicyAuthorisationService;
 use Illuminate\Database\Eloquent\Builder;
 
 class QueryService
@@ -22,6 +24,7 @@ class QueryService
         protected readonly FilterService $filterService,
         protected readonly FormatterService $formatterService,
         protected readonly OrderableTypeRegistryService $registry,
+        protected readonly ActivityPolicyAuthorisationService $activityPolicy,
     ) {}
 
     /**
@@ -60,7 +63,14 @@ class QueryService
         ]);
 
         return array_merge(
-            ['order' => $this->formatterService->format($order)],
+            [
+                'order' => $this->formatterService->format($order),
+                'canEdit' => $user->can('update', $order),
+                'activity_permissions_meta' => [
+                    'can_create' => $user->can('create', Activity::class),
+                    'can_export' => $this->activityPolicy->canExport($user, $order->id),
+                ],
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),
