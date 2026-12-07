@@ -13,9 +13,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class StripeWebhookController extends CashierWebhookController
 {
+    /**
+     * Inject the required services into the controller.
+     *
+     * The parent constructor registers Cashier's webhook signature
+     * middleware, so it must always be called.
+     */
     public function __construct(
-        protected StripeSyncService $stripeSyncService,
-        protected DunningService $dunningService,
+        protected readonly StripeSyncService $stripeSyncService,
+        protected readonly DunningService $dunningService,
     ) {
         parent::__construct();
     }
@@ -25,6 +31,8 @@ class StripeWebhookController extends CashierWebhookController
      *
      * Backfills the local plan_id on the newly created subscription row,
      * since Cashier's own handler has no knowledge of the local Plan model.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handleCustomerSubscriptionCreated(array $payload): Response
     {
@@ -38,8 +46,10 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Handle a Stripe 'customer.subscription.updated' webhook event.
      *
-     * Keeps plan_id in sync when a subscription is swapped to a
-     * different price (e.g. an upgrade or downgrade).
+     * Keeps plan_id in sync when a subscription is swapped to a different
+     * price, for example an upgrade or downgrade.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handleCustomerSubscriptionUpdated(array $payload): Response
     {
@@ -53,8 +63,10 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Handle a Stripe 'price.updated' webhook event.
      *
-     * Keeps the local Plan's price in sync whenever the price is
-     * changed on the Stripe dashboard, rather than only locally.
+     * Keeps the local Plan's price in sync whenever the price is changed on
+     * the Stripe dashboard, rather than only locally.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handlePriceUpdated(array $payload): Response
     {
@@ -68,6 +80,8 @@ class StripeWebhookController extends CashierWebhookController
      *
      * Keeps the local Plan's active status in sync whenever the product is
      * changed on the Stripe dashboard, rather than only locally.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handleProductUpdated(array $payload): Response
     {
@@ -79,8 +93,10 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Handle a Stripe 'invoice.payment_failed' webhook event.
      *
-     * Hands off to DunningService to flag the local subscription as
-     * past due, notify the user, and schedule a reminder.
+     * Hands off to DunningService to flag the local subscription as past
+     * due, notify the user and schedule a reminder.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handleInvoicePaymentFailed(array $payload): Response
     {
@@ -96,8 +112,10 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Handle a Stripe 'invoice.payment_succeeded' webhook event.
      *
-     * Hands off to DunningService to clear any past-due flag and notify
-     * the user their payment has recovered.
+     * Hands off to DunningService to clear any past-due flag and notify the
+     * user that their payment has recovered.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function handleInvoicePaymentSucceeded(array $payload): Response
     {
@@ -113,6 +131,8 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Resolve the local Subscription matching a Stripe invoice payload's
      * subscription ID, if any.
+     *
+     * @param  array<string, mixed>  $payload
      */
     private function resolveSubscriptionFromInvoice(array $payload): ?Subscription
     {
@@ -128,6 +148,8 @@ class StripeWebhookController extends CashierWebhookController
     /**
      * Sync the local plan_id on a subscription row from a Stripe
      * subscription payload, matching on the subscription's current price.
+     *
+     * @param  array<string, mixed>  $payload
      */
     private function syncSubscriptionPlan(array $payload): void
     {
