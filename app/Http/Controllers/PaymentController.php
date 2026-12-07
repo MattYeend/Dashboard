@@ -124,17 +124,12 @@ class PaymentController extends Controller
             $payment
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $payment
-            ),
-            ['canEdit' => $request->user()->can('update', $payment)],
-        );
-
         return Inertia::render(
             'Payments/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $payment
+                )
         );
     }
 
