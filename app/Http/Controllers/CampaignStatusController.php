@@ -114,17 +114,12 @@ class CampaignStatusController extends Controller
             $campaignStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $campaignStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $campaignStatus)],
-        );
-
         return Inertia::render(
             'CampaignStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $campaignStatus
+                )
         );
     }
 

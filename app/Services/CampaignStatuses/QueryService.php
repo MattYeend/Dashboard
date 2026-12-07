@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single campaignStatus by ID.
      */
-    public function getById(User $user, CampaignStatus $campaignStatus): array
+    public function getById(
+        User $user, 
+        CampaignStatus $campaignStatus
+        ): array
     {
         $campaignStatus->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['campaignStatus' => $this->formatterService->format($campaignStatus)],
+            [
+                'campaignStatus' => $this->formatterService->format($campaignStatus),
+                'canEdit' => $user->can('update', $campaignStatus),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
