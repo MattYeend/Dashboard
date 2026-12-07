@@ -61,7 +61,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['address' => $this->formatterService->format($address)],
+            [
+                'address' => $this->formatterService->format($address),
+                'canEdit' => $user->can('update', $address),
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),

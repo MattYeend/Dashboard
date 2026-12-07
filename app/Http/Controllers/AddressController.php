@@ -117,17 +117,12 @@ class AddressController extends Controller
             $address
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $address
-            ),
-            ['canEdit' => $request->user()->can('update', $address)],
-        );
-
         return Inertia::render(
             'Addresses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $address
+                )
         );
     }
 
