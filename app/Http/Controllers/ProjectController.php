@@ -114,7 +114,8 @@ class ProjectController extends Controller
      *
      * Authorises via the 'view' policy before rendering.
      *
-     * The task list is only included when the user may view tasks, so linking tasks to projects does not widen what a user can see.
+     * The task list is only included when the user may view tasks, so
+     * linking tasks to projects does not widen what a user can see.
      */
     public function show(
         Project $project,
@@ -131,7 +132,6 @@ class ProjectController extends Controller
                 $project
             ),
             [
-                'canEdit' => $request->user()->can('update', $project),
                 'progress' => $this->progress->for($project),
                 'tasks' => $request->user()->can('viewAny', Task::class)
                     ? $project->tasks()
