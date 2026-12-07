@@ -52,7 +52,10 @@ class QueryService
     /**
      * Get a single invoice by ID.
      */
-    public function getById(User $user, Invoice $invoice): array
+    public function getById(
+        User $user, 
+        Invoice $invoice
+        ): array
     {
         $invoice->loadMissing([
             'company',
@@ -72,6 +75,7 @@ class QueryService
                 'payments' => $user->can('viewAny', Payment::class)
                     ? $this->paymentQuery->forInvoice($user, $invoice)
                     : [],
+                'canEdit' => $user->can('update', $invoice),
             ],
             $this->getPermissions($user, $invoice),
             $this->baseData(),

@@ -119,17 +119,12 @@ class InvoiceController extends Controller
             $invoice
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $invoice
-            ),
-            ['canEdit' => $request->user()->can('update', $invoice)],
-        );
-
         return Inertia::render(
             'Invoices/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $invoice
+                )
         );
     }
 
