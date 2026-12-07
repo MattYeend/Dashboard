@@ -117,17 +117,12 @@ class IndustryController extends Controller
             $industry
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $industry
-            ),
-            ['canEdit' => $request->user()->can('update', $industry)],
-        );
-
         return Inertia::render(
             'Industries/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $industry
+                )
         );
     }
 

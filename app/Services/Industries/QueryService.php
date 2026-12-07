@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single industry by ID.
      */
-    public function getById(User $user, Industry $industry): array
+    public function getById(
+        User $user, 
+        Industry $industry
+        ): array
     {
         $industry->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['industry' => $this->formatterService->format($industry)],
+            [
+                'industry' => $this->formatterService->format($industry),
+                'canEdit' => $user->can('update', $industry),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
