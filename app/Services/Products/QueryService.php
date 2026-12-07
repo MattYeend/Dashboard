@@ -49,7 +49,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, Product $product): array
+    public function getById(
+        User $user, 
+        Product $product
+        ): array
     {
         $product->loadMissing([
             'creator',
@@ -59,7 +62,13 @@ class QueryService
         ]);
 
         return array_merge(
-            ['product' => $this->formatterService->format($product)],
+            [
+                'product' => $this->formatterService->format($product),
+                'canEdit' => $user->can(
+                    'update', 
+                    $product
+                    ),
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),

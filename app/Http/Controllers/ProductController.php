@@ -119,17 +119,12 @@ class ProductController extends Controller
             $product
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $product
-            ),
-            ['canEdit' => $request->user()->can('update', $product)],
-        );
-
         return Inertia::render(
             'Products/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $product
+                )
         );
     }
 
