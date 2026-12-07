@@ -118,17 +118,12 @@ class PipelineController extends Controller
             $pipeline
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $pipeline
-            ),
-            ['canEdit' => $request->user()->can('update', $pipeline)],
-        );
-
         return Inertia::render(
             'Pipelines/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $pipeline
+                )
         );
     }
 
