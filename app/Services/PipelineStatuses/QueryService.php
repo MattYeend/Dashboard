@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single pipelineStatus by ID.
      */
-    public function getById(User $user, PipelineStatus $pipelineStatus): array
+    public function getById(
+        User $user, 
+        PipelineStatus $pipelineStatus
+        ): array
     {
         $pipelineStatus->loadMissing([
             'creator',
@@ -54,7 +57,13 @@ class QueryService
         ]);
 
         return array_merge(
-            ['pipelineStatus' => $this->formatterService->format($pipelineStatus)],
+            [
+                'pipelineStatus' => $this->formatterService->format($pipelineStatus),
+                'canEdit' => $user->can(
+                    'update', 
+                    $pipelineStatus
+                    ),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

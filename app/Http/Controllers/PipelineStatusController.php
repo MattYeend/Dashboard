@@ -114,17 +114,12 @@ class PipelineStatusController extends Controller
             $pipelineStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $pipelineStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $pipelineStatus)],
-        );
-
         return Inertia::render(
             'PipelineStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $pipelineStatus
+                )
         );
     }
 
