@@ -28,18 +28,23 @@ class QuoteItemController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
-     * Display a listing of the resource.
+     * Display a listing of the quote's items.
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Quote $quote, Request $request): Response
-    {
-        $this->authorize('viewAny', QuoteItem::class);
+    public function index(
+        Quote $quote,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'viewAny',
+            QuoteItem::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,108 +58,207 @@ class QuoteItemController extends Controller
             ])
         );
 
-        return Inertia::render('QuoteItems/Index', $data);
+        return Inertia::render(
+            'QuoteItems/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for adding an item to the quote.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(Quote $quote): Response
     {
-        $this->authorize('create', QuoteItem::class);
+        $this->authorize(
+            'create',
+            QuoteItem::class
+        );
 
-        return Inertia::render('QuoteItems/Create', $this->query->getFormData($quote));
+        return Inertia::render(
+            'QuoteItems/Create',
+            $this->query->getFormData($quote)
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created quote item.
      *
-     * Validation and authorisation are handled by StoreQuoteItemRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreQuoteItemRequest.
      */
     public function store(
         StoreQuoteItemRequest $request,
         Quote $quote
     ): JsonResponse|RedirectResponse {
-        $item = $this->management->store($request, $quote);
+        $item = $this->management->store(
+            $request,
+            $quote
+        );
 
         if ($request->wantsJson()) {
             return response()->json($item, 201);
         }
 
-        return redirect()->route('quotes.items.show', [$quote->id, $item->id]);
+        return redirect()
+            ->route(
+                'quotes.items.show',
+                [$quote->id, $item->id]
+            )
+            ->with(
+                'success',
+                'Quote item created.'
+            );
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified quote item.
      *
-     * Authorises via the 'view' policy before rendering.
+     * Authorises via the 'view' policy before rendering. The item must
+     * belong to the quote in the URL.
      */
-    public function show(Quote $quote, QuoteItem $quoteItem, Request $request): Response
-    {
-        $this->authorize('view', $quoteItem);
-
-        $data = $this->query->getById($request->user(), $quote, $quoteItem);
-
-        return Inertia::render('QuoteItems/Show', $data);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * Authorises via the 'update' policy before rendering.
-     */
-    public function edit(Quote $quote, QuoteItem $quoteItem, Request $request): Response
-    {
-        $this->authorize('update', $quoteItem);
-
-        $data = array_merge(
-            $this->query->getById($request->user(), $quote, $quoteItem),
-            $this->query->getFormData($quote)
+    public function show(
+        Quote $quote,
+        QuoteItem $quoteItem,
+        Request $request
+    ): Response {
+        $this->assertBelongsToQuote(
+            $quote,
+            $quoteItem
         );
 
-        return Inertia::render('QuoteItems/Edit', $data);
+        $this->authorize(
+            'view',
+            $quoteItem
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $quote,
+                $quoteItem
+            ),
+            ['canEdit' => $request->user()->can('update', $quoteItem)],
+        );
+
+        return Inertia::render(
+            'QuoteItems/Show',
+            $data
+        );
     }
 
     /**
-     * Update the specified resource in storage.
+     * Show the form for editing an existing quote item.
      *
-     * Validation and authorisation are handled by UpdateQuoteItemRequest.
+     * Authorises via the 'update' policy before rendering. The item must
+     * belong to the quote in the URL.
+     */
+    public function edit(
+        Quote $quote,
+        QuoteItem $quoteItem,
+        Request $request
+    ): Response {
+        $this->assertBelongsToQuote(
+            $quote,
+            $quoteItem
+        );
+
+        $this->authorize(
+            'update',
+            $quoteItem
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $quote,
+                $quoteItem
+            ),
+            $this->query->getFormData($quote),
+        );
+
+        return Inertia::render(
+            'QuoteItems/Edit',
+            $data
+        );
+    }
+
+    /**
+     * Update the specified quote item.
+     *
+     * Validation and authorisation are handled upstream by
+     * UpdateQuoteItemRequest. The item must belong to the quote in the URL.
      */
     public function update(
         UpdateQuoteItemRequest $request,
         Quote $quote,
         QuoteItem $quoteItem
     ): JsonResponse|RedirectResponse {
-        $item = $this->management->update($request, $quoteItem);
+        $this->assertBelongsToQuote(
+            $quote,
+            $quoteItem
+        );
+
+        $item = $this->management->update(
+            $request,
+            $quoteItem
+        );
 
         if ($request->wantsJson()) {
             return response()->json($item);
         }
 
-        return redirect()->route('quotes.items.show', [$quote->id, $item->id]);
+        return redirect()
+            ->route(
+                'quotes.items.show',
+                [$quote->id, $item->id]
+            )
+            ->with(
+                'success',
+                'Quote item updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a quote item.
      *
-     * Authorises via the 'delete' policy before proceeding.
+     * Authorises via the 'delete' policy before proceeding. The item must
+     * belong to the quote in the URL.
      */
     public function destroy(
         Request $request,
         Quote $quote,
         QuoteItem $quoteItem
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $quoteItem);
+        $this->assertBelongsToQuote(
+            $quote,
+            $quoteItem
+        );
 
-        $this->management->destroy($quoteItem, $request->user());
+        $this->authorize(
+            'delete',
+            $quoteItem
+        );
+
+        $this->management->destroy(
+            $quoteItem,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quotes.items.index', $quote->id);
+        return redirect()
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'success',
+                'Quote item deleted.'
+            );
     }
 
     /**
@@ -162,6 +266,8 @@ class QuoteItemController extends Controller
      *
      * Route model binding excludes trashed records, so the item is resolved
      * manually through the parent quote.
+     *
+     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         Quote $quote,
@@ -170,19 +276,38 @@ class QuoteItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $item = $quote->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $item);
+        $this->authorize(
+            'restore',
+            $item
+        );
 
-        $this->management->restore($quote, $id, $request->user());
+        $this->management->restore(
+            $quote,
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quotes.items.index', $quote->id);
+        return redirect()
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'success',
+                'Quote item restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted quote item.
+     *
+     * Only records that are already soft-deleted can be force deleted.
+     *
+     * Authorises via the 'forceDelete' policy before proceeding.
      */
     public function forceDelete(
         Quote $quote,
@@ -191,25 +316,45 @@ class QuoteItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $item = $quote->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $item);
+        $this->authorize(
+            'forceDelete',
+            $item
+        );
 
-        $this->management->forceDelete($quote, $id, $request->user());
+        $this->management->forceDelete(
+            $quote,
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quotes.items.index', $quote->id);
+        return redirect()
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'success',
+                'Quote item permanently deleted.'
+            );
     }
 
     /**
-     * Bulk soft-delete quote items. Each item is authorised individually.
+     * Bulk soft-delete multiple quote items.
+     *
+     * Authorises each item individually via the 'delete' policy.
      */
     public function bulkDelete(
         Quote $quote,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkDelete', QuoteItem::class);
+        $this->authorize(
+            'bulkDelete',
+            QuoteItem::class
+        );
 
         $result = $this->management->bulkDelete(
             $quote,
@@ -222,17 +367,30 @@ class QuoteItemController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('quotes.items.index', $quote->id);
+        return redirect()
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'success',
+                count($result['deleted']).' quote items deleted.'
+            );
     }
 
     /**
-     * Bulk restore quote items. Each item is authorised individually.
+     * Bulk restore multiple soft-deleted quote items.
+     *
+     * Authorises each item individually via the 'restore' policy.
      */
     public function bulkRestore(
         Quote $quote,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize('bulkRestore', QuoteItem::class);
+        $this->authorize(
+            'bulkRestore',
+            QuoteItem::class
+        );
 
         $result = $this->management->bulkRestore(
             $quote,
@@ -245,7 +403,15 @@ class QuoteItemController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('quotes.items.index', $quote->id);
+        return redirect()
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'success',
+                count($result['restored']).' quote items restored.'
+            );
     }
 
     /**
@@ -257,15 +423,24 @@ class QuoteItemController extends Controller
         ImportQuoteItemRequest $request,
         Quote $quote
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import($request, $quote);
+        $result = $this->management->import(
+            $request,
+            $quote
+        );
 
         if ($request->wantsJson()) {
             return response()->json($result);
         }
 
         return redirect()
-            ->route('quotes.items.index', $quote->id)
-            ->with('import_result', $result);
+            ->route(
+                'quotes.items.index',
+                $quote->id
+            )
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -277,7 +452,10 @@ class QuoteItemController extends Controller
         Quote $quote,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize('export', [QuoteItem::class, $quote]);
+        $this->authorize(
+            'export',
+            [QuoteItem::class, $quote]
+        );
 
         return $this->management->export(
             $request->only([
@@ -291,26 +469,77 @@ class QuoteItemController extends Controller
     /**
      * Parse and validate an uploaded CSV against the quote, returning a
      * per-row preview without persisting anything.
+     *
+     * Authorisation is handled by ImportQuoteItemRequest::authorize().
      */
-    public function importPreview(ImportQuoteItemRequest $request, Quote $quote): JsonResponse
-    {
+    public function importPreview(
+        ImportQuoteItemRequest $request,
+        Quote $quote
+    ): JsonResponse {
         $importer = $this->management->importer($quote);
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
      * Commit a previously previewed import into the quote.
+     *
+     * Authorises via the 'import' policy before proceeding.
      */
-    public function importCommit(Request $request, Quote $quote): JsonResponse
-    {
-        $this->authorize('import', [QuoteItem::class, $quote]);
+    public function importCommit(
+        Request $request,
+        Quote $quote
+    ): JsonResponse {
+        $this->authorize(
+            'import',
+            [QuoteItem::class, $quote]
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json(
-            $this->management->importer($quote)->commit($request->input('token'), $request->user()->id)
+        try {
+            $result = $this->management->importer($quote)->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
+    }
+
+    /**
+     * Abort with a 404 when the item does not belong to the quote in the URL.
+     *
+     * Guards against reading or changing another quote's item by pairing a
+     * permitted quote ID with a foreign item ID.
+     */
+    private function assertBelongsToQuote(
+        Quote $quote,
+        QuoteItem $quoteItem
+    ): void {
+        abort_unless(
+            $quoteItem->quote_id === $quote->id,
+            404
         );
     }
 }
