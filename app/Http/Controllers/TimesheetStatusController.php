@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response as InertiaResponse;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TimesheetStatusController extends Controller
@@ -27,20 +27,21 @@ class TimesheetStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated timesheet statuses to the TimesheetStatuses/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Request $request): InertiaResponse
+    public function index(Request $request): Response
     {
-        $this->authorize('viewAny', TimesheetStatus::class);
+        $this->authorize(
+            'viewAny',
+            TimesheetStatus::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,91 +54,119 @@ class TimesheetStatusController extends Controller
             ])
         );
 
-        return Inertia::render('TimesheetStatuses/Index', $data);
+        return Inertia::render(
+            'TimesheetStatuses/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new timesheet status.
      *
      * Authorises via the 'create' policy before rendering.
      */
-    public function create(): InertiaResponse
+    public function create(): Response
     {
-        $this->authorize('create', TimesheetStatus::class);
+        $this->authorize(
+            'create',
+            TimesheetStatus::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('TimesheetStatuses/Create', $data);
+        return Inertia::render(
+            'TimesheetStatuses/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreTimesheetStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * StoreTimesheetStatusRequest.
      */
-    public function store(
-        StoreTimesheetStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreTimesheetStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $timesheetStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($timesheetStatus, 201);
         }
 
-        return redirect()->route('timesheet-statuses.show', $timesheetStatus->id);
+        return redirect()
+            ->route(
+                'timesheet-statuses.show',
+                $timesheetStatus->id
+            )
+            ->with(
+                'success',
+                'Timesheet status created.'
+            );
     }
 
     /**
      * Display the specified resource.
      *
-     * Authorises via the 'view' policy before rendering, and tells the page
-     * whether the user may edit or delete this record.
+     * Authorises via the 'view' policy before rendering.
      */
     public function show(
         TimesheetStatus $timesheetStatus,
         Request $request
-    ): InertiaResponse {
-        $this->authorize('view', $timesheetStatus);
-
-        $data = $this->query->getById(
-            $request->user(),
+    ): Response {
+        $this->authorize(
+            'view',
             $timesheetStatus
         );
-
-        return Inertia::render('TimesheetStatuses/Show', array_merge($data, [
-            'canEdit' => $request->user()->can('update', $timesheetStatus),
-            'canDelete' => $request->user()->can('delete', $timesheetStatus),
-        ]));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * Authorises via the 'update' policy before rendering.
-     */
-    public function edit(
-        TimesheetStatus $timesheetStatus,
-        Request $request
-    ): InertiaResponse {
-        $this->authorize('update', $timesheetStatus);
 
         $data = array_merge(
             $this->query->getById(
                 $request->user(),
                 $timesheetStatus
             ),
-            $this->query->getFormData()
+            [
+                'canEdit' => $request->user()->can('update', $timesheetStatus),
+                'canDelete' => $request->user()->can('delete', $timesheetStatus),
+            ],
         );
 
-        return Inertia::render('TimesheetStatuses/Edit', $data);
+        return Inertia::render(
+            'TimesheetStatuses/Show',
+            $data
+        );
+    }
+
+    /**
+     * Show the form for editing an existing timesheet status.
+     *
+     * Authorises via the 'update' policy before rendering.
+     */
+    public function edit(
+        TimesheetStatus $timesheetStatus,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $timesheetStatus
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $timesheetStatus
+            ),
+            $this->query->getFormData(),
+        );
+
+        return Inertia::render(
+            'TimesheetStatuses/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateTimesheetStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
+     * Validation and authorisation are handled upstream by
+     * UpdateTimesheetStatusRequest.
      */
     public function update(
         UpdateTimesheetStatusRequest $request,
@@ -152,20 +181,32 @@ class TimesheetStatusController extends Controller
             return response()->json($timesheetStatus);
         }
 
-        return redirect()->route('timesheet-statuses.show', $timesheetStatus->id);
+        return redirect()
+            ->route(
+                'timesheet-statuses.show',
+                $timesheetStatus->id
+            )
+            ->with(
+                'success',
+                'Timesheet status updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a timesheet status.
      *
-     * Authorises via the 'delete' policy before proceeding. System statuses
-     * are rejected by the policy.
+     * Authorises via the 'delete' policy before proceeding.
+     *
+     * System statuses are refused by the policy.
      */
     public function destroy(
         Request $request,
         TimesheetStatus $timesheetStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $timesheetStatus);
+        $this->authorize(
+            'delete',
+            $timesheetStatus
+        );
 
         $this->management->destroy(
             $timesheetStatus,
@@ -176,7 +217,12 @@ class TimesheetStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('timesheet-statuses.index');
+        return redirect()
+            ->route('timesheet-statuses.index')
+            ->with(
+                'success',
+                'Timesheet status deleted.'
+            );
     }
 
     /**
@@ -184,8 +230,6 @@ class TimesheetStatusController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -193,7 +237,10 @@ class TimesheetStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $timesheetStatus = TimesheetStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $timesheetStatus);
+        $this->authorize(
+            'restore',
+            $timesheetStatus
+        );
 
         $this->management->restore(
             $id,
@@ -204,16 +251,18 @@ class TimesheetStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('timesheet-statuses.index');
+        return redirect()
+            ->route('timesheet-statuses.index')
+            ->with(
+                'success',
+                'Timesheet status restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted timesheet status.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -221,7 +270,10 @@ class TimesheetStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $timesheetStatus = TimesheetStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $timesheetStatus);
+        $this->authorize(
+            'forceDelete',
+            $timesheetStatus
+        );
 
         $this->management->forceDelete(
             $id,
@@ -232,7 +284,12 @@ class TimesheetStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('timesheet-statuses.index');
+        return redirect()
+            ->route('timesheet-statuses.index')
+            ->with(
+                'success',
+                'Timesheet status permanently deleted.'
+            );
     }
 
     /**
@@ -242,7 +299,10 @@ class TimesheetStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', TimesheetStatus::class);
+        $this->authorize(
+            'bulkDelete',
+            TimesheetStatus::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -254,7 +314,12 @@ class TimesheetStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('timesheet-statuses.index');
+        return redirect()
+            ->route('timesheet-statuses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' timesheet statuses deleted.'
+            );
     }
 
     /**
@@ -264,7 +329,10 @@ class TimesheetStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', TimesheetStatus::class);
+        $this->authorize(
+            'bulkRestore',
+            TimesheetStatus::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -276,7 +344,12 @@ class TimesheetStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('timesheet-statuses.index');
+        return redirect()
+            ->route('timesheet-statuses.index')
+            ->with(
+                'success',
+                count($result['restored']).' timesheet statuses restored.'
+            );
     }
 
     /**
@@ -294,7 +367,10 @@ class TimesheetStatusController extends Controller
 
         return redirect()
             ->route('timesheet-statuses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -304,10 +380,16 @@ class TimesheetStatusController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', TimesheetStatus::class);
+        $this->authorize(
+            'export',
+            TimesheetStatus::class
+        );
 
         return $this->management->export(
-            $request->only(['search', 'trashed'])
+            $request->only([
+                'search',
+                'trashed',
+            ])
         );
     }
 
@@ -320,9 +402,18 @@ class TimesheetStatusController extends Controller
     public function importPreview(ImportTimesheetStatusRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -332,10 +423,30 @@ class TimesheetStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', TimesheetStatus::class);
+        $this->authorize(
+            'import',
+            TimesheetStatus::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
