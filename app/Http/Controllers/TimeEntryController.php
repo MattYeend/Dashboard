@@ -18,7 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response as InertiaResponse;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TimeEntryController extends Controller
@@ -49,8 +49,8 @@ class TimeEntryController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -61,259 +61,420 @@ class TimeEntryController extends Controller
      *
      * Authorises via the 'viewAny' policy before returning data.
      */
-    public function index(Request $request): InertiaResponse
+    public function index(Request $request): Response
     {
-        $this->authorize('viewAny', TimeEntry::class);
+        $this->authorize(
+            'viewAny',
+            TimeEntry::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
             $request->only(self::FILTER_KEYS)
         );
 
-        return Inertia::render('TimeEntries/Index', $data);
+        return Inertia::render(
+            'TimeEntries/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new time entry.
      *
      * Authorises via the 'create' policy before rendering.
      */
-    public function create(): InertiaResponse
+    public function create(): Response
     {
-        $this->authorize('create', TimeEntry::class);
+        $this->authorize(
+            'create',
+            TimeEntry::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('TimeEntries/Create', $data);
+        return Inertia::render(
+            'TimeEntries/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created time entry.
      *
-     * Validation is handled upstream by StoreTimeEntryRequest, which also
-     * implicitly authorises the operation via its authorize() method. The
-     * time entry always belongs to the authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreTimeEntryRequest. The time entry always belongs to the
+     * authenticated user.
      */
-    public function store(
-        StoreTimeEntryRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreTimeEntryRequest $request): JsonResponse|RedirectResponse
+    {
         $timeEntry = $this->management->store($request);
 
         if ($request->wantsJson()) {
-            return response()->json(['id' => $timeEntry->id], 201);
+            return response()->json([
+                'id' => $timeEntry->id,
+            ], 201);
         }
 
-        return redirect()->route('time-entries.show', $timeEntry->id);
+        return redirect()
+            ->route(
+                'time-entries.show',
+                $timeEntry->id
+            )
+            ->with(
+                'success',
+                'Time entry created.'
+            );
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified time entry.
      *
-     * Authorises via the 'view' policy before returning data.
+     * Authorises via the 'view' policy before rendering.
      */
-    public function show(Request $request, TimeEntry $timeEntry): InertiaResponse
-    {
-        $this->authorize('view', $timeEntry);
+    public function show(
+        TimeEntry $timeEntry,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'view',
+            $timeEntry
+        );
 
-        $data = $this->query->getById($request->user(), $timeEntry);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $timeEntry
+            ),
+            ['canEdit' => $request->user()->can('update', $timeEntry)],
+        );
 
-        return Inertia::render('TimeEntries/Show', $data);
+        return Inertia::render(
+            'TimeEntries/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing time entry.
      *
      * Authorises via the 'update' policy, so the form is not offered for an
      * entry whose timesheet is submitted or approved.
      */
-    public function edit(Request $request, TimeEntry $timeEntry): InertiaResponse
-    {
-        $this->authorize('update', $timeEntry);
+    public function edit(
+        TimeEntry $timeEntry,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $timeEntry
+        );
 
         $data = array_merge(
-            $this->query->getById($request->user(), $timeEntry),
+            $this->query->getById(
+                $request->user(),
+                $timeEntry
+            ),
             $this->query->getFormData(),
         );
 
-        return Inertia::render('TimeEntries/Edit', $data);
+        return Inertia::render(
+            'TimeEntries/Edit',
+            $data
+        );
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified time entry.
      *
-     * Validation and authorisation are handled by UpdateTimeEntryRequest. The
-     * service refuses an entry whose timesheet is locked.
+     * Validation and authorisation are handled upstream by
+     * UpdateTimeEntryRequest. The service refuses an entry whose timesheet
+     * is locked.
      */
     public function update(
         UpdateTimeEntryRequest $request,
         TimeEntry $timeEntry
     ): JsonResponse|RedirectResponse {
-        $timeEntry = $this->management->update($request, $timeEntry);
+        $timeEntry = $this->management->update(
+            $request,
+            $timeEntry
+        );
 
         if ($request->wantsJson()) {
-            return response()->json(['id' => $timeEntry->id]);
+            return response()->json([
+                'id' => $timeEntry->id,
+            ]);
         }
 
-        return redirect()->route('time-entries.show', $timeEntry->id);
+        return redirect()
+            ->route(
+                'time-entries.show',
+                $timeEntry->id
+            )
+            ->with(
+                'success',
+                'Time entry updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage (soft delete).
+     * Soft delete a time entry.
      *
-     * Authorises via the 'delete' policy before deleting.
+     * Authorises via the 'delete' policy before proceeding.
      */
-    public function destroy(Request $request, TimeEntry $timeEntry): JsonResponse|RedirectResponse
-    {
-        $this->authorize('delete', $timeEntry);
+    public function destroy(
+        Request $request,
+        TimeEntry $timeEntry
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'delete',
+            $timeEntry
+        );
 
-        $this->management->destroy($timeEntry, $request->user());
+        $this->management->destroy(
+            $timeEntry,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
-            return response()->json(['deleted' => true]);
+            return response()->json([
+                'deleted' => true,
+            ]);
         }
 
-        return redirect()->route('time-entries.index');
+        return redirect()
+            ->route('time-entries.index')
+            ->with(
+                'success',
+                'Time entry deleted.'
+            );
     }
 
     /**
-     * Restore a soft-deleted resource.
+     * Restore a soft-deleted time entry.
      *
-     * Authorises via the 'restore' policy before restoring.
+     * Resolves the trashed model manually since route model binding
+     * excludes soft-deleted records by default.
+     *
+     * Authorises via the 'restore' policy before proceeding.
      */
-    public function restore(Request $request, int $id): JsonResponse|RedirectResponse
-    {
-        $this->authorize('restore', TimeEntry::withTrashed()->findOrFail($id));
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $timeEntry = TimeEntry::onlyTrashed()->findOrFail($id);
 
-        $timeEntry = $this->management->restore($id, $request->user());
+        $this->authorize(
+            'restore',
+            $timeEntry
+        );
+
+        $timeEntry = $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
-            return response()->json(['id' => $timeEntry->id]);
+            return response()->json([
+                'id' => $timeEntry->id,
+            ]);
         }
 
-        return redirect()->route('time-entries.show', $timeEntry->id);
+        return redirect()
+            ->route(
+                'time-entries.show',
+                $timeEntry->id
+            )
+            ->with(
+                'success',
+                'Time entry restored.'
+            );
     }
 
     /**
-     * Permanently delete a soft-deleted resource.
+     * Permanently delete a soft-deleted time entry.
      *
-     * Authorises via the 'forceDelete' policy before deleting.
+     * Only records that are already soft-deleted can be force deleted.
+     *
+     * Authorises via the 'forceDelete' policy before proceeding.
      */
-    public function forceDelete(Request $request, int $id): JsonResponse|RedirectResponse
-    {
-        $this->authorize('forceDelete', TimeEntry::withTrashed()->findOrFail($id));
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
+        $timeEntry = TimeEntry::onlyTrashed()->findOrFail($id);
 
-        $this->management->forceDelete($id, $request->user());
+        $this->authorize(
+            'forceDelete',
+            $timeEntry
+        );
+
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
-            return response()->json(['deleted' => true]);
+            return response()->json([
+                'deleted' => true,
+            ]);
         }
 
-        return redirect()->route('time-entries.index');
+        return redirect()
+            ->route('time-entries.index')
+            ->with(
+                'success',
+                'Time entry permanently deleted.'
+            );
     }
 
     /**
-     * Soft delete several resources at once.
+     * Bulk soft-delete multiple time entries.
      *
-     * Each row is authorised individually. Entries whose timesheet does not
-     * allow deletion are skipped.
+     * Authorises each entry individually via the 'delete' policy. Entries
+     * whose timesheet does not allow deletion are skipped.
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', TimeEntry::class);
+        $this->authorize(
+            'bulkDelete',
+            TimeEntry::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
             $request->user(),
-            fn (TimeEntry $timeEntry) => $this->authorize('delete', $timeEntry),
+            fn (TimeEntry $timeEntry) => $this->authorize('delete', $timeEntry)
         );
 
         if ($request->wantsJson()) {
             return response()->json($result);
         }
 
-        return redirect()->route('time-entries.index');
+        return redirect()
+            ->route('time-entries.index')
+            ->with(
+                'success',
+                count($result['deleted']).' time entries deleted.'
+            );
     }
 
     /**
-     * Restore several soft-deleted resources at once.
+     * Bulk restore multiple soft-deleted time entries.
      *
-     * Each row is authorised individually.
+     * Authorises each entry individually via the 'restore' policy.
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', TimeEntry::class);
+        $this->authorize(
+            'bulkRestore',
+            TimeEntry::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
             $request->user(),
-            fn (TimeEntry $timeEntry) => $this->authorize('restore', $timeEntry),
+            fn (TimeEntry $timeEntry) => $this->authorize('restore', $timeEntry)
         );
 
         if ($request->wantsJson()) {
             return response()->json($result);
         }
 
-        return redirect()->route('time-entries.index');
+        return redirect()
+            ->route('time-entries.index')
+            ->with(
+                'success',
+                count($result['restored']).' time entries restored.'
+            );
     }
 
     /**
      * Search the work items the user can log time against.
      *
-     * Authorisation and validation are handled by TimeableOptionsRequest.
+     * Validation and authorisation are handled upstream by
+     * TimeableOptionsRequest.
      */
     public function timeableOptions(
         TimeableOptionsRequest $request,
         TimeableSearchService $search
     ): JsonResponse {
-        return response()->json($search->search(
-            $request->validated('type'),
-            $request->validated('search'),
-            $request->user(),
-        ));
+        return response()->json(
+            $search->search(
+                $request->validated('type'),
+                $request->validated('search'),
+                $request->user()
+            )
+        );
     }
 
     /**
-     * Upload a CSV and return a preview of what the import would do.
+     * Parse and validate an uploaded CSV, returning a per-row preview
+     * without persisting anything.
      *
-     * Authorisation and file validation are handled by ImportTimeEntryRequest.
+     * Authorisation is handled by ImportTimeEntryRequest::authorize().
      */
     public function importPreview(ImportTimeEntryRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
         return response()->json([
             'token' => $token,
-            ...$importer->preview($token, $request->user()->id),
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
         ]);
     }
 
     /**
-     * Commit a previously previewed import.
+     * Commit a previously previewed import, persisting valid rows only.
+     *
+     * Authorises via the 'import' policy before proceeding.
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', TimeEntry::class);
+        $this->authorize(
+            'import',
+            TimeEntry::class
+        );
 
-        $validated = $request->validate([
-            'token' => ['required', 'string', 'max:100'],
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit($validated['token'], $request->user()->id)
-        );
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 
     /**
      * Export the time entries the user can see as a CSV download.
      *
-     * Authorises via the 'export' policy. The export is scoped to the
-     * authenticated user's visible entries.
+     * Authorises via the 'export' policy before proceeding. The export is
+     * scoped to the authenticated user's visible entries.
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', TimeEntry::class);
+        $this->authorize(
+            'export',
+            TimeEntry::class
+        );
 
         return $this->management->export(
             $request->user(),
