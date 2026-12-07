@@ -114,17 +114,12 @@ class LabelController extends Controller
             $label
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $label
-            ),
-            ['canEdit' => $request->user()->can('update', $label)],
-        );
-
         return Inertia::render(
             'Labels/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $label
+                )
         );
     }
 

@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single label by ID.
      */
-    public function getById(User $user, Label $label): array
+    public function getById(
+        User $user, 
+        Label $label
+        ): array
     {
         $label->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['label' => $this->formatterService->format($label)],
+            [
+                'label' => $this->formatterService->format($label),
+                'canEdit' => $user->can('update', $label),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );
