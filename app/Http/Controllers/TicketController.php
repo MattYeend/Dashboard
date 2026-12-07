@@ -27,20 +27,21 @@ class TicketController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated tickets to the Tickets/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Ticket::class);
+        $this->authorize(
+            'viewAny',
+            Ticket::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -59,47 +60,57 @@ class TicketController extends Controller
             ])
         );
 
-        return Inertia::render('Tickets/Index', $data);
+        return Inertia::render(
+            'Tickets/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new ticket.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', Ticket::class);
+        $this->authorize(
+            'create',
+            Ticket::class
+        );
 
-        $data = $this->query->getFormData();
-
-        return Inertia::render('Tickets/Create', $data);
+        return Inertia::render(
+            'Tickets/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreTicketRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreTicketRequest.
      */
-    public function store(
-        StoreTicketRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreTicketRequest $request): JsonResponse|RedirectResponse
+    {
         $ticket = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($ticket, 201);
         }
 
-        return redirect()->route('tickets.show', $ticket->id);
+        return redirect()
+            ->route(
+                'tickets.show',
+                $ticket->id
+            )
+            ->with(
+                'success',
+                'Ticket created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single ticket to the Tickets/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -107,44 +118,58 @@ class TicketController extends Controller
         Ticket $ticket,
         Request $request
     ): Response {
-        $this->authorize('view', $ticket);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $ticket
         );
-
-        return Inertia::render('Tickets/Show', $data);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * Authorises via the 'update' policy before rendering.
-     */
-    public function edit(Ticket $ticket, Request $request): Response
-    {
-        $this->authorize('update', $ticket);
 
         $data = array_merge(
             $this->query->getById(
                 $request->user(),
                 $ticket
             ),
-            $this->query->getFormData()
+            ['canEdit' => $request->user()->can('update', $ticket)],
         );
 
-        return Inertia::render('Tickets/Edit', $data);
+        return Inertia::render(
+            'Tickets/Show',
+            $data
+        );
+    }
+
+    /**
+     * Show the form for editing an existing ticket.
+     *
+     * Authorises via the 'update' policy before rendering.
+     */
+    public function edit(
+        Ticket $ticket,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $ticket
+        );
+
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $ticket
+            ),
+            $this->query->getFormData(),
+        );
+
+        return Inertia::render(
+            'Tickets/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateTicketRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateTicketRequest.
      */
     public function update(
         UpdateTicketRequest $request,
@@ -159,62 +184,30 @@ class TicketController extends Controller
             return response()->json($ticket);
         }
 
-        return redirect()->route('tickets.show', $ticket->id);
+        return redirect()
+            ->route(
+                'tickets.show',
+                $ticket->id
+            )
+            ->with(
+                'success',
+                'Ticket updated.'
+            );
     }
 
     /**
-     * Mark the specified ticket as resolved.
-     *
-     * Authorises via the 'update' policy before proceeding.
-     */
-    public function resolve(
-        Request $request,
-        Ticket $ticket
-    ): JsonResponse|RedirectResponse {
-        $this->authorize('update', $ticket);
-
-        $ticket = $this->management->resolve($ticket, $request->user());
-
-        if ($request->wantsJson()) {
-            return response()->json($ticket);
-        }
-
-        return redirect()->route('tickets.show', $ticket->id);
-    }
-
-    /**
-     * Mark the specified ticket as unresolved.
-     *
-     * Authorises via the 'update' policy before proceeding.
-     */
-    public function unresolve(
-        Request $request,
-        Ticket $ticket
-    ): JsonResponse|RedirectResponse {
-        $this->authorize('update', $ticket);
-
-        $ticket = $this->management->unresolve($ticket, $request->user());
-
-        if ($request->wantsJson()) {
-            return response()->json($ticket);
-        }
-
-        return redirect()->route('tickets.show', $ticket->id);
-    }
-
-    /**
-     * Remove the specified resource from storage.
+     * Soft delete a ticket.
      *
      * Authorises via the 'delete' policy before proceeding.
-     *
-     * The audit log entry is written before the deletion so that the
-     * ticket instance is still fully accessible during logging.
      */
     public function destroy(
         Request $request,
         Ticket $ticket
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $ticket);
+        $this->authorize(
+            'delete',
+            $ticket
+        );
 
         $this->management->destroy(
             $ticket,
@@ -225,7 +218,12 @@ class TicketController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()
+            ->route('tickets.index')
+            ->with(
+                'success',
+                'Ticket deleted.'
+            );
     }
 
     /**
@@ -233,8 +231,6 @@ class TicketController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -242,7 +238,10 @@ class TicketController extends Controller
     ): JsonResponse|RedirectResponse {
         $ticket = Ticket::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $ticket);
+        $this->authorize(
+            'restore',
+            $ticket
+        );
 
         $this->management->restore(
             $id,
@@ -253,16 +252,18 @@ class TicketController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()
+            ->route('tickets.index')
+            ->with(
+                'success',
+                'Ticket restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted ticket.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -270,7 +271,10 @@ class TicketController extends Controller
     ): JsonResponse|RedirectResponse {
         $ticket = Ticket::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $ticket);
+        $this->authorize(
+            'forceDelete',
+            $ticket
+        );
 
         $this->management->forceDelete(
             $id,
@@ -281,7 +285,12 @@ class TicketController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()
+            ->route('tickets.index')
+            ->with(
+                'success',
+                'Ticket permanently deleted.'
+            );
     }
 
     /**
@@ -291,7 +300,10 @@ class TicketController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Ticket::class);
+        $this->authorize(
+            'bulkDelete',
+            Ticket::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -303,7 +315,12 @@ class TicketController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()
+            ->route('tickets.index')
+            ->with(
+                'success',
+                count($result['deleted']).' tickets deleted.'
+            );
     }
 
     /**
@@ -313,7 +330,10 @@ class TicketController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Ticket::class);
+        $this->authorize(
+            'bulkRestore',
+            Ticket::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -325,7 +345,80 @@ class TicketController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()
+            ->route('tickets.index')
+            ->with(
+                'success',
+                count($result['restored']).' tickets restored.'
+            );
+    }
+
+    /**
+     * Mark the specified ticket as resolved.
+     *
+     * Authorises via the 'update' policy before proceeding.
+     */
+    public function resolve(
+        Request $request,
+        Ticket $ticket
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'update',
+            $ticket
+        );
+
+        $ticket = $this->management->resolve(
+            $ticket,
+            $request->user()
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($ticket);
+        }
+
+        return redirect()
+            ->route(
+                'tickets.show',
+                $ticket->id
+            )
+            ->with(
+                'success',
+                'Ticket resolved.'
+            );
+    }
+
+    /**
+     * Mark the specified ticket as unresolved.
+     *
+     * Authorises via the 'update' policy before proceeding.
+     */
+    public function unresolve(
+        Request $request,
+        Ticket $ticket
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'update',
+            $ticket
+        );
+
+        $ticket = $this->management->unresolve(
+            $ticket,
+            $request->user()
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($ticket);
+        }
+
+        return redirect()
+            ->route(
+                'tickets.show',
+                $ticket->id
+            )
+            ->with(
+                'success',
+                'Ticket reopened.'
+            );
     }
 
     /**
@@ -343,7 +436,10 @@ class TicketController extends Controller
 
         return redirect()
             ->route('tickets.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -353,7 +449,10 @@ class TicketController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', Ticket::class);
+        $this->authorize(
+            'export',
+            Ticket::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -372,9 +471,18 @@ class TicketController extends Controller
     public function importPreview(ImportTicketRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -384,10 +492,30 @@ class TicketController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Ticket::class);
+        $this->authorize(
+            'import',
+            Ticket::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
