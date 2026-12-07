@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single orderStatus by ID.
      */
-    public function getById(User $user, OrderStatus $orderStatus): array
+    public function getById(
+        User $user, 
+        OrderStatus $orderStatus
+        ): array
     {
         $orderStatus->loadMissing([
             'creator',
@@ -54,7 +57,10 @@ class QueryService
         ]);
 
         return array_merge(
-            ['orderStatus' => $this->formatterService->format($orderStatus)],
+            [
+                'orderStatus' => $this->formatterService->format($orderStatus),
+                'canEdit' => $user->can('update', $orderStatus),
+            ],
             $this->getPermissions($user),
             $this->baseData(),
         );

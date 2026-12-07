@@ -114,17 +114,12 @@ class OrderStatusController extends Controller
             $orderStatus
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $orderStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $orderStatus)],
-        );
-
         return Inertia::render(
             'OrderStatuses/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $orderStatus
+                )
         );
     }
 
