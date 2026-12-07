@@ -117,17 +117,12 @@ class CategoryController extends Controller
             $category
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $category
-            ),
-            ['canEdit' => $request->user()->can('update', $category)],
-        );
-
         return Inertia::render(
             'Categories/Show',
-            $data
+            $this->query->getById(
+                $request->user(), 
+                $category
+                )
         );
     }
 
