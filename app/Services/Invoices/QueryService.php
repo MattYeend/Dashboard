@@ -72,9 +72,15 @@ class QueryService
             [
                 'invoice' => $this->formatterService->format($invoice),
                 'payments' => $user->can('viewAny', Payment::class)
-                    ? $this->paymentQuery->forInvoice($user, $invoice)
+                    ? $this->paymentQuery->forInvoice(
+                        $user,
+                        $invoice
+                    )
                     : [],
-                'canEdit' => $user->can('update', $invoice),
+                'canEdit' => $user->can(
+                    'update',
+                    $invoice
+                ),
             ],
             $this->getPermissions($user, $invoice),
             $this->baseData(),
@@ -96,7 +102,10 @@ class QueryService
                         ]);
 
                     if ($invoice !== null && $invoice->status_id !== null) {
-                        $query->orWhere('id', $invoice->status_id);
+                        $query->orWhere(
+                            'id',
+                            $invoice->status_id
+                        );
                     }
                 })
                 ->orderBy('title')
@@ -134,9 +143,15 @@ class QueryService
             'restorer',
         ]);
 
-        $query = $this->filterService->applyAll($query, $filters);
+        $query = $this->filterService->applyAll(
+            $query,
+            $filters
+        );
 
-        return $this->applySorting($query, $filters);
+        return $this->applySorting(
+            $query,
+            $filters
+        );
     }
 
     /**
@@ -172,16 +187,30 @@ class QueryService
     /**
      * Get user permissions for the authenticated user.
      */
-    protected function getPermissions(User $user, ?Invoice $invoice = null): array
-    {
+    protected function getPermissions(
+        User $user,
+        ?Invoice $invoice = null
+    ): array {
         $permissions = [
-            'can_create' => $user->can('create', Invoice::class),
-            'can_view_any' => $user->can('viewAny', Invoice::class),
-            'can_export' => $user->can('export', Invoice::class),
+            'can_create' => $user->can(
+                'create',
+                Invoice::class
+            ),
+            'can_view_any' => $user->can(
+                'viewAny',
+                Invoice::class
+            ),
+            'can_export' => $user->can(
+                'export',
+                Invoice::class
+            ),
         ];
 
         if ($invoice !== null) {
-            $permissions['can_record_payment'] = $user->can('create', Payment::class)
+            $permissions['can_record_payment'] = $user->can(
+                'create',
+                Payment::class
+            )
                 && $this->paymentChecker->invoiceAcceptsPayments($invoice);
         }
 

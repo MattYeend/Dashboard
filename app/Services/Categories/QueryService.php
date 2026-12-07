@@ -141,9 +141,18 @@ class QueryService
     {
         return [
             'permissions_meta' => [
-                'can_create' => $user->can('create', Category::class),
-                'can_view_any' => $user->can('viewAny', Category::class),
-                'can_export' => $user->can('export', Category::class),
+                'can_create' => $user->can(
+                    'create',
+                    Category::class
+                ),
+                'can_view_any' => $user->can(
+                    'viewAny',
+                    Category::class
+                ),
+                'can_export' => $user->can(
+                    'export',
+                    Category::class
+                ),
             ],
         ];
     }
@@ -215,12 +224,18 @@ class QueryService
      */
     private function descendantIds(int $id): array
     {
-        $childIds = Category::query()->where('parent_id', $id)->pluck('id')->all();
+        $childIds = Category::query()
+            ->where('parent_id', $id)
+            ->pluck('id')
+            ->all();
 
         $descendants = $childIds;
 
         foreach ($childIds as $childId) {
-            $descendants = [...$descendants, ...$this->descendantIds($childId)];
+            $descendants = [
+                ...$descendants,
+                ...$this->descendantIds($childId),
+            ];
         }
 
         return $descendants;

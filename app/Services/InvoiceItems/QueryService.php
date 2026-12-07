@@ -98,9 +98,15 @@ class QueryService
         ])
             ->getQuery();
 
-        $query = $this->filterService->applyAll($query, $filters);
+        $query = $this->filterService->applyAll(
+            $query,
+            $filters
+        );
 
-        return $this->applySorting($query, $filters);
+        return $this->applySorting(
+            $query,
+            $filters
+        );
     }
 
     /**
@@ -142,9 +148,18 @@ class QueryService
     {
         return [
             'permissions_meta' => [
-                'can_create' => $user->can('create', InvoiceItem::class),
-                'can_view_any' => $user->can('viewAny', InvoiceItem::class),
-                'can_export' => $user->can('export', InvoiceItem::class),
+                'can_create' => $user->can(
+                    'create',
+                    InvoiceItem::class
+                ),
+                'can_view_any' => $user->can(
+                    'viewAny',
+                    InvoiceItem::class
+                ),
+                'can_export' => $user->can(
+                    'export',
+                    InvoiceItem::class
+                ),
             ],
         ];
     }

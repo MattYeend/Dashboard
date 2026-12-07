@@ -58,7 +58,10 @@ class QueryService
         return array_merge(
             [
                 'industry' => $this->formatterService->format($industry),
-                'canEdit' => $user->can('update', $industry),
+                'canEdit' => $user->can(
+                    'update',
+                    $industry
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),
@@ -90,9 +93,15 @@ class QueryService
             'restorer',
         ]);
 
-        $query = $this->filterService->applyAll($query, $filters);
+        $query = $this->filterService->applyAll(
+            $query,
+            $filters
+        );
 
-        return $this->applySorting($query, $filters);
+        return $this->applySorting(
+            $query,
+            $filters
+        );
     }
 
     /**
@@ -132,9 +141,18 @@ class QueryService
     {
         return [
             'permissions_meta' => [
-                'can_create' => $user->can('create', Industry::class),
-                'can_view_any' => $user->can('viewAny', Industry::class),
-                'can_export' => $user->can('export', Industry::class),
+                'can_create' => $user->can(
+                    'create',
+                    Industry::class
+                ),
+                'can_view_any' => $user->can(
+                    'viewAny',
+                    Industry::class
+                ),
+                'can_export' => $user->can(
+                    'export',
+                    Industry::class
+                ),
             ],
         ];
     }

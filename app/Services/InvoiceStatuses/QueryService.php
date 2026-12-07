@@ -58,7 +58,10 @@ class QueryService
         return array_merge(
             [
                 'invoiceStatus' => $this->formatterService->format($invoiceStatus),
-                'canEdit' => $user->can('update', $invoiceStatus),
+                'canEdit' => $user->can(
+                    'update',
+                    $invoiceStatus
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),
