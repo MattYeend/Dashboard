@@ -40,7 +40,10 @@ class QuizController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', Quiz::class);
+        $this->authorize(
+            'viewAny',
+            Quiz::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -56,29 +59,39 @@ class QuizController extends Controller
             ])
         );
 
-        return Inertia::render('Quizzes/Index', $data);
+        return Inertia::render(
+            'Quizzes/Index',
+            $data
+        );
     }
 
     /**
-     * Show the create form.
+     * Show the form for creating a new quiz.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(Request $request): Response
     {
-        $this->authorize('create', Quiz::class);
+        $this->authorize(
+            'create',
+            Quiz::class
+        );
 
-        return Inertia::render('Quizzes/Create', [
-            'courses' => $this->query->courseOptions(),
-            'questionOptions' => $this->query->questionOptions(),
-            'selectedCourseId' => $request->integer('course_id') ?: null,
-        ]);
+        return Inertia::render(
+            'Quizzes/Create',
+            [
+                'courses' => $this->query->courseOptions(),
+                'questionOptions' => $this->query->questionOptions(),
+                'selectedCourseId' => $request->integer('course_id') ?: null,
+            ]
+        );
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreQuizRequest.
+     * Validation and authorisation are handled upstream by
+     * StoreQuizRequest.
      */
     public function store(StoreQuizRequest $request): JsonResponse|RedirectResponse
     {
@@ -89,8 +102,14 @@ class QuizController extends Controller
         }
 
         return redirect()
-            ->route('quizzes.show', $quiz->id)
-            ->with('success', 'Quiz created.');
+            ->route(
+                'quizzes.show',
+                $quiz->id
+            )
+            ->with(
+                'success',
+                'Quiz created.'
+            );
     }
 
     /**
@@ -98,9 +117,14 @@ class QuizController extends Controller
      *
      * Authorises via the 'view' policy before rendering.
      */
-    public function show(Request $request, Quiz $quiz): Response
-    {
-        $this->authorize('view', $quiz);
+    public function show(
+        Request $request,
+        Quiz $quiz
+    ): Response {
+        $this->authorize(
+            'view',
+            $quiz
+        );
 
         $quiz->load([
             'course:id,title',
@@ -112,25 +136,34 @@ class QuizController extends Controller
             'restorer:id,name',
         ]);
 
-        $canEdit = $request->user()->can('update', $quiz);
+        $canEdit = $request->user()->can(
+            'update',
+            $quiz
+        );
 
-        return Inertia::render('Quizzes/Show', [
-            'quiz' => $canEdit
-                ? $this->formatter->format($quiz)
-                : $this->formatter->formatForLearner($quiz),
-            'canEdit' => $canEdit,
-        ]);
+        return Inertia::render(
+            'Quizzes/Show',
+            [
+                'quiz' => $canEdit
+                    ? $this->formatter->format($quiz)
+                    : $this->formatter->formatForLearner($quiz),
+                'canEdit' => $canEdit,
+            ]
+        );
     }
 
     /**
-     * Show the edit form. Only editors can reach it, so answers are only
-     * sent to editors.
+     * Show the form for editing an existing quiz.
      *
-     * Authorises via the 'update' policy before rendering.
+     * Authorises via the 'update' policy before rendering. Only editors can
+     * reach it, so answers are only ever sent to editors.
      */
     public function edit(Quiz $quiz): Response
     {
-        $this->authorize('update', $quiz);
+        $this->authorize(
+            'update',
+            $quiz
+        );
 
         $quiz->load([
             'course:id,title',
@@ -138,32 +171,45 @@ class QuizController extends Controller
             'questions.answers',
         ]);
 
-        return Inertia::render('Quizzes/Edit', [
-            'quiz' => $this->formatter->format($quiz),
-            'courses' => $this->query->courseOptions(),
-            'lessons' => $this->query->lessonOptionsFor($quiz->course_id),
-            'questionOptions' => $this->query->questionOptions(),
-        ]);
+        return Inertia::render(
+            'Quizzes/Edit',
+            [
+                'quiz' => $this->formatter->format($quiz),
+                'courses' => $this->query->courseOptions(),
+                'lessons' => $this->query->lessonOptionsFor($quiz->course_id),
+                'questionOptions' => $this->query->questionOptions(),
+            ]
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation and authorisation are handled upstream by UpdateQuizRequest.
+     * Validation and authorisation are handled upstream by
+     * UpdateQuizRequest.
      */
     public function update(
         UpdateQuizRequest $request,
         Quiz $quiz
     ): JsonResponse|RedirectResponse {
-        $quiz = $this->management->update($request, $quiz);
+        $quiz = $this->management->update(
+            $request,
+            $quiz
+        );
 
         if ($request->wantsJson()) {
             return response()->json($quiz);
         }
 
         return redirect()
-            ->route('quizzes.show', $quiz->id)
-            ->with('success', 'Quiz updated.');
+            ->route(
+                'quizzes.show',
+                $quiz->id
+            )
+            ->with(
+                'success',
+                'Quiz updated.'
+            );
     }
 
     /**
@@ -175,9 +221,15 @@ class QuizController extends Controller
         Request $request,
         Quiz $quiz
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $quiz);
+        $this->authorize(
+            'delete',
+            $quiz
+        );
 
-        $this->management->destroy($quiz, $request->user());
+        $this->management->destroy(
+            $quiz,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -185,7 +237,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('success', 'Quiz deleted.');
+            ->with(
+                'success',
+                'Quiz deleted.'
+            );
     }
 
     /**
@@ -200,9 +255,15 @@ class QuizController extends Controller
     ): JsonResponse|RedirectResponse {
         $quiz = Quiz::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $quiz);
+        $this->authorize(
+            'restore',
+            $quiz
+        );
 
-        $this->management->restore($id, $request->user());
+        $this->management->restore(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -210,7 +271,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('success', 'Quiz restored.');
+            ->with(
+                'success',
+                'Quiz restored.'
+            );
     }
 
     /**
@@ -224,9 +288,15 @@ class QuizController extends Controller
     ): JsonResponse|RedirectResponse {
         $quiz = Quiz::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $quiz);
+        $this->authorize(
+            'forceDelete',
+            $quiz
+        );
 
-        $this->management->forceDelete($id, $request->user());
+        $this->management->forceDelete(
+            $id,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -234,7 +304,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('success', 'Quiz permanently deleted.');
+            ->with(
+                'success',
+                'Quiz permanently deleted.'
+            );
     }
 
     /**
@@ -244,7 +317,10 @@ class QuizController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', Quiz::class);
+        $this->authorize(
+            'bulkDelete',
+            Quiz::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -258,7 +334,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('success', count($result['deleted']).' quizzes deleted.');
+            ->with(
+                'success',
+                count($result['deleted']).' quizzes deleted.'
+            );
     }
 
     /**
@@ -268,7 +347,10 @@ class QuizController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', Quiz::class);
+        $this->authorize(
+            'bulkRestore',
+            Quiz::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -282,7 +364,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('success', count($result['restored']).' quizzes restored.');
+            ->with(
+                'success',
+                count($result['restored']).' quizzes restored.'
+            );
     }
 
     /**
@@ -300,7 +385,10 @@ class QuizController extends Controller
 
         return redirect()
             ->route('quizzes.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -310,7 +398,10 @@ class QuizController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize('export', Quiz::class);
+        $this->authorize(
+            'export',
+            Quiz::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -332,9 +423,18 @@ class QuizController extends Controller
     public function importPreview(ImportQuizRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -344,9 +444,17 @@ class QuizController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', Quiz::class);
+        $this->authorize(
+            'import',
+            Quiz::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
         try {
             $result = $this->management->importer()->commit(
@@ -354,10 +462,13 @@ class QuizController extends Controller
                 $request->user()->id
             );
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
         }
 
-        return response()->json($result);
+        return response()
+            ->json($result);
     }
 
     /**
@@ -367,10 +478,21 @@ class QuizController extends Controller
      */
     public function courseLessons(Request $request): JsonResponse
     {
-        $this->authorize('create', Quiz::class);
+        $this->authorize(
+            'create',
+            Quiz::class
+        );
 
-        $validated = $request->validate(['course_id' => ['required', 'integer']]);
+        $validated = $request->validate([
+            'course_id' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+        ]);
 
-        return response()->json($this->query->lessonOptionsFor((int) $validated['course_id']));
+        return response()->json(
+            $this->query->lessonOptionsFor((int) $validated['course_id'])
+        );
     }
 }
