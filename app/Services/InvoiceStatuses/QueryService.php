@@ -59,9 +59,9 @@ class QueryService
             [
                 'invoiceStatus' => $this->formatterService->format($invoiceStatus),
                 'canEdit' => $user->can(
-                    'update',
+                    'update', 
                     $invoiceStatus
-                ),
+                    ),
             ],
             $this->getPermissions($user),
             $this->baseData(),
@@ -79,9 +79,15 @@ class QueryService
             'deleter',
             'restorer',
         ]);
-        $query = $this->filterService->applyAll($query, $filters);
+        $query = $this->filterService->applyAll(
+            $query, 
+            $filters
+            );
 
-        return $this->applySorting($query, $filters);
+        return $this->applySorting(
+            $query, 
+            $filters
+            );
     }
 
     /**
@@ -121,9 +127,18 @@ class QueryService
     {
         return [
             'permissions_meta' => [
-                'can_create' => $user->can('create', InvoiceStatus::class),
-                'can_view_any' => $user->can('viewAny', InvoiceStatus::class),
-                'can_export' => $user->can('export', InvoiceStatus::class),
+                'can_create' => $user->can(
+                    'create', 
+                    InvoiceStatus::class
+                    ),
+                'can_view_any' => $user->can(
+                    'viewAny', 
+                    InvoiceStatus::class
+                    ),
+                'can_export' => $user->can(
+                    'export', 
+                    InvoiceStatus::class
+                    ),
             ],
         ];
     }
