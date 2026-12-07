@@ -27,20 +27,21 @@ class QuoteStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
      * Display a listing of the resource.
      *
-     * Passes paginated quote statuses to the QuoteStatuses/Index Inertia page.
-     *
      * Authorises via the 'viewAny' policy before returning data.
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', QuoteStatus::class);
+        $this->authorize(
+            'viewAny',
+            QuoteStatus::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,17 +54,23 @@ class QuoteStatusController extends Controller
             ])
         );
 
-        return Inertia::render('QuoteStatuses/Index', $data);
+        return Inertia::render(
+            'QuoteStatuses/Index',
+            $data
+        );
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new quote status.
      *
      * Authorises via the 'create' policy before rendering.
      */
     public function create(): Response
     {
-        $this->authorize('create', QuoteStatus::class);
+        $this->authorize(
+            'create',
+            QuoteStatus::class
+        );
 
         return Inertia::render('QuoteStatuses/Create');
     }
@@ -71,27 +78,30 @@ class QuoteStatusController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * Validation is handled upstream by StoreQuoteStatusRequest.
-     *
-     * After storing, an audit log entry is written against the
-     * authenticated user.
+     * Validation and authorisation are handled upstream by
+     * StoreQuoteStatusRequest.
      */
-    public function store(
-        StoreQuoteStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreQuoteStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $quoteStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($quoteStatus, 201);
         }
 
-        return redirect()->route('quote-statuses.show', $quoteStatus->id);
+        return redirect()
+            ->route(
+                'quote-statuses.show',
+                $quoteStatus->id
+            )
+            ->with(
+                'success',
+                'Quote status created.'
+            );
     }
 
     /**
      * Display the specified resource.
-     *
-     * Passes a single quote status to the QuoteStatuses/Show Inertia page.
      *
      * Authorises via the 'view' policy before rendering.
      */
@@ -99,41 +109,55 @@ class QuoteStatusController extends Controller
         QuoteStatus $quoteStatus,
         Request $request
     ): Response {
-        $this->authorize('view', $quoteStatus);
-
-        $data = $this->query->getById(
-            $request->user(),
+        $this->authorize(
+            'view',
             $quoteStatus
         );
 
-        return Inertia::render('QuoteStatuses/Show', $data);
+        $data = array_merge(
+            $this->query->getById(
+                $request->user(),
+                $quoteStatus
+            ),
+            ['canEdit' => $request->user()->can('update', $quoteStatus)],
+        );
+
+        return Inertia::render(
+            'QuoteStatuses/Show',
+            $data
+        );
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing an existing quote status.
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(QuoteStatus $quoteStatus, Request $request): Response
-    {
-        $this->authorize('update', $quoteStatus);
+    public function edit(
+        QuoteStatus $quoteStatus,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $quoteStatus
+        );
 
         $data = $this->query->getById(
             $request->user(),
             $quoteStatus
         );
 
-        return Inertia::render('QuoteStatuses/Edit', $data);
+        return Inertia::render(
+            'QuoteStatuses/Edit',
+            $data
+        );
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * Validation is handled upstream by UpdateQuoteStatusRequest, which also
-     * implicitly authorises the operation via its authorize() method.
-     *
-     * After updating, an audit log entry is written against the authenticated
-     * user.
+     * Validation and authorisation are handled upstream by
+     * UpdateQuoteStatusRequest.
      */
     public function update(
         UpdateQuoteStatusRequest $request,
@@ -148,24 +172,32 @@ class QuoteStatusController extends Controller
             return response()->json($quoteStatus);
         }
 
-        return redirect()->route('quote-statuses.show', $quoteStatus->id);
+        return redirect()
+            ->route(
+                'quote-statuses.show',
+                $quoteStatus->id
+            )
+            ->with(
+                'success',
+                'Quote status updated.'
+            );
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete a quote status.
      *
-     * Authorises via the 'delete' policy before proceeding. System statuses
-     * are rejected by the policy, and again by DeleterService for Super
-     * Admin, who bypasses policies through Gate::before.
+     * Authorises via the 'delete' policy before proceeding.
      *
-     * The audit log entry is written before the deletion so that the
-     * quote status instance is still fully accessible during logging.
+     * System statuses are refused by the policy and again by the deleter service.
      */
     public function destroy(
         Request $request,
         QuoteStatus $quoteStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize('delete', $quoteStatus);
+        $this->authorize(
+            'delete',
+            $quoteStatus
+        );
 
         $this->management->destroy(
             $quoteStatus,
@@ -176,7 +208,12 @@ class QuoteStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quote-statuses.index');
+        return redirect()
+            ->route('quote-statuses.index')
+            ->with(
+                'success',
+                'Quote status deleted.'
+            );
     }
 
     /**
@@ -184,8 +221,6 @@ class QuoteStatusController extends Controller
      *
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'restore' policy before proceeding.
      */
     public function restore(
         int $id,
@@ -193,7 +228,10 @@ class QuoteStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $quoteStatus = QuoteStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $quoteStatus);
+        $this->authorize(
+            'restore',
+            $quoteStatus
+        );
 
         $this->management->restore(
             $id,
@@ -204,16 +242,18 @@ class QuoteStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quote-statuses.index');
+        return redirect()
+            ->route('quote-statuses.index')
+            ->with(
+                'success',
+                'Quote status restored.'
+            );
     }
 
     /**
      * Permanently delete a soft-deleted quote status.
      *
-     * Resolves the trashed model manually since route model binding
-     * excludes soft-deleted records by default.
-     *
-     * Authorises via the 'forceDelete' policy before proceeding.
+     * Only records that are already soft-deleted can be force deleted.
      */
     public function forceDelete(
         int $id,
@@ -221,7 +261,10 @@ class QuoteStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $quoteStatus = QuoteStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $quoteStatus);
+        $this->authorize(
+            'forceDelete',
+            $quoteStatus
+        );
 
         $this->management->forceDelete(
             $id,
@@ -232,7 +275,12 @@ class QuoteStatusController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()->route('quote-statuses.index');
+        return redirect()
+            ->route('quote-statuses.index')
+            ->with(
+                'success',
+                'Quote status permanently deleted.'
+            );
     }
 
     /**
@@ -242,7 +290,10 @@ class QuoteStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkDelete', QuoteStatus::class);
+        $this->authorize(
+            'bulkDelete',
+            QuoteStatus::class
+        );
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -254,7 +305,12 @@ class QuoteStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('quote-statuses.index');
+        return redirect()
+            ->route('quote-statuses.index')
+            ->with(
+                'success',
+                count($result['deleted']).' quote statuses deleted.'
+            );
     }
 
     /**
@@ -264,7 +320,10 @@ class QuoteStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize('bulkRestore', QuoteStatus::class);
+        $this->authorize(
+            'bulkRestore',
+            QuoteStatus::class
+        );
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -276,7 +335,12 @@ class QuoteStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()->route('quote-statuses.index');
+        return redirect()
+            ->route('quote-statuses.index')
+            ->with(
+                'success',
+                count($result['restored']).' quote statuses restored.'
+            );
     }
 
     /**
@@ -294,7 +358,10 @@ class QuoteStatusController extends Controller
 
         return redirect()
             ->route('quote-statuses.index')
-            ->with('import_result', $result);
+            ->with(
+                'import_result',
+                $result
+            );
     }
 
     /**
@@ -304,7 +371,10 @@ class QuoteStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize('export', QuoteStatus::class);
+        $this->authorize(
+            'export',
+            QuoteStatus::class
+        );
 
         return $this->management->export(
             $request->only([
@@ -323,9 +393,18 @@ class QuoteStatusController extends Controller
     public function importPreview(ImportQuoteStatusRequest $request): JsonResponse
     {
         $importer = $this->management->importer();
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
 
-        return response()->json(['token' => $token, ...$importer->preview($token, $request->user()->id)]);
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
     }
 
     /**
@@ -335,10 +414,30 @@ class QuoteStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize('import', QuoteStatus::class);
+        $this->authorize(
+            'import',
+            QuoteStatus::class
+        );
 
-        $request->validate(['token' => ['required', 'uuid']]);
+        $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
 
-        return response()->json($this->management->importer()->commit($request->input('token'), $request->user()->id));
+        try {
+            $result = $this->management->importer()->commit(
+                $request->input('token'),
+                $request->user()->id
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
     }
 }
