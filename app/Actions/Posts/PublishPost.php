@@ -12,9 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class PublishPost
 {
-    public function __construct(private readonly SlugService $slugs)
-    {
-    }
+    public function __construct(private readonly SlugService $slugs) {}
 
     public function __invoke(Post $post, User $actor): Post
     {

@@ -15,7 +15,7 @@ class UnlinkPostFromTicket
     public function __invoke(Post $post, Ticket $ticket, User $actor): void
     {
         if ($post->organisation_id !== $ticket->organisation_id) {
-            throw (new ModelNotFoundException())->setModel(Post::class, [$post->getKey()]);
+            throw (new ModelNotFoundException)->setModel(Post::class, [$post->getKey()]);
         }
 
         Gate::forUser($actor)->authorize('linkArticle', $ticket);

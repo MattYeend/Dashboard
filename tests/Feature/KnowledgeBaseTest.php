@@ -25,7 +25,7 @@ function knowledgeBaseCategory(?int $organisationId, string $visibility): Catego
 }
 
 /**
- * @param array<string, mixed> $attributes
+ * @param  array<string, mixed>  $attributes
  */
 function knowledgeBasePost(?int $organisationId, Category $category, array $attributes = []): Post
 {

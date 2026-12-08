@@ -97,7 +97,7 @@ class Post extends Model implements Auditable, HasLikes
     /**
      * Scope to articles safe to show on the public help centre.
      *
-     * @param Builder<Post> $query
+     * @param  Builder<Post>  $query
      * @return Builder<Post>
      */
     public function scopePublicVisible(Builder $query): Builder

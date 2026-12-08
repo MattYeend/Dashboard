@@ -12,17 +12,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'organisation_id', 
-    'post_id', 
-    'ticket_id', 
-    'linked_by'
+    'organisation_id',
+    'post_id',
+    'ticket_id',
+    'linked_by',
 ])]
 class PostTicket extends Model
 {
-    /** 
-     * @use HasFactory<PostTicketFactory> 
+    /**
+     * @use HasFactory<PostTicketFactory>
      */
-    use BelongsToOrganisation, 
+    use BelongsToOrganisation,
         HasFactory;
 
     protected $table = 'post_ticket';

@@ -52,7 +52,7 @@ class PostTicketSeeder extends Seeder
     }
 
     /**
-     * @param array<int, string> $postTitles
+     * @param  array<int, string>  $postTitles
      */
     private function linkTicket(Ticket $ticket, array $postTitles): void
     {

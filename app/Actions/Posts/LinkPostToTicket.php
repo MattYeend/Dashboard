@@ -16,7 +16,7 @@ class LinkPostToTicket
     {
         // Cross organisation links are treated as not found.
         if ($post->organisation_id !== $ticket->organisation_id) {
-            throw (new ModelNotFoundException())->setModel(Post::class, [$post->getKey()]);
+            throw (new ModelNotFoundException)->setModel(Post::class, [$post->getKey()]);
         }
 
         Gate::forUser($actor)->authorize('view', $post);
