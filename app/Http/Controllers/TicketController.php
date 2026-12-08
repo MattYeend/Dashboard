@@ -11,6 +11,10 @@ use App\Http\Requests\Tickets\UpdateTicketRequest;
 use App\Models\Ticket;
 use App\Services\Tickets\ManagementService;
 use App\Services\Tickets\QueryService;
+use App\Actions\Posts\LinkPostToTicket;
+use App\Actions\Posts\UnlinkPostFromTicket;
+use App\Http\Requests\Tickets\LinkArticleRequest;
+use App\Models\Post;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -517,5 +521,48 @@ class TicketController extends Controller
 
         return response()
             ->json($result);
+    }
+
+    public function linkArticle(
+        LinkArticleRequest $request, 
+        Ticket $ticket, 
+        LinkPostToTicket $action
+        ): RedirectResponse
+    {
+        $post = Post::query()->findOrFail(
+            $request->integer('post_id')
+            );
+
+        $action(
+            $post, 
+            $ticket, 
+            $request->user()
+            );
+
+        return back()
+            ->with(
+                'success', 
+                'Article linked to ticket.'
+                );
+    }
+
+    public function unlinkArticle(
+        Request $request, 
+        Ticket $ticket, 
+        Post $post, 
+        UnlinkPostFromTicket $action
+        ): RedirectResponse
+    {
+        $action(
+            $post, 
+            $ticket, 
+            $request->user()
+            );
+
+        return back()
+            ->with(
+                'success', 
+                'Article removed from ticket.'
+                );
     }
 }

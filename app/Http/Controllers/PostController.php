@@ -11,6 +11,8 @@ use App\Http\Requests\Posts\UpdatePostRequest;
 use App\Models\Post;
 use App\Services\Posts\ManagementService;
 use App\Services\Posts\QueryService;
+use App\Actions\Posts\PublishPost;
+use App\Actions\Posts\UnpublishPost;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -484,5 +486,51 @@ class PostController extends Controller
 
         return response()
             ->json($result);
+    }
+
+    public function publish(
+        Request $request, 
+        Post $post, 
+        PublishPost $action
+        ): RedirectResponse
+    {
+        $this->authorize(
+            'publish', 
+            $post
+            );
+
+        $action(
+            $post, 
+            $request->user()
+            );
+
+        return back()
+            ->with(
+                'success', 
+                'Article published.'
+                );
+    }
+
+    public function unpublish(
+        Request $request, 
+        Post $post, 
+        UnpublishPost $action
+        ): RedirectResponse
+    {
+        $this->authorize(
+            'publish', 
+            $post
+            );
+
+        $action(
+            $post, 
+            $request->user()
+            );
+
+        return back()
+            ->with(
+                'success', 
+                'Article unpublished.'
+                );
     }
 }

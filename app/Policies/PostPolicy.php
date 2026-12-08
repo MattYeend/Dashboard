@@ -88,4 +88,13 @@ class PostPolicy
     {
         return $this->authorisationService->canExport($user);
     }
+
+    /**
+     * Determine whether the user can publish or unpublish a knowledge base article.
+     */
+    public function publish(User $user, Post $post): bool
+    {
+        return $user->can('publish knowledge base')
+            && $user->organisation_id === $post->organisation_id;
+    }
 }

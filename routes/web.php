@@ -466,6 +466,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
         Route::prefix('posts')->name('posts.')->group(function () {
+            Route::post('/{post}/publish', [PostController::class, 'publish'])->name('publish');
+            Route::post('/{post}/unpublish', [PostController::class, 'unpublish'])->name('unpublish');
             Route::post('/bulk/delete', [PostController::class, 'bulkDelete'])->name('bulk.delete');
             Route::post('/bulk/restore', [PostController::class, 'bulkRestore'])->name('bulk.restore');
             Route::post('/{id}/restore', [PostController::class, 'restore'])->name('restore');
@@ -795,6 +797,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
         Route::prefix('tickets')->name('tickets.')->group(function () {
+            Route::post('/{ticket}/articles', [TicketController::class, 'linkArticle'])->name('articles.link');
+            Route::delete('/{ticket}/articles/{post}', [TicketController::class, 'unlinkArticle'])->name('articles.unlink');
             Route::post('/bulk/delete', [TicketController::class, 'bulkDelete'])->name('bulk.delete');
             Route::post('/bulk/restore', [TicketController::class, 'bulkRestore'])->name('bulk.restore');
             Route::post('/{id}/restore', [TicketController::class, 'restore'])->name('restore');

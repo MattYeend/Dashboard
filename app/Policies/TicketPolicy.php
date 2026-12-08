@@ -112,4 +112,13 @@ class TicketPolicy
     {
         return $this->authorisationService->canAssign($user, $ticket);
     }
+
+    /**
+     * Determine whether the user can attach or detach knowledge base articles.
+     */
+    public function linkArticle(User $user, Ticket $ticket): bool
+    {
+        return $this->update($user, $ticket)
+            && $user->can('link knowledge base');
+    }
 }
