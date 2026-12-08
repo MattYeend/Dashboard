@@ -98,6 +98,7 @@ class DatabaseSeeder extends Seeder
             TicketStatusSeeder::class,
             LabelSeeder::class,
             TicketSeeder::class,
+            PostTicketSeeder::class,
 
             TimeEntrySeeder::class,
 
