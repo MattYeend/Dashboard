@@ -166,6 +166,15 @@ class PolicyAuthorisationService
             && $this->activeChecker->isActive($target);
     }
 
+        /**
+         * Determine whether the user can attach or detach knowledge base articles.
+         */
+        public function canLinkArticle(User $actor, Ticket $target): bool
+        {
+            return $this->canUpdate($actor, $target)
+                && $actor->can('link knowledge base');
+        }
+
     /**
      * Determine whether the ticket was created by a user who outranks the actor.
      *

@@ -154,6 +154,20 @@ class PolicyAuthorisationService
     }
 
     /**
+     * Determine whether the user can publish or unpublish the post as a
+     * knowledge base article.
+     */
+    public function canPublish(User $actor, Post $target): bool
+    {
+        if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
+            return false;
+        }
+
+        return $actor->can('publish knowledge base')
+            && $this->activeChecker->isActive($target);
+    }
+
+    /**
      * Determine whether the post was created by a user who outranks the actor.
      *
      * Prevents admins from managing posts created by super admins.

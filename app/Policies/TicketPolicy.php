@@ -118,7 +118,6 @@ class TicketPolicy
      */
     public function linkArticle(User $user, Ticket $ticket): bool
     {
-        return $this->update($user, $ticket)
-            && $user->can('link knowledge base');
+        return $this->authorisationService->canLinkArticle($user, $ticket);
     }
 }
