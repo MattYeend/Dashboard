@@ -473,8 +473,14 @@ describe('edit', function () {
 
     test('a submitted or approved timesheet cannot be edited', function () {
         $admin = $this->adminUser();
-        $submitted = Timesheet::factory()->submitted()->create(['user_id' => $admin->id]);
-        $approved = Timesheet::factory()->approved()->create(['user_id' => $admin->id]);
+        $submitted = Timesheet::factory()->submitted()->create([
+            'user_id' => $admin->id,
+            'week_start' => '2026-11-02',
+        ]);
+        $approved = Timesheet::factory()->approved()->create([
+            'user_id' => $admin->id,
+            'week_start' => '2026-11-09',
+        ]);
 
         $this->actingAs($admin)
             ->get("/timesheets/{$submitted->id}/edit")
