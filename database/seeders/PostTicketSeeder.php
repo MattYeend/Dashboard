@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Models\Post;
 use App\Models\Ticket;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 
 class PostTicketSeeder extends Seeder
@@ -66,11 +67,7 @@ class PostTicketSeeder extends Seeder
             return;
         }
 
-        $linkerId = User::query()
-            ->withoutGlobalScopes()
-            ->where('organisation_id', $ticket->organisation_id)
-            ->orderBy('id')
-            ->value('id');
+        $linkerId = $this->linkerIdFor($ticket);
 
         $ticket->knowledgeBaseArticles()->syncWithoutDetaching(
             $posts->mapWithKeys(fn (Post $post): array => [
@@ -80,5 +77,21 @@ class PostTicketSeeder extends Seeder
                 ],
             ])->all(),
         );
+    }
+
+    /**
+     * Use the earliest active member of the ticket's organisation, if any.
+     */
+    private function linkerIdFor(Ticket $ticket): ?int
+    {
+        $id = User::query()
+            ->whereHas(
+                'activeOrganisations',
+                fn (Builder $query) => $query->where('organisations.id', $ticket->organisation_id)
+            )
+            ->orderBy('users.id')
+            ->value('users.id');
+
+        return $id === null ? null : (int) $id;
     }
 }
