@@ -266,6 +266,10 @@ class RolePermissionSeeder extends Seeder
             'import posts',
             'export posts',
 
+            // Knowledge base management
+            'publish knowledge base',
+            'link knowledge base',
+
             // Comment Management
             'view any comments',
             'view comments',
@@ -918,6 +922,8 @@ class RolePermissionSeeder extends Seeder
             'force delete posts',
             'import posts',
             'export posts',
+            'publish knowledge base',
+            'link knowledge base',
             'view any comments',
             'view comments',
             'create comments',
@@ -1432,6 +1438,8 @@ class RolePermissionSeeder extends Seeder
             'restore posts',
             'import posts',
             'export posts',
+            'publish knowledge base',
+            'link knowledge base',
             'view any comments',
             'view comments',
             'create comments',
@@ -2755,6 +2763,7 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Addresses');
         $this->command->info('- Categories');
         $this->command->info('- Posts');
+        $this->command->info('- Knowledge Base');
         $this->command->info('- Comments');
         $this->command->info('- Tags');
         $this->command->info('- Invoice Statuses');
