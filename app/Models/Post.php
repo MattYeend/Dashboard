@@ -12,6 +12,7 @@ use App\Traits\Likeable;
 use Carbon\CarbonImmutable;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +58,10 @@ class Post extends Model implements Auditable, HasLikes
         Likeable,
         SoftDeletes;
 
+    public const VISIBILITY_PUBLIC = 'public';
+
+    public const VISIBILITY_INTERNAL = 'internal';
+
     /**
      * Get the categories associated with this post.
      *
@@ -75,6 +80,32 @@ class Post extends Model implements Auditable, HasLikes
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Get the tickets this article has been attached to.
+     *
+     * @return BelongsToMany<Ticket, $this>
+     */
+    public function tickets(): BelongsToMany
+    {
+        return $this->belongsToMany(Ticket::class, 'post_ticket')
+            ->withPivot(['linked_by', 'organisation_id'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Scope to articles safe to show on the public help centre.
+     *
+     * @param Builder<Post> $query
+     * @return Builder<Post>
+     */
+    public function scopePublicVisible(Builder $query): Builder
+    {
+        return $query->where('visibility', self::VISIBILITY_PUBLIC)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->whereHas('category', fn (Builder $q) => $q->where('visibility', self::VISIBILITY_PUBLIC));
     }
 
     /**
@@ -147,6 +178,8 @@ class Post extends Model implements Auditable, HasLikes
             'meta' => 'array',
             'deleted_at' => 'immutable_datetime',
             'restored_at' => 'immutable_datetime',
+            'published_at' => 'immutable_datetime',
+            'is_faq' => 'boolean',
         ];
     }
 }

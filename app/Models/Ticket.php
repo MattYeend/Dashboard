@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -104,6 +105,18 @@ class Ticket extends Model implements Auditable
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /**
+     * Get the knowledge base articles attached to this ticket.
+     *
+     * @return BelongsToMany<Post, $this>
+     */
+    public function knowledgeBaseArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'post_ticket')
+            ->withPivot(['linked_by', 'organisation_id'])
+            ->withTimestamps();
     }
 
     /**

@@ -50,6 +50,10 @@ class Category extends Model implements Auditable
         HasFactory,
         SoftDeletes;
 
+    public const VISIBILITY_PUBLIC = 'public';
+
+    public const VISIBILITY_INTERNAL = 'internal';
+
     /**
      * Get the parent category.
      *
