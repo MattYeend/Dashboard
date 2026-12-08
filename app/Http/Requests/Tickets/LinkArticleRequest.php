@@ -21,7 +21,7 @@ class LinkArticleRequest extends FormRequest
     public function rules(): array
     {
         // Organisation 0 never exists, so a missing tenant matches nothing.
-        $organisationId = (int) (Tenant::current()?->id ?? 0);
+        $organisationId = (int) (Tenant::current()->id ?? 0);
 
         return [
             'post_id' => [
