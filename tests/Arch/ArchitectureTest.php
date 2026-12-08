@@ -25,6 +25,7 @@ arch('audited models implement Auditable')
         'App\Models\Like',
         'App\Models\OrganisationDataExport',
         'App\Models\QuizQuestion',
+        'App\Models\PostTicket',
     ]);
 
 arch('services use the Service suffix')

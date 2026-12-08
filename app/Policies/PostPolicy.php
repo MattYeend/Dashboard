@@ -7,6 +7,7 @@ namespace App\Policies;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\Posts\PolicyAuthorisationService;
+use Spatie\Multitenancy\Models\Tenant;
 
 class PostPolicy
 {
@@ -95,6 +96,6 @@ class PostPolicy
     public function publish(User $user, Post $post): bool
     {
         return $user->can('publish knowledge base')
-            && $user->organisation_id === $post->organisation_id;
+            && (int) Tenant::current()?->id === (int) $post->organisation_id;
     }
 }

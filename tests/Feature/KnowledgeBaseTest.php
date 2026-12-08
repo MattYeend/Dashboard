@@ -8,7 +8,9 @@ use App\Models\Post;
 use App\Models\PostTicket;
 use App\Models\Ticket;
 use Database\Seeders\PostTicketSeeder;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Spatie\Multitenancy\Models\Tenant;
 use Tests\Concerns\CreatesUsers;
 
 uses(
@@ -16,9 +18,25 @@ uses(
     CreatesUsers::class,
 );
 
-function knowledgeBaseCategory(?int $organisationId, string $visibility): Category
+/**
+ * The organisation every tenant scoped record is stamped with in this test.
+ *
+ * Users do not carry organisation_id in memory, so tests read the tenant.
+ */
+function knowledgeBaseTenantId(): int
 {
-    $category = Category::factory()->create(['organisation_id' => $organisationId]);
+    $tenant = Tenant::current();
+
+    if ($tenant === null) {
+        throw new RuntimeException('No current organisation in this test.');
+    }
+
+    return (int) $tenant->id;
+}
+
+function knowledgeBaseCategory(string $visibility): Category
+{
+    $category = Category::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
     $category->forceFill(['visibility' => $visibility])->save();
 
     return $category;
@@ -28,10 +46,10 @@ function knowledgeBaseCategory(?int $organisationId, string $visibility): Catego
  * @param  Category|array<int, Category>  $categories
  * @param  array<string, mixed>  $attributes
  */
-function knowledgeBasePost(?int $organisationId, Category|array $categories, array $attributes = []): Post
+function knowledgeBasePost(Category|array $categories, array $attributes = []): Post
 {
     $post = Post::factory()->create(array_merge([
-        'organisation_id' => $organisationId,
+        'organisation_id' => knowledgeBaseTenantId(),
     ], $attributes));
 
     $post->categories()->attach(
@@ -44,8 +62,10 @@ function knowledgeBasePost(?int $organisationId, Category|array $categories, arr
 describe('publish', function () {
     test('user with permission can publish an article', function () {
         $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category, ['title' => 'Reset your password']);
+        $post = knowledgeBasePost(
+            knowledgeBaseCategory(Category::VISIBILITY_PUBLIC),
+            ['title' => 'Reset your password'],
+        );
 
         $this->actingAs($superAdmin)
             ->post("/posts/{$post->id}/publish")
@@ -60,8 +80,7 @@ describe('publish', function () {
 
     test('user without permission cannot publish an article', function () {
         $user = $this->userWithNoPermissions();
-        $category = knowledgeBaseCategory($user->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($user->organisation_id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_PUBLIC));
 
         $this->actingAs($user)
             ->post("/posts/{$post->id}/publish")
@@ -71,9 +90,7 @@ describe('publish', function () {
     });
 
     test('unauthenticated user cannot publish an article', function () {
-        $organisation = Organisation::factory()->create();
-        $category = knowledgeBaseCategory($organisation->id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($organisation->id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_PUBLIC));
 
         $this->post("/posts/{$post->id}/publish")
             ->assertRedirect('/login');
@@ -81,8 +98,7 @@ describe('publish', function () {
 
     test('publishing into an internal category fails validation', function () {
         $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_INTERNAL);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
 
         $this->actingAs($superAdmin)
             ->post("/posts/{$post->id}/publish")
@@ -94,10 +110,9 @@ describe('publish', function () {
 
     test('publishing an article in both a public and an internal category fails validation', function () {
         $superAdmin = $this->superAdminUser();
-        $organisationId = $superAdmin->organisation_id;
-        $post = knowledgeBasePost($organisationId, [
-            knowledgeBaseCategory($organisationId, Category::VISIBILITY_PUBLIC),
-            knowledgeBaseCategory($organisationId, Category::VISIBILITY_INTERNAL),
+        $post = knowledgeBasePost([
+            knowledgeBaseCategory(Category::VISIBILITY_PUBLIC),
+            knowledgeBaseCategory(Category::VISIBILITY_INTERNAL),
         ]);
 
         $this->actingAs($superAdmin)
@@ -109,7 +124,7 @@ describe('publish', function () {
 
     test('publishing an article with no category fails validation', function () {
         $superAdmin = $this->superAdminUser();
-        $post = Post::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+        $post = Post::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($superAdmin)
             ->post("/posts/{$post->id}/publish")
@@ -121,21 +136,25 @@ describe('publish', function () {
     test('a user from another organisation cannot publish the article', function () {
         $superAdmin = $this->superAdminUser();
         $other = Organisation::factory()->create();
-        $category = knowledgeBaseCategory($other->id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($other->id, $category);
+
+        $post = $other->execute(fn () => knowledgeBasePost(
+            knowledgeBaseCategory(Category::VISIBILITY_PUBLIC),
+        ));
 
         $response = $this->actingAs($superAdmin)
             ->post("/posts/{$post->id}/publish");
 
-        expect($response->status())->toBeIn([403, 404])
-            ->and($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL);
+        $other->execute(function () use ($post, $response): void {
+            expect($response->status())->toBeIn([403, 404])
+                ->and($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL);
+        });
     });
 
     test('slugs stay unique when two titles match', function () {
         $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $first = knowledgeBasePost($superAdmin->organisation_id, $category, ['title' => 'Billing FAQ']);
-        $second = knowledgeBasePost($superAdmin->organisation_id, $category, ['title' => 'Billing FAQ']);
+        $category = knowledgeBaseCategory(Category::VISIBILITY_PUBLIC);
+        $first = knowledgeBasePost($category, ['title' => 'Billing FAQ']);
+        $second = knowledgeBasePost($category, ['title' => 'Billing FAQ']);
 
         $this->actingAs($superAdmin)->post("/posts/{$first->id}/publish");
         $this->actingAs($superAdmin)->post("/posts/{$second->id}/publish");
@@ -146,8 +165,10 @@ describe('publish', function () {
 
     test('publishing does not change an existing slug', function () {
         $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category, ['title' => 'Original title']);
+        $post = knowledgeBasePost(
+            knowledgeBaseCategory(Category::VISIBILITY_PUBLIC),
+            ['title' => 'Original title'],
+        );
 
         $this->actingAs($superAdmin)->post("/posts/{$post->id}/publish");
         $post->update(['title' => 'Renamed title']);
@@ -160,8 +181,10 @@ describe('publish', function () {
 describe('unpublish', function () {
     test('user with permission can unpublish an article and the slug is kept', function () {
         $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category, ['title' => 'Reset your password']);
+        $post = knowledgeBasePost(
+            knowledgeBaseCategory(Category::VISIBILITY_PUBLIC),
+            ['title' => 'Reset your password'],
+        );
 
         $this->actingAs($superAdmin)->post("/posts/{$post->id}/publish");
 
@@ -179,8 +202,7 @@ describe('unpublish', function () {
     test('user without permission cannot unpublish an article', function () {
         $superAdmin = $this->superAdminUser();
         $user = $this->userWithNoPermissions();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_PUBLIC));
 
         $this->actingAs($superAdmin)->post("/posts/{$post->id}/publish");
 
@@ -194,24 +216,20 @@ describe('unpublish', function () {
 
 describe('visibility defaults and scope', function () {
     test('new posts default to internal', function () {
-        $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_PUBLIC));
 
         expect($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL)
             ->and($post->fresh()->published_at)->toBeNull();
     });
 
     test('visibility cannot be mass assigned', function () {
-        $superAdmin = $this->superAdminUser();
-        $category = knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_PUBLIC);
-        $post = knowledgeBasePost($superAdmin->organisation_id, $category);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_PUBLIC));
 
-        $post->fill([
+        expect(fn () => $post->fill([
             'visibility' => Post::VISIBILITY_PUBLIC,
             'slug' => 'sneaky',
             'published_at' => now(),
-        ])->save();
+        ]))->toThrow(MassAssignmentException::class);
 
         $post->refresh();
 
@@ -221,26 +239,24 @@ describe('visibility defaults and scope', function () {
     });
 
     test('publicVisible excludes internal, future dated, uncategorised and internal category posts', function () {
-        $superAdmin = $this->superAdminUser();
-        $organisationId = $superAdmin->organisation_id;
-        $public = knowledgeBaseCategory($organisationId, Category::VISIBILITY_PUBLIC);
-        $internal = knowledgeBaseCategory($organisationId, Category::VISIBILITY_INTERNAL);
+        $public = knowledgeBaseCategory(Category::VISIBILITY_PUBLIC);
+        $internal = knowledgeBaseCategory(Category::VISIBILITY_INTERNAL);
 
-        $visible = knowledgeBasePost($organisationId, $public);
+        $visible = knowledgeBasePost($public);
         $visible->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
 
-        $internalPost = knowledgeBasePost($organisationId, $public);
+        $internalPost = knowledgeBasePost($public);
 
-        $future = knowledgeBasePost($organisationId, $public);
+        $future = knowledgeBasePost($public);
         $future->forceFill(['visibility' => 'public', 'published_at' => now()->addDay()])->save();
 
-        $inInternalCategory = knowledgeBasePost($organisationId, $internal);
+        $inInternalCategory = knowledgeBasePost($internal);
         $inInternalCategory->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
 
-        $inMixedCategories = knowledgeBasePost($organisationId, [$public, $internal]);
+        $inMixedCategories = knowledgeBasePost([$public, $internal]);
         $inMixedCategories->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
 
-        $uncategorised = Post::factory()->create(['organisation_id' => $organisationId]);
+        $uncategorised = Post::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
         $uncategorised->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
 
         $ids = Post::query()->publicVisible()->pluck('id')->all();
@@ -257,11 +273,8 @@ describe('visibility defaults and scope', function () {
 describe('link article to ticket', function () {
     test('user with permission can link an article to a ticket', function () {
         $superAdmin = $this->superAdminUser();
-        $post = knowledgeBasePost(
-            $superAdmin->organisation_id,
-            knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_INTERNAL),
-        );
-        $ticket = Ticket::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($superAdmin)
             ->post("/tickets/{$ticket->id}/articles", ['post_id' => $post->id])
@@ -270,18 +283,15 @@ describe('link article to ticket', function () {
         $this->assertDatabaseHas('post_ticket', [
             'post_id' => $post->id,
             'ticket_id' => $ticket->id,
-            'organisation_id' => $superAdmin->organisation_id,
+            'organisation_id' => knowledgeBaseTenantId(),
             'linked_by' => $superAdmin->id,
         ]);
     });
 
     test('user without permission cannot link an article to a ticket', function () {
         $user = $this->userWithNoPermissions();
-        $post = knowledgeBasePost(
-            $user->organisation_id,
-            knowledgeBaseCategory($user->organisation_id, Category::VISIBILITY_INTERNAL),
-        );
-        $ticket = Ticket::factory()->create(['organisation_id' => $user->organisation_id]);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($user)
             ->post("/tickets/{$ticket->id}/articles", ['post_id' => $post->id])
@@ -292,11 +302,8 @@ describe('link article to ticket', function () {
 
     test('linking the same article twice leaves one row', function () {
         $superAdmin = $this->superAdminUser();
-        $post = knowledgeBasePost(
-            $superAdmin->organisation_id,
-            knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_INTERNAL),
-        );
-        $ticket = Ticket::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($superAdmin)->post("/tickets/{$ticket->id}/articles", ['post_id' => $post->id]);
         $this->actingAs($superAdmin)->post("/tickets/{$ticket->id}/articles", ['post_id' => $post->id]);
@@ -307,8 +314,11 @@ describe('link article to ticket', function () {
     test('linking an article from another organisation fails validation', function () {
         $superAdmin = $this->superAdminUser();
         $other = Organisation::factory()->create();
-        $foreignPost = Post::factory()->create(['organisation_id' => $other->id]);
-        $ticket = Ticket::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+
+        $foreignPost = $other->execute(fn () => Post::factory()->create([
+            'organisation_id' => knowledgeBaseTenantId(),
+        ]));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($superAdmin)
             ->post("/tickets/{$ticket->id}/articles", ['post_id' => $foreignPost->id])
@@ -319,7 +329,7 @@ describe('link article to ticket', function () {
 
     test('link fails validation when post_id is missing', function () {
         $superAdmin = $this->superAdminUser();
-        $ticket = Ticket::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->actingAs($superAdmin)
             ->post("/tickets/{$ticket->id}/articles", [])
@@ -327,8 +337,7 @@ describe('link article to ticket', function () {
     });
 
     test('unauthenticated user cannot link an article', function () {
-        $organisation = Organisation::factory()->create();
-        $ticket = Ticket::factory()->create(['organisation_id' => $organisation->id]);
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         $this->post("/tickets/{$ticket->id}/articles", ['post_id' => 1])
             ->assertRedirect('/login');
@@ -338,11 +347,8 @@ describe('link article to ticket', function () {
 describe('unlink article from ticket', function () {
     test('user with permission can unlink an article from a ticket', function () {
         $superAdmin = $this->superAdminUser();
-        $post = knowledgeBasePost(
-            $superAdmin->organisation_id,
-            knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_INTERNAL),
-        );
-        $ticket = Ticket::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         PostTicket::factory()->between($post, $ticket)->create();
 
@@ -355,11 +361,8 @@ describe('unlink article from ticket', function () {
 
     test('user without permission cannot unlink an article from a ticket', function () {
         $user = $this->userWithNoPermissions();
-        $post = knowledgeBasePost(
-            $user->organisation_id,
-            knowledgeBaseCategory($user->organisation_id, Category::VISIBILITY_INTERNAL),
-        );
-        $ticket = Ticket::factory()->create(['organisation_id' => $user->organisation_id]);
+        $post = knowledgeBasePost(knowledgeBaseCategory(Category::VISIBILITY_INTERNAL));
+        $ticket = Ticket::factory()->create(['organisation_id' => knowledgeBaseTenantId()]);
 
         PostTicket::factory()->between($post, $ticket)->create();
 
@@ -391,14 +394,13 @@ describe('post ticket factory', function () {
 
 describe('post ticket seeder', function () {
     test('links matching records and is repeatable', function () {
-        $superAdmin = $this->superAdminUser();
+        $this->superAdminUser();
         $post = knowledgeBasePost(
-            $superAdmin->organisation_id,
-            knowledgeBaseCategory($superAdmin->organisation_id, Category::VISIBILITY_INTERNAL),
+            knowledgeBaseCategory(Category::VISIBILITY_INTERNAL),
             ['title' => 'How to reset your password'],
         );
         $ticket = Ticket::factory()->create([
-            'organisation_id' => $superAdmin->organisation_id,
+            'organisation_id' => knowledgeBaseTenantId(),
             'title' => 'Unable to log in',
         ]);
 
@@ -409,16 +411,16 @@ describe('post ticket seeder', function () {
         $this->assertDatabaseHas('post_ticket', [
             'post_id' => $post->id,
             'ticket_id' => $ticket->id,
-            'organisation_id' => $superAdmin->organisation_id,
+            'organisation_id' => knowledgeBaseTenantId(),
         ]);
 
         expect($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL);
     });
 
     test('skips tickets whose articles do not exist', function () {
-        $superAdmin = $this->superAdminUser();
+        $this->superAdminUser();
         Ticket::factory()->create([
-            'organisation_id' => $superAdmin->organisation_id,
+            'organisation_id' => knowledgeBaseTenantId(),
             'title' => 'Unable to log in',
         ]);
 

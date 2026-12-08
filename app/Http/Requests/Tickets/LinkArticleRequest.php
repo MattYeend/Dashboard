@@ -6,6 +6,7 @@ namespace App\Http\Requests\Tickets;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Spatie\Multitenancy\Models\Tenant;
 
 class LinkArticleRequest extends FormRequest
 {
@@ -19,7 +20,8 @@ class LinkArticleRequest extends FormRequest
      */
     public function rules(): array
     {
-        $organisationId = $this->user()?->organisation_id;
+        // Organisation 0 never exists, so a missing tenant matches nothing.
+        $organisationId = (int) (Tenant::current()?->id ?? 0);
 
         return [
             'post_id' => [
