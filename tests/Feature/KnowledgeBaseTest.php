@@ -25,14 +25,20 @@ function knowledgeBaseCategory(?int $organisationId, string $visibility): Catego
 }
 
 /**
+ * @param  Category|array<int, Category>  $categories
  * @param  array<string, mixed>  $attributes
  */
-function knowledgeBasePost(?int $organisationId, Category $category, array $attributes = []): Post
+function knowledgeBasePost(?int $organisationId, Category|array $categories, array $attributes = []): Post
 {
-    return Post::factory()->create(array_merge([
+    $post = Post::factory()->create(array_merge([
         'organisation_id' => $organisationId,
-        'category_id' => $category->id,
     ], $attributes));
+
+    $post->categories()->attach(
+        collect(is_array($categories) ? $categories : [$categories])->pluck('id')->all()
+    );
+
+    return $post;
 }
 
 describe('publish', function () {
@@ -80,10 +86,36 @@ describe('publish', function () {
 
         $this->actingAs($superAdmin)
             ->post("/posts/{$post->id}/publish")
-            ->assertSessionHasErrors(['category']);
+            ->assertSessionHasErrors(['categories']);
 
         expect($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL)
             ->and($post->fresh()->published_at)->toBeNull();
+    });
+
+    test('publishing an article in both a public and an internal category fails validation', function () {
+        $superAdmin = $this->superAdminUser();
+        $organisationId = $superAdmin->organisation_id;
+        $post = knowledgeBasePost($organisationId, [
+            knowledgeBaseCategory($organisationId, Category::VISIBILITY_PUBLIC),
+            knowledgeBaseCategory($organisationId, Category::VISIBILITY_INTERNAL),
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->post("/posts/{$post->id}/publish")
+            ->assertSessionHasErrors(['categories']);
+
+        expect($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL);
+    });
+
+    test('publishing an article with no category fails validation', function () {
+        $superAdmin = $this->superAdminUser();
+        $post = Post::factory()->create(['organisation_id' => $superAdmin->organisation_id]);
+
+        $this->actingAs($superAdmin)
+            ->post("/posts/{$post->id}/publish")
+            ->assertSessionHasErrors(['categories']);
+
+        expect($post->fresh()->visibility)->toBe(Post::VISIBILITY_INTERNAL);
     });
 
     test('a user from another organisation cannot publish the article', function () {
@@ -188,7 +220,7 @@ describe('visibility defaults and scope', function () {
             ->and($post->published_at)->toBeNull();
     });
 
-    test('publicVisible excludes internal, future dated and internal category posts', function () {
+    test('publicVisible excludes internal, future dated, uncategorised and internal category posts', function () {
         $superAdmin = $this->superAdminUser();
         $organisationId = $superAdmin->organisation_id;
         $public = knowledgeBaseCategory($organisationId, Category::VISIBILITY_PUBLIC);
@@ -205,12 +237,20 @@ describe('visibility defaults and scope', function () {
         $inInternalCategory = knowledgeBasePost($organisationId, $internal);
         $inInternalCategory->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
 
+        $inMixedCategories = knowledgeBasePost($organisationId, [$public, $internal]);
+        $inMixedCategories->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
+
+        $uncategorised = Post::factory()->create(['organisation_id' => $organisationId]);
+        $uncategorised->forceFill(['visibility' => 'public', 'published_at' => now()->subDay()])->save();
+
         $ids = Post::query()->publicVisible()->pluck('id')->all();
 
         expect($ids)->toBe([$visible->id])
             ->and($ids)->not->toContain($internalPost->id)
             ->and($ids)->not->toContain($future->id)
-            ->and($ids)->not->toContain($inInternalCategory->id);
+            ->and($ids)->not->toContain($inInternalCategory->id)
+            ->and($ids)->not->toContain($inMixedCategories->id)
+            ->and($ids)->not->toContain($uncategorised->id);
     });
 });
 

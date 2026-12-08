@@ -22,9 +22,16 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int|null $organisation_id
  * @property string $title
  * @property string $description
  * @property string|null $image
+ * @property string $visibility
+ * @property bool $is_faq
+ * @property string|null $slug
+ * @property CarbonImmutable|null $published_at
+ * @property int $helpful_count
+ * @property int $unhelpful_count
  * @property array<string, mixed>|null $meta
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -97,6 +104,9 @@ class Post extends Model implements Auditable, HasLikes
     /**
      * Scope to articles safe to show on the public help centre.
      *
+     * The article must be public, already published, in at least one
+     * category, and in no internal category.
+     *
      * @param  Builder<Post>  $query
      * @return Builder<Post>
      */
@@ -105,7 +115,11 @@ class Post extends Model implements Auditable, HasLikes
         return $query->where('visibility', self::VISIBILITY_PUBLIC)
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
-            ->whereHas('category', fn (Builder $q) => $q->where('visibility', self::VISIBILITY_PUBLIC));
+            ->whereHas('categories')
+            ->whereDoesntHave(
+                'categories',
+                fn (Builder $q) => $q->where('visibility', '!=', Category::VISIBILITY_PUBLIC)
+            );
     }
 
     /**
@@ -163,6 +177,10 @@ class Post extends Model implements Auditable, HasLikes
             'title',
             'description',
             'image',
+            'visibility',
+            'slug',
+            'is_faq',
+            'published_at',
             'meta',
         ]);
     }

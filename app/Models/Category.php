@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property string $visibility
  * @property array<string, mixed>|null $meta
  * @property CarbonImmutable|null $deleted_at
  * @property CarbonImmutable|null $restored_at
@@ -140,6 +141,7 @@ class Category extends Model implements Auditable
             'name',
             'slug',
             'description',
+            'visibility',
         ]);
     }
 
