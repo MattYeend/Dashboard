@@ -8,6 +8,7 @@ import type { Category } from '@/types';
 interface Props {
     category: Category;
     parentOptions: { value: number; label: string }[];
+    can_set_visibility: boolean;
 }
 
 const props = defineProps<Props>();
@@ -16,6 +17,7 @@ const form = useForm({
     parent_id: props.category.parent_id,
     name: props.category.name,
     description: props.category.description ?? '',
+    visibility: props.category.visibility,
 });
 
 function submit(): void {
@@ -35,7 +37,9 @@ function submit(): void {
                 v-model:parent-id="form.parent_id"
                 v-model:name="form.name"
                 v-model:description="form.description"
+                v-model:visibility="form.visibility"
                 :parent-options="parentOptions"
+                :can-set-visibility="can_set_visibility"
                 :is-editing="true"
                 :processing="form.processing"
                 :errors="form.errors"

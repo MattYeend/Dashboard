@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FilterBar from '@/components/table/FilterBar.vue';
 import IndexHeader from '@/components/table/IndexHeader.vue';
@@ -21,6 +21,7 @@ import type {
     Post,
 } from '@/types';
 import PostTable from './components/PostTable.vue';
+import PostVisibilityFilter from './components/PostVisibilityFilter.vue';
 
 interface Props {
     posts: {
@@ -33,7 +34,14 @@ interface Props {
     trash_filters: Record<string, string>;
 }
 
+interface VisibilityFilterValue {
+    visibility: '' | 'public' | 'internal';
+    is_faq: boolean;
+}
+
 const props = defineProps<Props>();
+
+const page = usePage();
 
 const { filters, filterFields, applyFilters } = useIndexFilters({
     url: () => postsIndex.url(),
@@ -45,6 +53,41 @@ const { filters, filterFields, applyFilters } = useIndexFilters({
 });
 
 const selectedIds = ref<Array<number | string>>([]);
+
+function currentQuery(): URLSearchParams {
+    return new URL(page.url, 'http://localhost').searchParams;
+}
+
+function readVisibility(value: string | null): VisibilityFilterValue['visibility'] {
+    return value === 'public' || value === 'internal' ? value : '';
+}
+
+const initialQuery = currentQuery();
+
+const visibilityFilter = ref<VisibilityFilterValue>({
+    visibility: readVisibility(initialQuery.get('visibility')),
+    is_faq: ['1', 'true'].includes(initialQuery.get('is_faq') ?? ''),
+});
+
+function applyVisibilityFilter(value: VisibilityFilterValue): void {
+    const params = Object.fromEntries(currentQuery());
+
+    delete params.page;
+    delete params.visibility;
+    delete params.is_faq;
+
+    router.get(
+        postsIndex.url(),
+        {
+            ...params,
+            ...(value.visibility ? { visibility: value.visibility } : {}),
+            ...(value.is_faq ? { is_faq: 1 } : {}),
+        },
+        { preserveState: true, replace: true },
+    );
+}
+
+watch(visibilityFilter, applyVisibilityFilter, { deep: true });
 
 const deleteAction = useRowAction((id, options) =>
     router.delete(postsDestroy.url(id), options),
@@ -77,6 +120,8 @@ const bulkDeleteAction = useBulkAction(
                 :fields="filterFields"
                 @change="applyFilters"
             />
+
+            <PostVisibilityFilter v-model="visibilityFilter" class="mb-4" />
 
             <PostTable
                 v-model:selected="selectedIds"

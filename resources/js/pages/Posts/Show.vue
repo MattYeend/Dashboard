@@ -8,7 +8,9 @@ import PostBasicDetails from '@/pages/Posts/components/PostBasicDetails.vue';
 import PostCategoriesDetails from '@/pages/Posts/components/PostCategoriesDetails.vue';
 import PostComments from '@/pages/Posts/components/PostComments.vue';
 import PostLikeButton from '@/pages/Posts/components/PostLikeButton.vue';
+import PostPublishActions from '@/pages/Posts/components/PostPublishActions.vue';
 import PostTagsDetails from '@/pages/Posts/components/PostTagsDetails.vue';
+import PostVisibilityBadge from '@/pages/Posts/components/PostVisibilityBadge.vue';
 import {
     edit as postsEdit,
     destroy as postsDestroy,
@@ -19,6 +21,7 @@ import type { PermissionsMeta, Post } from '@/types';
 interface Props {
     post: Post;
     permissions_meta: PermissionsMeta;
+    can_publish: boolean;
 }
 
 const props = defineProps<Props>();
@@ -48,13 +51,20 @@ function destroy(): void {
             <div
                 class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-4"
             >
-                <h1 class="text-2xl font-semibold text-gray-300">
-                    {{ post.title }}
-                </h1>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1 class="text-2xl font-semibold text-gray-300">
+                        {{ post.title }}
+                    </h1>
+                    <PostVisibilityBadge :visibility="post.visibility" />
+                </div>
                 <div class="ml-auto flex flex-wrap gap-2">
                     <Button as-child variant="outline">
                         <Link :href="postsIndex.url()">Back</Link>
                     </Button>
+                    <PostPublishActions
+                        :post="post"
+                        :can-publish="can_publish"
+                    />
                     <Button as-child>
                         <Link :href="postsEdit.url(props.post.id)">Edit</Link>
                     </Button>

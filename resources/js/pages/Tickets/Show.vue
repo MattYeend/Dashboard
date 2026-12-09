@@ -3,6 +3,8 @@ import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { Button } from '@/components/ui/button';
+import TicketArticleSuggestions from '@/pages/Tickets/components/TicketArticleSuggestions.vue';
+import TicketArticles from '@/pages/Tickets/components/TicketArticles.vue';
 import TicketAssignmentDetails from '@/pages/Tickets/components/TicketAssignmentDetails.vue';
 import TicketAuditDetails from '@/pages/Tickets/components/TicketAuditDetails.vue';
 import TicketBasicDetails from '@/pages/Tickets/components/TicketBasicDetails.vue';
@@ -22,6 +24,7 @@ import type { PermissionsMeta, Ticket } from '@/types';
 interface Props {
     ticket: Ticket;
     permissions_meta: PermissionsMeta;
+    can_link_articles: boolean;
 }
 
 const props = defineProps<Props>();
@@ -129,6 +132,15 @@ function unresolve(): void {
                 <TicketPriorityDetails :ticket="ticket" />
                 <TicketAssignmentDetails :ticket="ticket" />
                 <TicketLabels :ticket="ticket" />
+                <TicketArticles
+                    :ticket-id="ticket.id"
+                    :articles="ticket.articles ?? []"
+                    :can-link="can_link_articles"
+                />
+                <TicketArticleSuggestions
+                    v-if="can_link_articles"
+                    :ticket-id="ticket.id"
+                />
                 <TicketComments :ticket="ticket" />
                 <TicketAuditDetails :ticket="ticket" />
             </div>

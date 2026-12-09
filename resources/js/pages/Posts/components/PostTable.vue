@@ -4,7 +4,9 @@ import BulkActionButton from '@/components/table/BulkActionButton.vue';
 import ResourceTable from '@/components/table/ResourceTable.vue';
 import type { ResourceTableColumn } from '@/components/table/ResourceTable.vue';
 import RowActions from '@/components/table/RowActions.vue';
+import { Badge } from '@/components/ui/badge';
 import { formatDate, truncate } from '@/lib/formatters';
+import PostVisibilityBadge from '@/pages/Posts/components/PostVisibilityBadge.vue';
 import { edit as postsEdit, show as postsShow } from '@/routes/posts';
 import type { Post } from '@/types';
 
@@ -40,6 +42,7 @@ function truncatePlainText(
 const columns: ResourceTableColumn[] = [
     { key: 'title', label: 'Title' },
     { key: 'description', label: 'Description' },
+    { key: 'visibility', label: 'Visibility' },
     { key: 'tags', label: 'Tags' },
     { key: 'created_at', label: 'Created' },
 ];
@@ -62,6 +65,13 @@ const columns: ResourceTableColumn[] = [
 
         <template #cell-description="{ row }">
             {{ truncatePlainText(row.description, 30) }}
+        </template>
+
+        <template #cell-visibility="{ row }">
+            <div class="flex flex-wrap items-center gap-2">
+                <PostVisibilityBadge :visibility="row.visibility" />
+                <Badge v-if="row.is_faq" variant="outline">FAQ</Badge>
+            </div>
         </template>
 
         <template #cell-tags="{ row }">

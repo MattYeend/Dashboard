@@ -2,11 +2,12 @@
 import { useForm } from '@inertiajs/vue3';
 import PostForm from '@/pages/Posts/components/PostForm.vue';
 import { update as postsUpdate } from '@/routes/posts';
-import type { Post } from '@/types';
+import type { KnowledgeBaseVisibility, Post } from '@/types';
 
 interface CategoryOption {
     id: number;
     name: string;
+    visibility: KnowledgeBaseVisibility;
 }
 
 interface TagOption {
@@ -18,6 +19,7 @@ interface Props {
     post: Post;
     categories: CategoryOption[];
     tags: TagOption[];
+    can_publish: boolean;
 }
 
 const props = defineProps<Props>();
@@ -28,6 +30,8 @@ const form = useForm({
     image: null as File | null,
     category_ids: props.post.categories?.map((category) => category.id) ?? [],
     tag_ids: props.post.tags?.map((tag) => tag.id) ?? [],
+    visibility: props.post.visibility,
+    is_faq: props.post.is_faq,
 });
 
 function onFileChange(file: File | null): void {
@@ -49,8 +53,11 @@ function submit(): void {
                 v-model:description="form.description"
                 v-model:category-ids="form.category_ids"
                 v-model:tag-ids="form.tag_ids"
+                v-model:visibility="form.visibility"
+                v-model:is-faq="form.is_faq"
                 :categories="categories"
                 :tags="tags"
+                :can-publish="can_publish"
                 :existing-image="post.image"
                 :is-editing="true"
                 :processing="form.processing"

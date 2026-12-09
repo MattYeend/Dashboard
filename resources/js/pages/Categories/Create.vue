@@ -3,9 +3,11 @@ import { useForm } from '@inertiajs/vue3';
 import { nullIfBlank } from '@/lib/forms';
 import CategoryForm from '@/pages/Categories/components/CategoryForm.vue';
 import { store as categoriesStore } from '@/routes/categories';
+import type { KnowledgeBaseVisibility } from '@/types';
 
 interface Props {
     parentOptions: { value: number; label: string }[];
+    can_set_visibility: boolean;
 }
 
 defineProps<Props>();
@@ -14,6 +16,7 @@ const form = useForm({
     parent_id: null as number | null,
     name: '',
     description: '',
+    visibility: 'internal' as KnowledgeBaseVisibility,
 });
 
 function submit(): void {
@@ -33,7 +36,9 @@ function submit(): void {
                 v-model:parent-id="form.parent_id"
                 v-model:name="form.name"
                 v-model:description="form.description"
+                v-model:visibility="form.visibility"
                 :parent-options="parentOptions"
+                :can-set-visibility="can_set_visibility"
                 :is-editing="false"
                 :processing="form.processing"
                 :errors="form.errors"

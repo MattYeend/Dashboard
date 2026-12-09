@@ -61,6 +61,7 @@ import { index as coursesIndex } from '@/routes/courses';
 import { board as dealsBoard } from '@/routes/deals';
 import { index as lessonsIndex } from '@/routes/lessons';
 import { index as notificationBroadcastsIndex } from '@/routes/notification-broadcasts';
+import { index as postsIndex } from '@/routes/posts';
 import { show as profileShow } from '@/routes/profile';
 import { index as quizzesIndex } from '@/routes/quizzes';
 import { index as systemIndex } from '@/routes/system';
@@ -252,6 +253,10 @@ const navGroups: NavGroup[] = [
                 icon: Newspaper,
                 children: [
                     { title: 'All Posts', href: '/posts' },
+                    {
+                        title: 'Knowledge Base',
+                        href: postsIndex.url({ query: { visibility: 'public' } }),
+                    },
                     { title: 'Categories', href: '/categories' },
                 ],
             },
