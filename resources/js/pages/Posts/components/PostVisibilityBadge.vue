@@ -8,8 +8,12 @@ const props = defineProps<{
     visibility: KnowledgeBaseVisibility;
 }>();
 
-const label = computed(() => (props.visibility === 'public' ? 'Public' : 'Internal'));
-const variant = computed(() => (props.visibility === 'public' ? 'default' : 'secondary'));
+const label = computed(() =>
+    props.visibility === 'public' ? 'Public' : 'Internal',
+);
+const variant = computed(() =>
+    props.visibility === 'public' ? 'default' : 'secondary',
+);
 </script>
 
 <template>

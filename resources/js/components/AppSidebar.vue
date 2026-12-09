@@ -255,7 +255,9 @@ const navGroups: NavGroup[] = [
                     { title: 'All Posts', href: '/posts' },
                     {
                         title: 'Knowledge Base',
-                        href: postsIndex.url({ query: { visibility: 'public' } }),
+                        href: postsIndex.url({
+                            query: { visibility: 'public' },
+                        }),
                     },
                     { title: 'Categories', href: '/categories' },
                 ],

@@ -58,7 +58,9 @@ function currentQuery(): URLSearchParams {
     return new URL(page.url, 'http://localhost').searchParams;
 }
 
-function readVisibility(value: string | null): VisibilityFilterValue['visibility'] {
+function readVisibility(
+    value: string | null,
+): VisibilityFilterValue['visibility'] {
     return value === 'public' || value === 'internal' ? value : '';
 }
 

@@ -28,9 +28,16 @@ function detach(article: TicketArticle): void {
         </p>
 
         <ul v-else class="space-y-2">
-            <li v-for="article in articles" :key="article.id" class="flex items-center justify-between gap-3">
+            <li
+                v-for="article in articles"
+                :key="article.id"
+                class="flex items-center justify-between gap-3"
+            >
                 <div class="flex items-center gap-2">
-                    <Link :href="show.url(article.id)" class="text-sm font-medium underline-offset-4 hover:underline">
+                    <Link
+                        :href="show.url(article.id)"
+                        class="text-sm font-medium underline-offset-4 hover:underline"
+                    >
                         {{ article.title }}
                     </Link>
                     <PostVisibilityBadge :visibility="article.visibility" />

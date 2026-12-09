@@ -12,13 +12,18 @@ const emit = defineEmits<{
 }>();
 
 function onChange(event: Event): void {
-    emit('update:modelValue', (event.target as HTMLSelectElement).value as KnowledgeBaseVisibility);
+    emit(
+        'update:modelValue',
+        (event.target as HTMLSelectElement).value as KnowledgeBaseVisibility,
+    );
 }
 </script>
 
 <template>
     <div class="space-y-1">
-        <label class="text-sm font-medium" for="category-visibility">Visibility</label>
+        <label class="text-sm font-medium" for="category-visibility"
+            >Visibility</label
+        >
         <select
             id="category-visibility"
             :value="modelValue"
@@ -30,7 +35,8 @@ function onChange(event: Event): void {
             <option value="public">Public (help centre)</option>
         </select>
         <p class="text-sm text-muted-foreground">
-            Articles in an internal category are never shown on the public help centre.
+            Articles in an internal category are never shown on the public help
+            centre.
         </p>
         <p v-if="!canSetVisibility" class="text-sm text-muted-foreground">
             You do not have permission to change visibility.

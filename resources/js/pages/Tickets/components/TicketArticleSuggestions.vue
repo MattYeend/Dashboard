@@ -31,20 +31,25 @@ async function load(): Promise<void> {
     failed.value = false;
 
     try {
-        const response = await fetch(suggest.url(props.ticketId, { query: { q: term.value } }), {
-            headers: {
-                Accept: 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
+        const response = await fetch(
+            suggest.url(props.ticketId, { query: { q: term.value } }),
+            {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                signal: controller.signal,
             },
-            credentials: 'same-origin',
-            signal: controller.signal,
-        });
+        );
 
         if (!response.ok) {
             throw new Error(`Request failed with status ${response.status}`);
         }
 
-        const payload = (await response.json()) as { data: ArticleSuggestion[] };
+        const payload = (await response.json()) as {
+            data: ArticleSuggestion[];
+        };
 
         results.value = payload.data;
         loading.value = false;
@@ -111,10 +116,19 @@ onBeforeUnmount(() => {
         <p v-else-if="failed" class="text-sm text-destructive">
             Suggestions could not be loaded. Try again in a moment.
         </p>
-        <p v-else-if="results.length === 0" class="text-sm text-muted-foreground">No matching articles found.</p>
+        <p
+            v-else-if="results.length === 0"
+            class="text-sm text-muted-foreground"
+        >
+            No matching articles found.
+        </p>
 
         <ul v-else class="space-y-2">
-            <li v-for="article in results" :key="article.id" class="flex items-center justify-between gap-3">
+            <li
+                v-for="article in results"
+                :key="article.id"
+                class="flex items-center justify-between gap-3"
+            >
                 <div class="flex items-center gap-2">
                     <span class="text-sm font-medium">{{ article.title }}</span>
                     <PostVisibilityBadge :visibility="article.visibility" />
