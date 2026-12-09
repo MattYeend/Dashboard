@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Posts;
 
+use App\Models\Post;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Spatie\Multitenancy\Models\Tenant;
 
 class UpdatePostRequest extends FormRequest
 {
@@ -29,6 +31,8 @@ class UpdatePostRequest extends FormRequest
             'title' => $this->titleRules(),
             'description' => $this->descriptionRules(),
             'image' => $this->imageRules(),
+            'is_faq' => $this->isFaqRules(),
+            'visibility' => $this->visibilityRules(),
             'meta' => $this->metaRules(),
             'category_ids' => $this->categoryIdsRules(),
             'category_ids.*' => $this->categoryIdRules(),
@@ -52,6 +56,8 @@ class UpdatePostRequest extends FormRequest
             'description.string' => 'The post description must be a string.',
             'image.image' => 'The image must be a valid image file.',
             'image.max' => 'The image may not be larger than 5MB.',
+            'is_faq.boolean' => 'The FAQ setting must be true or false.',
+            'visibility.in' => 'The visibility must be public or internal.',
             'category_ids.array' => 'Categories must be provided as a list.',
             'category_ids.*.exists' => 'One or more selected categories are invalid.',
             'tag_ids.array' => 'Tags must be provided as a list.',
@@ -104,6 +110,36 @@ class UpdatePostRequest extends FormRequest
     }
 
     /**
+     * Get validation rules for the is_faq field.
+     *
+     * @return array<mixed>
+     */
+    protected function isFaqRules(): array
+    {
+        return [
+            'sometimes',
+            'boolean',
+        ];
+    }
+
+    /**
+     * Get validation rules for the visibility field.
+     *
+     * The value is applied by ApplyPostVisibility, which checks the
+     * publish permission and the category rules.
+     *
+     * @return array<mixed>
+     */
+    protected function visibilityRules(): array
+    {
+        return [
+            'sometimes',
+            'string',
+            Rule::in([Post::VISIBILITY_PUBLIC, Post::VISIBILITY_INTERNAL]),
+        ];
+    }
+
+    /**
      * Get validation rules for the meta field.
      *
      * @return array<mixed>
@@ -134,13 +170,18 @@ class UpdatePostRequest extends FormRequest
     /**
      * Get validation rules for each category_ids entry.
      *
+     * Restricted to the current organisation so another organisation's
+     * (possibly public) category can never be attached.
+     *
      * @return array<mixed>
      */
     protected function categoryIdRules(): array
     {
         return [
             'integer',
-            Rule::exists('categories', 'id'),
+            Rule::exists('categories', 'id')
+                ->where('organisation_id', (int) (Tenant::current()->id ?? 0))
+                ->whereNull('deleted_at'),
         ];
     }
 

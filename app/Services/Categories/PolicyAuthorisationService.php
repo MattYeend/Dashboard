@@ -167,6 +167,19 @@ class PolicyAuthorisationService
     }
 
     /**
+     * Determine whether the user can change a category's public or internal visibility.
+     */
+    public function canSetVisibility(User $actor, Category $target): bool
+    {
+        if (! $this->belongsToCurrentOrganisation($target)) {
+            return false;
+        }
+
+        return $actor->can('publish knowledge base')
+            && $this->activeChecker->isActive($target);
+    }
+
+    /**
      * Determine whether the category was created by a user who outranks the actor.
      *
      * Prevents admins from managing categories created by super admins.

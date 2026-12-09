@@ -119,4 +119,12 @@ class CategoryPolicy
     {
         return $this->authorisationService->canExport($user);
     }
+
+    /**
+     * Determine whether the user can change a category's visibility.
+     */
+    public function setVisibility(User $user, Category $category): bool
+    {
+        return $this->authorisationService->canSetVisibility($user, $category);
+    }
 }

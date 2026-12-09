@@ -50,6 +50,7 @@ use Illuminate\Support\Carbon;
     'title',
     'description',
     'image',
+    'is_faq',
     'meta',
     'created_by',
     'updated_by',

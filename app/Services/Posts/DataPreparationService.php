@@ -21,6 +21,7 @@ class DataPreparationService
             'title' => $data['title'],
             'description' => Purifier::clean($data['description'], 'posts'),
             'image' => $this->storeImage($data['image'] ?? null),
+            'is_faq' => (bool) ($data['is_faq'] ?? false),
             'meta' => $data['meta'] ?? null,
         ];
     }
@@ -37,6 +38,7 @@ class DataPreparationService
             'title',
             'description',
             'image',
+            'is_faq',
             'meta',
         ];
 
@@ -57,6 +59,7 @@ class DataPreparationService
             $payload[$field] = match ($field) {
                 'description' => Purifier::clean($data['description'], 'posts'),
                 'image' => $this->storeImage($data[$field]),
+                'is_faq' => (bool) $data['is_faq'],
                 default => $data[$field],
             };
         }
