@@ -73,6 +73,10 @@ class QueryService
                     'update',
                     $post
                 ),
+                'can_publish' => $user->can(
+                    'publish',
+                    $post
+                ),
             ],
             $this->getPermissions($user),
             $this->baseData(),
@@ -81,6 +85,9 @@ class QueryService
 
     /**
      * Get data needed to populate create and edit forms.
+     *
+     * Category visibility is included so the form can warn when a post
+     * cannot be published because it sits in an internal category.
      */
     public function getFormData(): array
     {
@@ -88,6 +95,7 @@ class QueryService
             'categories' => Category::orderBy('name')->get([
                 'id',
                 'name',
+                'visibility',
             ]),
             'tags' => Tag::orderBy('name')->get([
                 'id',

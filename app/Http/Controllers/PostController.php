@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Posts\ApplyPostVisibility;
 use App\Actions\Posts\PublishPost;
 use App\Actions\Posts\UnpublishPost;
 use App\Http\Requests\BulkIdsRequest;
@@ -53,6 +54,8 @@ class PostController extends Controller
                 'sort_direction',
                 'trashed',
                 'per_page',
+                'visibility',
+                'is_faq',
             ])
         );
 
@@ -67,7 +70,7 @@ class PostController extends Controller
      *
      * Authorises via the 'create' policy before rendering.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $this->authorize(
             'create',
@@ -76,7 +79,12 @@ class PostController extends Controller
 
         return Inertia::render(
             'Posts/Create',
-            $this->query->getFormData()
+            array_merge(
+                $this->query->getFormData(),
+                [
+                    'can_publish' => $request->user()->can('publish knowledge base'),
+                ],
+            )
         );
     }
 
@@ -86,9 +94,17 @@ class PostController extends Controller
      * Validation and authorisation are handled upstream by
      * StorePostRequest.
      */
-    public function store(StorePostRequest $request): JsonResponse|RedirectResponse
-    {
+    public function store(
+        StorePostRequest $request,
+        ApplyPostVisibility $applyVisibility
+    ): JsonResponse|RedirectResponse {
         $post = $this->management->store($request);
+
+        $applyVisibility(
+            $post,
+            $request->user(),
+            $request->validated('visibility')
+        );
 
         if ($request->wantsJson()) {
             return response()->json($post, 201);
@@ -164,11 +180,18 @@ class PostController extends Controller
      */
     public function update(
         UpdatePostRequest $request,
-        Post $post
+        Post $post,
+        ApplyPostVisibility $applyVisibility
     ): JsonResponse|RedirectResponse {
         $post = $this->management->update(
             $request,
             $post
+        );
+
+        $applyVisibility(
+            $post,
+            $request->user(),
+            $request->validated('visibility')
         );
 
         if ($request->wantsJson()) {
@@ -427,6 +450,8 @@ class PostController extends Controller
             $request->only([
                 'search',
                 'trashed',
+                'visibility',
+                'is_faq',
             ])
         );
     }
@@ -488,6 +513,11 @@ class PostController extends Controller
             ->json($result);
     }
 
+    /**
+     * Publish a post as a public knowledge base article.
+     *
+     * Authorises via the 'publish' policy before proceeding.
+     */
     public function publish(
         Request $request,
         Post $post,
@@ -510,6 +540,11 @@ class PostController extends Controller
             );
     }
 
+    /**
+     * Unpublish a knowledge base article, making it internal again.
+     *
+     * Authorises via the 'publish' policy before proceeding.
+     */
     public function unpublish(
         Request $request,
         Post $post,
