@@ -818,6 +818,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{ticket}/resolve', [TicketController::class, 'resolve'])->name('resolve');
             Route::post('/{ticket}/unresolve', [TicketController::class, 'unresolve'])->name('unresolve');
             Route::delete('/{ticket}', [TicketController::class, 'destroy'])->name('destroy');
+            Route::get('/{ticket}/article-suggestions', [TicketController::class, 'suggestArticles'])->name('articles.suggest');
         });
 
         Route::prefix('activities')->name('activities.')->group(function () {

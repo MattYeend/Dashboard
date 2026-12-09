@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Posts\LinkPostToTicket;
+use App\Actions\Posts\SuggestArticlesForTicket;
 use App\Actions\Posts\UnlinkPostFromTicket;
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Tickets\ImportTicketRequest;
 use App\Http\Requests\Tickets\LinkArticleRequest;
 use App\Http\Requests\Tickets\StoreTicketRequest;
+use App\Http\Requests\Tickets\SuggestArticlesRequest;
 use App\Http\Requests\Tickets\UpdateTicketRequest;
 use App\Models\Post;
 use App\Models\Ticket;
@@ -127,12 +129,23 @@ class TicketController extends Controller
             $ticket
         );
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $ticket
-            ),
-            ['canEdit' => $request->user()->can('update', $ticket)],
+        $data = $this->query->getById(
+            $request->user(),
+            $ticket
+        );
+
+        $data['ticket']['articles'] = $ticket->knowledgeBaseArticles()
+            ->get([
+                'posts.id',
+                'posts.title',
+                'posts.visibility',
+                'posts.slug',
+            ])
+            ->makeHidden('pivot');
+
+        $data['can_link_articles'] = $request->user()->can(
+            'linkArticle',
+            $ticket
         );
 
         return Inertia::render(
@@ -489,7 +502,7 @@ class TicketController extends Controller
         ]);
     }
 
-    /**
+        /**
      * Commit a previously previewed import, persisting valid rows only.
      *
      * Authorises via the 'import' policy before proceeding.
@@ -523,6 +536,12 @@ class TicketController extends Controller
             ->json($result);
     }
 
+    /**
+     * Link a knowledge base article to a ticket.
+     *
+     * Validation and authorisation are handled upstream by
+     * LinkArticleRequest.
+     */
     public function linkArticle(
         LinkArticleRequest $request,
         Ticket $ticket,
@@ -545,12 +564,22 @@ class TicketController extends Controller
             );
     }
 
+    /**
+     * Remove a knowledge base article from a ticket.
+     *
+     * Authorises via the 'linkArticle' policy before proceeding.
+     */
     public function unlinkArticle(
         Request $request,
         Ticket $ticket,
         Post $post,
         UnlinkPostFromTicket $action
     ): RedirectResponse {
+        $this->authorize(
+            'linkArticle',
+            $ticket
+        );
+
         $action(
             $post,
             $ticket,
@@ -562,5 +591,23 @@ class TicketController extends Controller
                 'success',
                 'Article removed from ticket.'
             );
+    }
+
+    /**
+     * Suggest knowledge base articles for a ticket.
+     *
+     * Authorisation is handled by SuggestArticlesRequest::authorize().
+     */
+    public function suggestArticles(
+        SuggestArticlesRequest $request,
+        Ticket $ticket,
+        SuggestArticlesForTicket $suggest,
+    ): JsonResponse {
+        return response()->json([
+            'data' => $suggest(
+                $ticket,
+                $request->validated('q')
+            ),
+        ]);
     }
 }

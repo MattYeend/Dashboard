@@ -67,6 +67,7 @@ class QueryService
 
         return array_merge(
             ['ticket' => $this->formatterService->format($ticket)],
+            ['canEdit' => $user->can('update', $ticket)],
             $this->getPermissions($user),
             $this->baseData(),
         );
