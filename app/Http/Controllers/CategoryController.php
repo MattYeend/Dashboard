@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Categories\SetCategoryVisibility;
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Categories\ImportCategoryRequest;
 use App\Http\Requests\Categories\StoreCategoryRequest;
@@ -65,7 +66,7 @@ class CategoryController extends Controller
      *
      * Authorises via the 'create' policy before rendering.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $this->authorize(
             'create',
@@ -74,7 +75,12 @@ class CategoryController extends Controller
 
         return Inertia::render(
             'Categories/Create',
-            $this->query->getFormData()
+            array_merge(
+                $this->query->getFormData(),
+                [
+                    'can_set_visibility' => $request->user()->can('publish knowledge base'),
+                ],
+            )
         );
     }
 
@@ -84,9 +90,17 @@ class CategoryController extends Controller
      * Validation and authorisation are handled upstream by
      * StoreCategoryRequest.
      */
-    public function store(StoreCategoryRequest $request): JsonResponse|RedirectResponse
-    {
+    public function store(
+        StoreCategoryRequest $request,
+        SetCategoryVisibility $setVisibility
+    ): JsonResponse|RedirectResponse {
         $category = $this->management->store($request);
+
+        $category = $setVisibility(
+            $category,
+            $request->user(),
+            $request->validated('visibility')
+        );
 
         if ($request->wantsJson()) {
             return response()->json($category, 201);
@@ -146,6 +160,9 @@ class CategoryController extends Controller
                 $category
             ),
             $this->query->getFormData($category->id),
+            [
+                'can_set_visibility' => $request->user()->can('setVisibility', $category),
+            ],
         );
 
         return Inertia::render(
@@ -162,11 +179,18 @@ class CategoryController extends Controller
      */
     public function update(
         UpdateCategoryRequest $request,
-        Category $category
+        Category $category,
+        SetCategoryVisibility $setVisibility
     ): JsonResponse|RedirectResponse {
         $category = $this->management->update(
             $request,
             $category
+        );
+
+        $category = $setVisibility(
+            $category,
+            $request->user(),
+            $request->validated('visibility')
         );
 
         if ($request->wantsJson()) {

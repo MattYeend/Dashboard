@@ -33,6 +33,49 @@ class FilterService
     }
 
     /**
+     * Apply a visibility filter to the query.
+     *
+     * Anything other than a known visibility value is ignored.
+     *
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
+    public function applyVisibility(Builder $query, mixed $visibility): Builder
+    {
+        if (! is_string($visibility) || ! in_array($visibility, [
+            Post::VISIBILITY_PUBLIC,
+            Post::VISIBILITY_INTERNAL,
+        ], true)) {
+            return $query;
+        }
+
+        return $query->where('visibility', $visibility);
+    }
+
+    /**
+     * Apply an FAQ filter to the query.
+     *
+     * Accepts 1, 0, true and false. Anything else is ignored.
+     *
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
+    public function applyFaq(Builder $query, mixed $isFaq): Builder
+    {
+        if ($isFaq === null || $isFaq === '' || is_array($isFaq)) {
+            return $query;
+        }
+
+        $flag = filter_var($isFaq, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        if ($flag === null) {
+            return $query;
+        }
+
+        return $query->where('is_faq', $flag);
+    }
+
+    /**
      * Apply all filters to the query.
      *
      * @param  Builder<Post>  $query
@@ -41,6 +84,9 @@ class FilterService
      */
     public function applyAll(Builder $query, array $filters): Builder
     {
-        return $this->applySearch($query, $filters['search'] ?? null);
+        $query = $this->applySearch($query, $filters['search'] ?? null);
+        $query = $this->applyVisibility($query, $filters['visibility'] ?? null);
+
+        return $this->applyFaq($query, $filters['is_faq'] ?? null);
     }
 }

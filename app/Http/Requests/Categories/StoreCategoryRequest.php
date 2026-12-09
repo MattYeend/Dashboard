@@ -7,6 +7,8 @@ namespace App\Http\Requests\Categories;
 use App\Models\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Spatie\Multitenancy\Models\Tenant;
 
 class StoreCategoryRequest extends FormRequest
 {
@@ -30,6 +32,7 @@ class StoreCategoryRequest extends FormRequest
             'name' => $this->nameRules(),
             'slug' => $this->slugRules(),
             'description' => $this->descriptionRules(),
+            'visibility' => $this->visibilityRules(),
             'meta' => $this->metaRules(),
         ];
     }
@@ -49,11 +52,14 @@ class StoreCategoryRequest extends FormRequest
             'slug.string' => 'The slug must be a string.',
             'slug.max' => 'The slug may not exceed 255 characters.',
             'slug.unique' => 'This slug is already in use.',
+            'visibility.in' => 'The visibility must be public or internal.',
         ];
     }
 
     /**
      * Get validation rules for the parent_id field.
+     *
+     * The parent must belong to the current organisation and not be deleted.
      *
      * @return array<mixed>
      */
@@ -62,7 +68,9 @@ class StoreCategoryRequest extends FormRequest
         return [
             'nullable',
             'integer',
-            'exists:categories,id',
+            Rule::exists('categories', 'id')
+                ->where('organisation_id', (int) (Tenant::current()->id ?? 0))
+                ->whereNull('deleted_at'),
         ];
     }
 
@@ -106,6 +114,25 @@ class StoreCategoryRequest extends FormRequest
         return [
             'nullable',
             'string',
+        ];
+    }
+
+    /**
+     * Get validation rules for the visibility field.
+     *
+     * Applied by SetCategoryVisibility, never by mass assignment.
+     *
+     * @return array<mixed>
+     */
+    protected function visibilityRules(): array
+    {
+        return [
+            'sometimes',
+            'string',
+            Rule::in([
+                Category::VISIBILITY_PUBLIC,
+                Category::VISIBILITY_INTERNAL,
+            ]),
         ];
     }
 
