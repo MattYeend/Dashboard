@@ -502,7 +502,7 @@ class TicketController extends Controller
         ]);
     }
 
-        /**
+    /**
      * Commit a previously previewed import, persisting valid rows only.
      *
      * Authorises via the 'import' policy before proceeding.

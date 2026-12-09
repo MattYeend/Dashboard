@@ -20,10 +20,10 @@ class SuggestArticlesRequest extends FormRequest
     {
         return [
             'q' => [
-                'nullable', 
-                'string', 
-                'max:200'
-                ],
+                'nullable',
+                'string',
+                'max:200',
+            ],
         ];
     }
 }
