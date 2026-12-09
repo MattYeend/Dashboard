@@ -1,5 +1,15 @@
 import type { Comment } from './comment';
 
+export type KnowledgeBaseVisibility = 'public' | 'internal';
+
+export interface ArticleSuggestion {
+    id: number;
+    title: string;
+    slug: string | null;
+    visibility: KnowledgeBaseVisibility;
+    is_faq: boolean;
+}
+
 export interface Post {
     id: number;
     organisation_id: number;
@@ -7,6 +17,12 @@ export interface Post {
     description: string;
     image: string | null;
     meta: Record<string, unknown> | null;
+    visibility: KnowledgeBaseVisibility;
+    is_faq: boolean;
+    slug: string | null;
+    published_at: string | null;
+    helpful_count: number;
+    unhelpful_count: number;
     created_by: number | null;
     updated_by: number | null;
     deleted_by: number | null;

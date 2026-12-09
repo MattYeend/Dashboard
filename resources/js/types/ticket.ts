@@ -1,5 +1,12 @@
 import type { Comment } from './comment';
 
+export interface TicketArticle {
+    id: number;
+    title: string;
+    visibility: 'public' | 'internal';
+    slug: string | null;
+}
+
 export interface Ticket {
     id: number;
     organisation_id: number;
@@ -10,6 +17,7 @@ export interface Ticket {
     ticket_status_id: number | null;
     ticket_priority_id: number | null;
     assigned_to: number | null;
+    articles?: TicketArticle[];
     meta: Record<string, unknown> | null;
     created_by: number | null;
     updated_by: number | null;

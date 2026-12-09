@@ -1,3 +1,5 @@
+import type { KnowledgeBaseVisibility } from './post';
+
 export interface Category {
     id: number;
     organisation_id: number;
@@ -5,6 +7,7 @@ export interface Category {
     name: string;
     slug: string;
     description: string | null;
+    visibility: KnowledgeBaseVisibility;
     meta: Record<string, unknown> | null;
     created_by: number | null;
     updated_by: number | null;
