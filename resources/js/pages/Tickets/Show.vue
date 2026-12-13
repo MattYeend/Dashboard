@@ -25,6 +25,7 @@ interface Props {
     ticket: Ticket;
     permissions_meta: PermissionsMeta;
     can_link_articles: boolean;
+    organisation_slug: string | null;
 }
 
 const props = defineProps<Props>();
@@ -136,6 +137,7 @@ function unresolve(): void {
                     :ticket-id="ticket.id"
                     :articles="ticket.articles ?? []"
                     :can-link="can_link_articles"
+                    :organisation-slug="organisation_slug"
                 />
                 <TicketArticleSuggestions
                     v-if="can_link_articles"

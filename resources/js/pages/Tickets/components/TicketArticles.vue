@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-
 import PostVisibilityBadge from '@/pages/Posts/components/PostVisibilityBadge.vue';
+import { show as helpShow } from '@/routes/help';
 import { show } from '@/routes/posts';
 import { unlink } from '@/routes/tickets/articles';
 import type { TicketArticle } from '@/types';
@@ -10,11 +10,27 @@ const props = defineProps<{
     ticketId: number;
     articles: TicketArticle[];
     canLink: boolean;
+    organisationSlug: string | null;
 }>();
 
 function detach(article: TicketArticle): void {
     router.delete(unlink.url({ ticket: props.ticketId, post: article.id }), {
         preserveScroll: true,
+    });
+}
+
+function helpCentreUrl(article: TicketArticle): string | null {
+    if (
+        props.organisationSlug === null ||
+        article.visibility !== 'public' ||
+        article.slug === null
+    ) {
+        return null;
+    }
+
+    return helpShow.url({
+        organisation: props.organisationSlug,
+        slug: article.slug,
     });
 }
 </script>
@@ -41,6 +57,15 @@ function detach(article: TicketArticle): void {
                         {{ article.title }}
                     </Link>
                     <PostVisibilityBadge :visibility="article.visibility" />
+                    <a
+                        v-if="helpCentreUrl(article)"
+                        :href="helpCentreUrl(article) ?? undefined"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-sm underline-offset-4 hover:underline"
+                    >
+                        Open in help centre
+                    </a>
                 </div>
 
                 <button

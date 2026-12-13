@@ -13,6 +13,7 @@ use App\Http\Requests\Tickets\LinkArticleRequest;
 use App\Http\Requests\Tickets\StoreTicketRequest;
 use App\Http\Requests\Tickets\SuggestArticlesRequest;
 use App\Http\Requests\Tickets\UpdateTicketRequest;
+use App\Models\Organisation;
 use App\Models\Post;
 use App\Models\Ticket;
 use App\Services\Tickets\ManagementService;
@@ -147,6 +148,8 @@ class TicketController extends Controller
             'linkArticle',
             $ticket
         );
+
+        $data['organisation_slug'] = Organisation::current()?->slug;
 
         return Inertia::render(
             'Tickets/Show',
