@@ -31,7 +31,9 @@ function helpOrganisation(): Organisation
         throw new RuntimeException('No current organisation in this test.');
     }
 
-    if (blank($organisation->slug)) {
+    $slug = (string) $organisation->slug;
+
+    if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
         $organisation->forceFill(['slug' => 'help-test-'.$organisation->id])->save();
     }
 
