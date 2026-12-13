@@ -96,6 +96,7 @@ class ManagementService
 
         $companies = Company::onlyTrashed()
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -126,7 +127,9 @@ class ManagementService
     ): array {
         $requestedIds = collect($ids)->unique()->values();
 
-        $companies = Company::whereIn('id', $requestedIds)->get();
+        $companies = Company::whereIn('id', $requestedIds)
+            ->orderBy('id')
+            ->get();
 
         $deleted = [];
 
