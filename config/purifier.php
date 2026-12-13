@@ -110,6 +110,20 @@ return [
         'custom_elements' => [
             ['u', 'Inline', 'Inline', 'Common'],
         ],
+        'help' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'h2,h3,h4,p,br,hr,strong,b,em,i,u,ul,ol,li,blockquote,code,pre,a[href|title],img[src|alt|width|height],table,thead,tbody,tr,th,td',
+            'HTML.ForbiddenElements' => ['script', 'iframe', 'form', 'style', 'object', 'embed', 'link', 'meta'],
+            'URI.AllowedSchemes' => [
+                'http' => true,
+                'https' => true,
+                'mailto' => true,
+            ],
+            'HTML.TargetBlank' => true,
+            'HTML.Nofollow' => true,
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => true,
+        ],
     ],
 
 ];
