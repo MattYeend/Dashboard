@@ -17,9 +17,7 @@ function xsrfToken(): string {
         .split('; ')
         .find((row) => row.startsWith('XSRF-TOKEN='));
 
-    return cookie
-        ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
-        : '';
+    return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
 }
 
 async function vote(helpful: boolean): Promise<void> {

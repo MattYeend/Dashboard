@@ -34,9 +34,6 @@ defineProps<{
 
         <h1 class="text-xl font-semibold">Results for "{{ term }}"</h1>
 
-        <HelpResultList
-            :organisation="organisation.slug"
-            :results="results"
-        />
+        <HelpResultList :organisation="organisation.slug" :results="results" />
     </div>
 </template>

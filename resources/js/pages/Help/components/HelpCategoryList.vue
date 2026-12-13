@@ -13,7 +13,11 @@ defineProps<{
     <section v-if="categories.length > 0" class="space-y-6">
         <h2 class="text-lg font-semibold">Browse by category</h2>
 
-        <div v-for="category in categories" :key="category.id" class="space-y-2">
+        <div
+            v-for="category in categories"
+            :key="category.id"
+            class="space-y-2"
+        >
             <h3 class="text-base font-medium">{{ category.name }}</h3>
 
             <ul class="space-y-1">
