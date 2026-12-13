@@ -21,6 +21,7 @@ use Spatie\Multitenancy\Models\Tenant;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property bool $help_centre_noindex
  * @property array|null $meta
  * @property array|null $settings
  * @property CarbonImmutable|null $deleted_at
@@ -241,6 +242,7 @@ class Organisation extends Tenant implements Auditable
             'settings' => 'array',
             'deleted_at' => 'immutable_datetime',
             'restored_at' => 'immutable_datetime',
+            'help_centre_noindex' => 'boolean',
         ];
     }
 }
