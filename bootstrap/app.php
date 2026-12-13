@@ -7,6 +7,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NotImpersonating;
 use App\Http\Middleware\PlatformAdmin;
 use App\Http\Middleware\ResolveCurrentOrganisation;
+use App\Http\Middleware\ResolvePublicOrganisation;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantFromRouteOrganisation;
 use App\Http\Middleware\ShareImpersonationStatus;
@@ -56,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform_admin' => PlatformAdmin::class,
             'not.impersonating' => NotImpersonating::class,
             'organisation.route' => SetTenantFromRouteOrganisation::class,
+            'public.organisation' => ResolvePublicOrganisation::class,
 
         ]);
 
@@ -82,7 +84,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
-            if ($request->is('stripe/webhook') || $request->is('api/*')) {
+            if (
+                $request->is('stripe/webhook')
+                || $request->is('api/*')
+                || $request->routeIs('help.feedback')
+            ) {
                 return $response;
             }
 

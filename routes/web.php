@@ -58,6 +58,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\Public\CampaignTrackingController;
 use App\Http\Controllers\Public\CampaignUnsubscribeController;
+use App\Http\Controllers\Public\HelpCentreController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuoteController;
@@ -110,6 +111,21 @@ Route::prefix('c')->name('campaigns.')->group(function () {
         ->middleware('throttle:campaign-tracking')
         ->name('open');
 });
+
+Route::prefix('help/{organisation}')
+    ->name('help.')
+    ->where(['organisation' => '[a-z0-9\-]+'])
+    ->middleware(['throttle:60,1,help', 'public.organisation'])
+    ->group(function () {
+        Route::get('/', [HelpCentreController::class, 'index'])->name('index');
+        Route::get('/search', [HelpCentreController::class, 'search'])->name('search');
+        Route::get('/{slug}', [HelpCentreController::class, 'show'])
+            ->where('slug', '[a-z0-9\-]+')
+            ->name('show');
+        Route::post('/{slug}/feedback', [HelpCentreController::class, 'feedback'])
+            ->middleware('throttle:10,1,help-feedback')
+            ->name('feedback');
+    });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/organisations/select', [OrganisationSelectController::class, 'index'])->name('organisations.select');
