@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Suppliers;
 
+use App\Http\Requests\Suppliers\StoreSupplierRequest;
 use App\Models\Log;
 use App\Models\Supplier;
 use App\Services\Concerns\ImportsViaPreview;
-use App\Support\SupplierRules;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 
@@ -78,7 +78,7 @@ class ImporterService
 
         $validator = Validator::make(
             $this->attributesFromRow($data),
-            Arr::only(SupplierRules::fields(), $columns),
+            Arr::only((new StoreSupplierRequest)->rules(), $columns),
         );
 
         return $validator->fails() ? $validator->errors()->first() : null;

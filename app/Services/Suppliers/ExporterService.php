@@ -71,7 +71,7 @@ class ExporterService
                     $row = $supplier->only(self::COLUMNS);
 
                     // Written as 1 or 0, so a re-import keeps inactive rows inactive.
-                    $row['is_active'] = $supplier->is_active ? '1' : '0';
+                    $row['is_active'] = $supplier->getAttribute('is_active') ? '1' : '0';
 
                     fputcsv($handle, array_map($this->sanitiseCell(...), $row));
                 }
