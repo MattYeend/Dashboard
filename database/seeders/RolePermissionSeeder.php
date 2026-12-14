@@ -735,6 +735,16 @@ class RolePermissionSeeder extends Seeder
             'force delete time entry',
             'import time entry',
             'export time entry',
+
+            'view any supplier',
+            'create supplier',
+            'view supplier',
+            'edit supplier',
+            'delete supplier',
+            'restore supplier',
+            'force delete supplier',
+            'import supplier',
+            'export supplier',
         ];
 
         foreach ($permissions as $permission) {
@@ -1296,6 +1306,15 @@ class RolePermissionSeeder extends Seeder
             'force delete time entry',
             'import time entry',
             'export time entry',
+            'view any supplier',
+            'create supplier',
+            'view supplier',
+            'edit supplier',
+            'delete supplier',
+            'restore supplier',
+            'force delete supplier',
+            'import supplier',
+            'export supplier',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1700,6 +1719,8 @@ class RolePermissionSeeder extends Seeder
             'delete time entry',
             'restore time entry',
             'export time entry',
+            'view any supplier',
+            'view supplier',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -1964,6 +1985,8 @@ class RolePermissionSeeder extends Seeder
             'view any milestone',
             'view milestone',
             'view timesheet statuses',
+            'view any supplier',
+            'view supplier',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2056,6 +2079,8 @@ class RolePermissionSeeder extends Seeder
             'view timesheet',
             'view any time entry',
             'view time entry',
+            'view any supplier',
+            'view supplier',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
@@ -2805,5 +2830,6 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Timesheet Statuses');
         $this->command->info('- Timesheets');
         $this->command->info('- Time Entries');
+        $this->command->info('- Suppliers');
     }
 }
