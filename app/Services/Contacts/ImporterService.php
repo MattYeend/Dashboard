@@ -6,6 +6,7 @@ namespace App\Services\Contacts;
 
 use App\Models\Contact;
 use App\Models\Log;
+use App\Models\Organisation;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\Concerns\ImportsViaPreview;
@@ -182,6 +183,18 @@ class ImporterService
 
         if (! ctype_digit((string) $data['contactable_id'])) {
             return 'contactable_id must be a positive integer';
+        }
+
+        $modelClass = $this->typeRegistry->modelClassForKey($type);
+        $id = (int) $data['contactable_id'];
+
+        // The owner must exist inside the current organisation.
+        $exists = $modelClass === User::class
+            ? (Organisation::current()?->activeUsers()->whereKey($id)->exists() ?? false)
+            : $modelClass::whereKey($id)->exists();
+
+        if (! $exists) {
+            return "Contact owner {$type} #{$id} does not exist";
         }
 
         if (empty($data['phone']) && empty($data['email'])) {

@@ -6,6 +6,7 @@ namespace App\Services\Addresses;
 
 use App\Models\Address;
 use App\Models\Log;
+use App\Models\Organisation;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\Concerns\ImportsViaPreview;
@@ -197,6 +198,18 @@ class ImporterService
 
         if (! ctype_digit((string) $data['addressable_id'])) {
             return 'addressable_id must be a positive integer';
+        }
+
+        $modelClass = $this->typeRegistry->modelClassForKey($type);
+        $id = (int) $data['addressable_id'];
+
+        // The owner must exist inside the current organisation.
+        $exists = $modelClass === User::class
+            ? (Organisation::current()?->activeUsers()->whereKey($id)->exists() ?? false)
+            : $modelClass::whereKey($id)->exists();
+
+        if (! $exists) {
+            return "Address owner {$type} #{$id} does not exist";
         }
 
         return null;
