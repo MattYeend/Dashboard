@@ -8,6 +8,7 @@ use App\Http\Requests\Suppliers\StoreSupplierRequest;
 use App\Http\Requests\Suppliers\UpdateSupplierRequest;
 use App\Models\Supplier;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -83,6 +84,7 @@ class ManagementService
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
+            /** @var Collection<int, Supplier> $suppliers */
             $suppliers = Supplier::onlyTrashed()->whereIn('id', $requestedIds)->get();
 
             foreach ($suppliers as $supplier) {
@@ -108,6 +110,7 @@ class ManagementService
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
+            /** @var Collection<int, Supplier> $suppliers */
             $suppliers = Supplier::query()->whereIn('id', $requestedIds)->get();
 
             foreach ($suppliers as $supplier) {
