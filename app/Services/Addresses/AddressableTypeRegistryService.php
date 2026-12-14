@@ -6,6 +6,7 @@ namespace App\Services\Addresses;
 
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\Supplier;
 use App\Models\User;
 
 class AddressableTypeRegistryService
@@ -26,6 +27,11 @@ class AddressableTypeRegistryService
             'company' => [
                 'label' => 'Company',
                 'model' => Company::class,
+                'label_field' => 'name',
+            ],
+            'supplier' => [
+                'label' => 'Supplier',
+                'model' => Supplier::class,
                 'label_field' => 'name',
             ],
             'contact' => [

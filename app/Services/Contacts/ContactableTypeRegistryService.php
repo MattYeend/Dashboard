@@ -7,6 +7,7 @@ namespace App\Services\Contacts;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Organisation;
+use App\Models\Supplier;
 use App\Models\Task;
 use App\Models\User;
 
@@ -28,6 +29,11 @@ class ContactableTypeRegistryService
             'company' => [
                 'label' => 'Company',
                 'model' => Company::class,
+                'label_field' => 'name',
+            ],
+            'supplier' => [
+                'label' => 'Supplier',
+                'model' => Supplier::class,
                 'label_field' => 'name',
             ],
             'task' => [
