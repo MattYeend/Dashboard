@@ -70,6 +70,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\Settings\ProfileController as SettingsProfileController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaskController;
@@ -1112,6 +1113,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{quoteStatus}/edit', [QuoteStatusController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{quoteStatus}', [QuoteStatusController::class, 'update'])->name('update');
             Route::delete('/{quoteStatus}', [QuoteStatusController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('suppliers')->name('suppliers.')->group(function () {
+            Route::post('/bulk/delete', [SupplierController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [SupplierController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [SupplierController::class, 'restore'])->whereNumber('id')->name('restore');
+            Route::delete('/{id}/force', [SupplierController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+
+            Route::post('/import/preview', [SupplierController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [SupplierController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [SupplierController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [SupplierController::class, 'index'])->name('index');
+            Route::get('/create', [SupplierController::class, 'create'])->name('create');
+            Route::post('/', [SupplierController::class, 'store'])->name('store');
+            Route::get('/{supplier}', [SupplierController::class, 'show'])->name('show');
+            Route::get('/{supplier}/edit', [SupplierController::class, 'edit'])->name('edit');
+            Route::put('/{supplier}', [SupplierController::class, 'update'])->name('update');
+            Route::patch('/{supplier}', [SupplierController::class, 'update'])->name('patch');
+            Route::delete('/{supplier}', [SupplierController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('quotes')->name('quotes.')->group(function () {
