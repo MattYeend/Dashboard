@@ -47,6 +47,7 @@ use App\Models\Quote;
 use App\Models\QuoteItem;
 use App\Models\QuoteStatus;
 use App\Models\Report;
+use App\Models\Supplier;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\TaskStatus;
@@ -113,6 +114,7 @@ return [
         Campaign::class,
         CampaignRecipient::class,
         EmailSuppression::class,
+        Supplier::class,
     ],
 
     /*
