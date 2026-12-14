@@ -1266,6 +1266,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_REJECT_TIMESHEET = 577;
 
+    // Supplier Management
+    public const ACTION_CREATE_SUPPLIER = 578;
+
+    public const ACTION_UPDATE_SUPPLIER = 579;
+
+    public const ACTION_DELETE_SUPPLIER = 580;
+
+    public const ACTION_RESTORE_SUPPLIER = 581;
+
+    public const ACTION_FORCE_DELETE_SUPPLIER = 582;
+
+    public const ACTION_IMPORT_SUPPLIER = 583;
+
+    public const ACTION_EXPORT_SUPPLIER = 584;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
