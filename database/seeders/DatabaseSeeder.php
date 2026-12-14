@@ -54,6 +54,8 @@ class DatabaseSeeder extends Seeder
             QuoteItemSeeder::class,
             PaymentStatusSeeder::class,
 
+            SupplierSeeder::class,
+
             ProjectStatusSeeder::class,
             ProjectSeeder::class,
 
