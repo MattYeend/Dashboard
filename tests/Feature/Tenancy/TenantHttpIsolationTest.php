@@ -48,6 +48,7 @@ use App\Models\Quote;
 use App\Models\QuoteItem;
 use App\Models\QuoteStatus;
 use App\Models\Report;
+use App\Models\Supplier;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\TaskStatus;
@@ -77,6 +78,7 @@ function tenantResourceMap(): array
         'contacts' => Contact::class,
         'companies' => Company::class,
         'products' => Product::class,
+        'suppliers' => Supplier::class,
         'quotes' => Quote::class,
         'quote-statuses' => QuoteStatus::class,
         'project-statuses' => ProjectStatus::class,
