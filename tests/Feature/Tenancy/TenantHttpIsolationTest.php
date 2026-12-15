@@ -41,6 +41,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\ProjectStatus;
+use App\Models\PurchaseOrderStatus;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
@@ -81,6 +82,7 @@ function tenantResourceMap(): array
         'suppliers' => Supplier::class,
         'quotes' => Quote::class,
         'quote-statuses' => QuoteStatus::class,
+        'purchase-order-statuses' => PurchaseOrderStatus::class,
         'project-statuses' => ProjectStatus::class,
         'timesheet-statuses' => TimesheetStatus::class,
         'timesheets' => Timesheet::class,
