@@ -1092,16 +1092,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.6.4",
+            "version": "8.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "f2ac974d8335478af49fe4a1dc201e5a338b990d"
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/f2ac974d8335478af49fe4a1dc201e5a338b990d",
-                "reference": "f2ac974d8335478af49fe4a1dc201e5a338b990d",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/a3ffebc7223679af42c81b7047ae660e854540cc",
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc",
                 "shasum": ""
             },
             "require": {
@@ -1199,7 +1199,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.6.4"
+                "source": "https://github.com/guzzle/guzzle/tree/8.7.0"
             },
             "funding": [
                 {
@@ -1215,7 +1215,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T03:06:47+00:00"
+            "time": "2026-12-10T17:25:11+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -4930,16 +4930,16 @@
         },
         {
             "name": "spatie/laravel-backup",
-            "version": "10.5.1",
+            "version": "10.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-backup.git",
-                "reference": "55643706ab366c91263dd8b57031055c48645a87"
+                "reference": "fdfe993ac21a50caa63b54286003188344e536ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-backup/zipball/55643706ab366c91263dd8b57031055c48645a87",
-                "reference": "55643706ab366c91263dd8b57031055c48645a87",
+                "url": "https://api.github.com/repos/spatie/laravel-backup/zipball/fdfe993ac21a50caa63b54286003188344e536ab",
+                "reference": "fdfe993ac21a50caa63b54286003188344e536ab",
                 "shasum": ""
             },
             "require": {
@@ -5014,7 +5014,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-backup/issues",
-                "source": "https://github.com/spatie/laravel-backup/tree/10.5.1"
+                "source": "https://github.com/spatie/laravel-backup/tree/10.5.2"
             },
             "funding": [
                 {
@@ -5026,7 +5026,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-30T14:47:04+00:00"
+            "time": "2026-12-09T08:47:59+00:00"
         },
         {
             "name": "spatie/laravel-multitenancy",
