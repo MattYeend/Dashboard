@@ -757,6 +757,7 @@ class RolePermissionSeeder extends Seeder
             'import purchase statuses',
             'export purchase statuses',
             'assign purchase statuses',
+            'change purchase status',
         ];
 
         foreach ($permissions as $permission) {
@@ -1336,6 +1337,7 @@ class RolePermissionSeeder extends Seeder
             'import purchase statuses',
             'export purchase statuses',
             'assign purchase statuses',
+            'change purchase status',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1751,6 +1753,7 @@ class RolePermissionSeeder extends Seeder
             'import purchase statuses',
             'export purchase statuses',
             'assign purchase statuses',
+            'change purchase status',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2543,6 +2546,7 @@ class RolePermissionSeeder extends Seeder
             'import purchase statuses',
             'export purchase statuses',
             'assign purchase statuses',
+            'change purchase status',
         ];
         $support->givePermissionTo($supportPermissions);
 
