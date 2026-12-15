@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         TicketStatusSeeder::class,
         ProjectStatusSeeder::class,
         TimesheetStatusSeeder::class,
+        PurchaseOrderStatusSeeder::class,
     ];
 
     /**
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
             QuoteItemSeeder::class,
             PaymentStatusSeeder::class,
 
+            PurchaseOrderStatusSeeder::class,
             SupplierSeeder::class,
 
             ProjectStatusSeeder::class,
