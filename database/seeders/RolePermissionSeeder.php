@@ -758,6 +758,18 @@ class RolePermissionSeeder extends Seeder
             'export purchase statuses',
             'assign purchase statuses',
             'change purchase status',
+
+            // Purchase order status management
+            'view purchase order statuses',
+            'create purchase order statuses',
+            'edit purchase order statuses',
+            'delete purchase order statuses',
+            'restore purchase order statuses',
+            'force delete purchase order statuses',
+            'import purchase order statuses',
+            'export purchase order statuses',
+            'assign purchase order statuses',
+            'change purchase order statuses',
         ];
 
         foreach ($permissions as $permission) {
@@ -1338,6 +1350,16 @@ class RolePermissionSeeder extends Seeder
             'export purchase statuses',
             'assign purchase statuses',
             'change purchase status',
+            'view purchase order statuses',
+            'create purchase order statuses',
+            'edit purchase order statuses',
+            'delete purchase order statuses',
+            'restore purchase order statuses',
+            'force delete purchase order statuses',
+            'import purchase order statuses',
+            'export purchase order statuses',
+            'assign purchase order statuses',
+            'change purchase order statuses',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1754,6 +1776,16 @@ class RolePermissionSeeder extends Seeder
             'export purchase statuses',
             'assign purchase statuses',
             'change purchase status',
+            'view purchase order statuses',
+            'create purchase order statuses',
+            'edit purchase order statuses',
+            'delete purchase order statuses',
+            'restore purchase order statuses',
+            'force delete purchase order statuses',
+            'import purchase order statuses',
+            'export purchase order statuses',
+            'assign purchase order statuses',
+            'change purchase order statuses',
         ];
         $manager->givePermissionTo($managerPermissions);
 
