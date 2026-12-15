@@ -22,8 +22,7 @@ class ActiveCheckerService
      */
     public function isActive(
         PurchaseOrderStatus $purchaseOrderStatus
-        ): bool
-    {
+    ): bool {
         return ! $purchaseOrderStatus->trashed();
     }
 
@@ -32,8 +31,7 @@ class ActiveCheckerService
      */
     public function isTrashed(
         PurchaseOrderStatus $purchaseOrderStatus
-        ): bool
-    {
+    ): bool {
         return $purchaseOrderStatus->trashed();
     }
 
@@ -43,8 +41,7 @@ class ActiveCheckerService
      */
     public function canBeModified(
         PurchaseOrderStatus $purchaseOrderStatus
-        ): bool
-    {
+    ): bool {
         return $this->isActive($purchaseOrderStatus);
     }
 
@@ -53,8 +50,7 @@ class ActiveCheckerService
      */
     public function isSystem(
         PurchaseOrderStatus $purchaseOrderStatus
-        ): bool
-    {
+    ): bool {
         return $purchaseOrderStatus->isSystem();
     }
 
@@ -63,10 +59,9 @@ class ActiveCheckerService
      */
     public function canBeDeleted(
         PurchaseOrderStatus $purchaseOrderStatus
-        ): bool
-    {
+    ): bool {
         return $this->canBeModified(
-            $purchaseOrderStatus) && 
+            $purchaseOrderStatus) &&
             ! $this->isSystem($purchaseOrderStatus);
     }
 
