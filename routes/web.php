@@ -59,6 +59,7 @@ use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\Public\CampaignTrackingController;
 use App\Http\Controllers\Public\CampaignUnsubscribeController;
 use App\Http\Controllers\Public\HelpCentreController;
+use App\Http\Controllers\PurchaseOrderStatusController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuoteController;
@@ -1113,6 +1114,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{quoteStatus}/edit', [QuoteStatusController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{quoteStatus}', [QuoteStatusController::class, 'update'])->name('update');
             Route::delete('/{quoteStatus}', [QuoteStatusController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('purchase-order-statuses')->name('purchase-order-statuses.')->group(function () {
+            Route::post('/bulk/delete', [PurchaseOrderStatusController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [PurchaseOrderStatusController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [PurchaseOrderStatusController::class, 'restore'])->name('restore');
+            Route::delete('/{id}/force', [PurchaseOrderStatusController::class, 'forceDelete'])->name('force-delete');
+
+            Route::post('/import', [PurchaseOrderStatusController::class, 'import'])->name('import');
+            Route::post('/import/preview', [PurchaseOrderStatusController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [PurchaseOrderStatusController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [PurchaseOrderStatusController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [PurchaseOrderStatusController::class, 'index'])->name('index');
+            Route::get('/create', [PurchaseOrderStatusController::class, 'create'])->name('create');
+            Route::post('/', [PurchaseOrderStatusController::class, 'store'])->name('store');
+            Route::get('/{purchaseOrderStatus}', [PurchaseOrderStatusController::class, 'show'])->name('show');
+            Route::get('/{purchaseOrderStatus}/edit', [PurchaseOrderStatusController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{purchaseOrderStatus}', [PurchaseOrderStatusController::class, 'update'])->name('update');
+            Route::delete('/{purchaseOrderStatus}', [PurchaseOrderStatusController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('suppliers')->name('suppliers.')->group(function () {
