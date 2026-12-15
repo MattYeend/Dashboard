@@ -1092,16 +1092,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.6.4",
+            "version": "8.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "f2ac974d8335478af49fe4a1dc201e5a338b990d"
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/f2ac974d8335478af49fe4a1dc201e5a338b990d",
-                "reference": "f2ac974d8335478af49fe4a1dc201e5a338b990d",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/a3ffebc7223679af42c81b7047ae660e854540cc",
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc",
                 "shasum": ""
             },
             "require": {
@@ -1199,7 +1199,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.6.4"
+                "source": "https://github.com/guzzle/guzzle/tree/8.7.0"
             },
             "funding": [
                 {
@@ -1215,7 +1215,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T03:06:47+00:00"
+            "time": "2026-12-10T17:25:11+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -1723,16 +1723,16 @@
         },
         {
             "name": "laravel/fortify",
-            "version": "v1.44.0",
+            "version": "v1.45.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/fortify.git",
-                "reference": "3cde89dd6d1caf22115c798b3485a567406c8c90"
+                "reference": "d798e92bf0ff36e230e2d4c522517d8794678bd7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/fortify/zipball/3cde89dd6d1caf22115c798b3485a567406c8c90",
-                "reference": "3cde89dd6d1caf22115c798b3485a567406c8c90",
+                "url": "https://api.github.com/repos/laravel/fortify/zipball/d798e92bf0ff36e230e2d4c522517d8794678bd7",
+                "reference": "d798e92bf0ff36e230e2d4c522517d8794678bd7",
                 "shasum": ""
             },
             "require": {
@@ -1784,7 +1784,7 @@
                 "issues": "https://github.com/laravel/fortify/issues",
                 "source": "https://github.com/laravel/fortify"
             },
-            "time": "2026-11-23T14:25:47+00:00"
+            "time": "2026-12-08T15:26:44+00:00"
         },
         {
             "name": "laravel/framework",
@@ -7952,16 +7952,16 @@
         },
         {
             "name": "symfony/property-access",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-access.git",
-                "reference": "ef39edef17b04c451ef16d3c384b055a540c544d"
+                "reference": "b1cbd97efb2e685134caf66bee0fef4558ec75eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-access/zipball/ef39edef17b04c451ef16d3c384b055a540c544d",
-                "reference": "ef39edef17b04c451ef16d3c384b055a540c544d",
+                "url": "https://api.github.com/repos/symfony/property-access/zipball/b1cbd97efb2e685134caf66bee0fef4558ec75eb",
+                "reference": "b1cbd97efb2e685134caf66bee0fef4558ec75eb",
                 "shasum": ""
             },
             "require": {
@@ -8015,7 +8015,7 @@
                 "reflection"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-access/tree/v8.2.0"
+                "source": "https://github.com/symfony/property-access/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8035,26 +8035,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:28:56+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/property-info",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-info.git",
-                "reference": "b9383c59655b11ce74c656580470a386ffb36a8f"
+                "reference": "27e4a42d39e97bf29957e9a0ec11c3200cc6472a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-info/zipball/b9383c59655b11ce74c656580470a386ffb36a8f",
-                "reference": "b9383c59655b11ce74c656580470a386ffb36a8f",
+                "url": "https://api.github.com/repos/symfony/property-info/zipball/27e4a42d39e97bf29957e9a0ec11c3200cc6472a",
+                "reference": "27e4a42d39e97bf29957e9a0ec11c3200cc6472a",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
                 "symfony/string": "^7.4|^8.0",
-                "symfony/type-info": "^7.4.24|^8.1.12"
+                "symfony/type-info": "^7.4.26|~8.1.14|^8.2.1"
             },
             "conflict": {
                 "phpdocumentor/reflection-docblock": "<5.2|>=7",
@@ -8106,7 +8106,7 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-info/tree/v8.2.0"
+                "source": "https://github.com/symfony/property-info/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8126,7 +8126,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T20:28:37+00:00"
+            "time": "2026-12-09T15:16:20+00:00"
         },
         {
             "name": "symfony/routing",
@@ -8220,16 +8220,16 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "1f4e3b5cde126e0c542bbead01fcfe4611a693cb"
+                "reference": "1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/1f4e3b5cde126e0c542bbead01fcfe4611a693cb",
-                "reference": "1f4e3b5cde126e0c542bbead01fcfe4611a693cb",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e",
+                "reference": "1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e",
                 "shasum": ""
             },
             "require": {
@@ -8301,7 +8301,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v8.2.0"
+                "source": "https://github.com/symfony/serializer/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8321,7 +8321,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -8683,16 +8683,16 @@
         },
         {
             "name": "symfony/type-info",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/type-info.git",
-                "reference": "5c580dedcbcd312b8544af28f0a6bb7cf375d4fc"
+                "reference": "4fa285725e6920c2e86600018b34f78770759839"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/type-info/zipball/5c580dedcbcd312b8544af28f0a6bb7cf375d4fc",
-                "reference": "5c580dedcbcd312b8544af28f0a6bb7cf375d4fc",
+                "url": "https://api.github.com/repos/symfony/type-info/zipball/4fa285725e6920c2e86600018b34f78770759839",
+                "reference": "4fa285725e6920c2e86600018b34f78770759839",
                 "shasum": ""
             },
             "require": {
@@ -8744,7 +8744,7 @@
                 "type"
             ],
             "support": {
-                "source": "https://github.com/symfony/type-info/tree/v8.2.0"
+                "source": "https://github.com/symfony/type-info/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8764,7 +8764,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:56:42+00:00"
+            "time": "2026-12-08T15:34:46+00:00"
         },
         {
             "name": "symfony/uid",
@@ -9245,7 +9245,7 @@
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.3.18",
+            "version": "5.3.19",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
@@ -9315,7 +9315,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.18"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.19"
             },
             "funding": [
                 {
