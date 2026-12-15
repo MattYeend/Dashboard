@@ -736,6 +736,7 @@ class RolePermissionSeeder extends Seeder
             'import time entry',
             'export time entry',
 
+            // Supplier management
             'view any supplier',
             'create supplier',
             'view supplier',
@@ -745,6 +746,17 @@ class RolePermissionSeeder extends Seeder
             'force delete supplier',
             'import supplier',
             'export supplier',
+
+            // Purchase status management
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
+            'delete purchase statuses',
+            'restore purchase statuses',
+            'force delete purchase statuses',
+            'import purchase statuses',
+            'export purchase statuses',
+            'assign purchase statuses',
         ];
 
         foreach ($permissions as $permission) {
@@ -1315,6 +1327,15 @@ class RolePermissionSeeder extends Seeder
             'force delete supplier',
             'import supplier',
             'export supplier',
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
+            'delete purchase statuses',
+            'restore purchase statuses',
+            'force delete purchase statuses',
+            'import purchase statuses',
+            'export purchase statuses',
+            'assign purchase statuses',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1721,6 +1742,15 @@ class RolePermissionSeeder extends Seeder
             'export time entry',
             'view any supplier',
             'view supplier',
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
+            'delete purchase statuses',
+            'restore purchase statuses',
+            'force delete purchase statuses',
+            'import purchase statuses',
+            'export purchase statuses',
+            'assign purchase statuses',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -1742,18 +1772,19 @@ class RolePermissionSeeder extends Seeder
             'download files',
             'delete files',
             'view reports',
-            'view task statuses',
             'view any contact information',
             'view contact information',
             'create contact information',
             'edit contact information',
             'delete contact information',
             'restore contact information',
+            'view task statuses',
             'create task statuses',
             'edit task statuses',
             'delete task statuses',
             'restore task statuses',
             'assign task statuses',
+            'change task status',
             'view any task',
             'view task',
             'create task',
@@ -1761,7 +1792,6 @@ class RolePermissionSeeder extends Seeder
             'delete task',
             'restore task',
             'assign task',
-            'change task status',
             'view order statuses',
             'create order statuses',
             'edit order statuses',
@@ -1987,6 +2017,13 @@ class RolePermissionSeeder extends Seeder
             'view timesheet statuses',
             'view any supplier',
             'view supplier',
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
+            'delete purchase statuses',
+            'restore purchase statuses',
+            'assign purchase statuses',
+            'change purchase status',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2081,6 +2118,7 @@ class RolePermissionSeeder extends Seeder
             'view time entry',
             'view any supplier',
             'view supplier',
+            'view purchase statuses',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
@@ -2214,6 +2252,9 @@ class RolePermissionSeeder extends Seeder
             'view campaign statuses',
             'create campaign statuses',
             'edit campaign statuses',
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
         ];
         $moderator->givePermissionTo($moderatorPermissions);
 
@@ -2494,6 +2535,14 @@ class RolePermissionSeeder extends Seeder
             'import campaign statuses',
             'export campaign statuses',
             'assign campaign statuses',
+            'view purchase statuses',
+            'create purchase statuses',
+            'edit purchase statuses',
+            'delete purchase statuses',
+            'restore purchase statuses',
+            'import purchase statuses',
+            'export purchase statuses',
+            'assign purchase statuses',
         ];
         $support->givePermissionTo($supportPermissions);
 
@@ -2615,6 +2664,9 @@ class RolePermissionSeeder extends Seeder
             'view campaign statuses',
             'export campaign statuses',
             'assign campaign statuses',
+            'view purchase statuses',
+            'export purchase statuses',
+            'assign purchase statuses',
         ];
         $analyst->givePermissionTo($analystPermissions);
 
@@ -2696,6 +2748,7 @@ class RolePermissionSeeder extends Seeder
             'create time entry',
             'edit time entry',
             'delete time entry',
+            'view purchase statuses',
         ];
         $user->givePermissionTo($userPermissions);
 
@@ -2745,6 +2798,7 @@ class RolePermissionSeeder extends Seeder
             'view quote statuses',
             'view payment statuses',
             'view campaign statuses',
+            'view purchase statuses',
         ];
         $guest->givePermissionTo($guestPermissions);
 
@@ -2831,5 +2885,6 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Timesheets');
         $this->command->info('- Time Entries');
         $this->command->info('- Suppliers');
+        $this->command->info('- Purchase Statuses');
     }
 }
