@@ -58,6 +58,7 @@ export * from './quote-status';
 export * from './registration-interest';
 export * from './report';
 export * from './subscription';
+export * from './supplier';
 export * from './tag';
 export * from './task';
 export * from './task-status';
