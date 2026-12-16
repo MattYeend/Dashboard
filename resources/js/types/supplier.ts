@@ -1,0 +1,30 @@
+export interface Supplier {
+    id: number;
+    supplier_number: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    website: string | null;
+    vat_number: string | null;
+    registration_number: string | null;
+    account_reference: string | null;
+    payment_terms_days: number | null;
+    currency: string | null;
+    account_manager_id: number | null;
+    is_active: boolean;
+    notes: string | null;
+    meta: Record<string, unknown> | null;
+    created_by: number | null;
+    updated_by: number | null;
+    deleted_by: number | null;
+    restored_by: number | null;
+    restored_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    accountManager?: { id: number; name: string } | null;
+    creator?: { name: string } | null;
+    updater?: { name: string } | null;
+    deleter?: { name: string } | null;
+    restorer?: { name: string } | null;
+}
