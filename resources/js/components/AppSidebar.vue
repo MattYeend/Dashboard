@@ -35,6 +35,7 @@ import {
     SquareCheckBig,
     Tag,
     Ticket,
+    Truck,
     UserCog,
     User2,
     UserPlus,
@@ -168,6 +169,11 @@ const navGroups: NavGroup[] = [
                 title: 'Products',
                 href: '/products',
                 icon: Package,
+            },
+            {
+                title: 'Suppliers',
+                href: '/suppliers',
+                icon: Truck,
             },
             {
                 title: 'Campaigns',
