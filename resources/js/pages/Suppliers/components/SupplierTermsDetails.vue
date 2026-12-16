@@ -27,7 +27,9 @@ defineProps<{
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Payment terms (days)</dt>
-                <dd class="text-sm">{{ supplier.payment_terms_days ?? '-' }}</dd>
+                <dd class="text-sm">
+                    {{ supplier.payment_terms_days ?? '-' }}
+                </dd>
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Currency</dt>

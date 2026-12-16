@@ -66,8 +66,8 @@ function onCancel(): void {
 
         <div v-if="!preview" class="space-y-4">
             <p class="text-sm text-gray-400">
-                Required columns: name. Optional columns: email, phone,
-                website, vat_number, registration_number, account_reference,
+                Required columns: name. Optional columns: email, phone, website,
+                vat_number, registration_number, account_reference,
                 payment_terms_days, currency, is_active, notes.
             </p>
             <Input type="file" accept=".csv,.txt" @change="onFileChange" />

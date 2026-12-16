@@ -14,7 +14,9 @@ defineProps<{
         <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <dt class="text-xs text-gray-400">Created by</dt>
-                <dd class="text-sm">{{ supplier.creator?.name ?? 'System' }}</dd>
+                <dd class="text-sm">
+                    {{ supplier.creator?.name ?? 'System' }}
+                </dd>
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Created at</dt>
@@ -25,7 +27,9 @@ defineProps<{
 
             <div>
                 <dt class="text-xs text-gray-400">Last updated by</dt>
-                <dd class="text-sm">{{ supplier.updater?.name ?? 'System' }}</dd>
+                <dd class="text-sm">
+                    {{ supplier.updater?.name ?? 'System' }}
+                </dd>
             </div>
             <div>
                 <dt class="text-xs text-gray-400">Last updated at</dt>

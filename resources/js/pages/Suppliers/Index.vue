@@ -51,8 +51,7 @@ const deleteAction = useRowAction((id, options) =>
 );
 
 const bulkDeleteAction = useBulkAction(
-    (ids, options) =>
-        router.post(suppliersBulk.delete.url(), { ids }, options),
+    (ids, options) => router.post(suppliersBulk.delete.url(), { ids }, options),
     () => {
         selectedIds.value = [];
     },
