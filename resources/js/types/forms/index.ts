@@ -47,6 +47,7 @@ export * from './quote-form-data';
 export * from './quote-item-form-data';
 export * from './quote-status-form-data';
 export * from './security-settings-form-data';
+export * from './supplier-form-data';
 export * from './system-settings-form-data';
 export * from './tag-form-data';
 export * from './task-form-data';
