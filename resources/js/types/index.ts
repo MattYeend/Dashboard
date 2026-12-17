@@ -50,6 +50,7 @@ export * from './product';
 export * from './project';
 export * from './project-milestone';
 export * from './project-status';
+export * from './purchase-order-status';
 export * from './question';
 export * from './quiz';
 export * from './quote';
