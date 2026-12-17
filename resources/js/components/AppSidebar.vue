@@ -32,6 +32,7 @@ import {
     Send,
     Settings,
     ShieldCheck,
+    ShoppingCart,
     SquareCheckBig,
     Tag,
     Ticket,
@@ -173,7 +174,7 @@ const navGroups: NavGroup[] = [
             {
                 title: 'Purchase Order Statuses',
                 href: '/purchase-order-statuses',
-                icon: ClipboardList,
+                icon: ShoppingCart,
             },
             {
                 title: 'Suppliers',
