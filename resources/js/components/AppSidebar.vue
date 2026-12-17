@@ -171,6 +171,11 @@ const navGroups: NavGroup[] = [
                 icon: Package,
             },
             {
+                title: 'Purchase Order Statuses',
+                href: '/purchase-order-statuses',
+                icon: ClipboardList,
+            },
+            {
                 title: 'Suppliers',
                 href: '/suppliers',
                 icon: Truck,
