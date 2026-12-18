@@ -70,7 +70,7 @@ class TimeEntryController extends Controller
 
         $data = $this->query->getPaginated(
             $request->user(),
-            $request->only(self::FILTER_KEYS)
+            $this->filters($request)
         );
 
         return Inertia::render(
@@ -478,7 +478,21 @@ class TimeEntryController extends Controller
 
         return $this->management->export(
             $request->user(),
-            $request->only(self::FILTER_KEYS)
+            $this->filters($request)
+        );
+    }
+
+    /**
+     * Read the allowed query filters, discarding anything that is not a string.
+     *
+     * @return array<string, string>
+     */
+    private function filters(Request $request): array
+    {
+        return array_filter(
+            $request->only(self::FILTER_KEYS),
+            'is_string'
         );
     }
 }
+

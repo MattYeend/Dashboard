@@ -40,11 +40,15 @@ class SortingService
      */
     public function applySorting(
         Builder $query,
-        ?string $sortBy = 'created_at',
-        ?string $sortDirection = 'desc'
+        mixed $sortBy = 'created_at',
+        mixed $sortDirection = 'desc'
     ): Builder {
-        $column = array_key_exists((string) $sortBy, self::SORT_FIELDS) ? (string) $sortBy : 'created_at';
-        $direction = strtolower($sortDirection ?? 'desc') === 'asc' ? 'asc' : 'desc';
+        $column = is_string($sortBy) && array_key_exists($sortBy, self::SORT_FIELDS)
+            ? $sortBy
+            : 'created_at';
+        $direction = is_string($sortDirection) && strtolower($sortDirection) === 'asc'
+            ? 'asc'
+            : 'desc';
 
         return $query->orderBy($column, $direction)->orderBy('id', 'desc');
     }
