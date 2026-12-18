@@ -85,7 +85,10 @@ class ManagementService
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
             /** @var Collection<int, Supplier> $suppliers */
-            $suppliers = Supplier::onlyTrashed()->whereIn('id', $requestedIds)->get();
+            $suppliers = Supplier::onlyTrashed()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get();
 
             foreach ($suppliers as $supplier) {
                 $authoriseCallback($supplier);
@@ -111,7 +114,10 @@ class ManagementService
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
             /** @var Collection<int, Supplier> $suppliers */
-            $suppliers = Supplier::query()->whereIn('id', $requestedIds)->get();
+            $suppliers = Supplier::query()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get();
 
             foreach ($suppliers as $supplier) {
                 $authoriseCallback($supplier);
