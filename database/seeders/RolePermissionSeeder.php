@@ -770,6 +770,17 @@ class RolePermissionSeeder extends Seeder
             'export purchase order statuses',
             'assign purchase order statuses',
             'change purchase order statuses',
+
+            // Purchase order management
+            'view any purchase order',
+            'create purchase order',
+            'view purchase order',
+            'edit purchase order',
+            'delete purchase order',
+            'restore purchase order',
+            'force delete purchase order',
+            'import purchase order',
+            'export purchase order',
         ];
 
         foreach ($permissions as $permission) {
@@ -1360,6 +1371,15 @@ class RolePermissionSeeder extends Seeder
             'export purchase order statuses',
             'assign purchase order statuses',
             'change purchase order statuses',
+            'view any purchase order',
+            'create purchase order',
+            'view purchase order',
+            'edit purchase order',
+            'delete purchase order',
+            'restore purchase order',
+            'force delete purchase order',
+            'import purchase order',
+            'export purchase order',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1786,6 +1806,8 @@ class RolePermissionSeeder extends Seeder
             'export purchase order statuses',
             'assign purchase order statuses',
             'change purchase order statuses',
+            'view any purchase order',
+            'view purchase order',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2059,6 +2081,8 @@ class RolePermissionSeeder extends Seeder
             'restore purchase statuses',
             'assign purchase statuses',
             'change purchase status',
+            'view any purchase order',
+            'view purchase order',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2154,6 +2178,8 @@ class RolePermissionSeeder extends Seeder
             'view any supplier',
             'view supplier',
             'view purchase statuses',
+            'view any purchase order',
+            'view purchase order',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
