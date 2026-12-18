@@ -42,9 +42,9 @@ class FilterService
      * @param  Builder<TimeEntry>  $query
      * @return Builder<TimeEntry>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
+    public function applySearch(Builder $query, mixed $search): Builder
     {
-        if ($search === null || trim($search) === '') {
+        if (! is_string($search) || trim($search) === '') {
             return $query;
         }
 
@@ -111,6 +111,10 @@ class FilterService
      */
     public function applyBillableFilter(Builder $query, mixed $billable): Builder
     {
+        if ($billable === null || $billable === '' || is_array($billable)) {
+            return $query;
+        }
+
         $value = filter_var($billable, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         return $value === null ? $query : $query->where('is_billable', $value);
@@ -167,7 +171,11 @@ class FilterService
      */
     private function intOrNull(mixed $value): ?int
     {
-        return $value === null || $value === '' ? null : (int) $value;
+        if (is_int($value)) {
+            return $value;
+        }
+
+        return is_string($value) && ctype_digit($value) ? (int) $value : null;
     }
 
     /**

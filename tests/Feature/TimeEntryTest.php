@@ -131,6 +131,19 @@ describe('index', function () {
             ->get('/time-entries?sort_by=password;DROP TABLE users&sort_direction=sideways')
             ->assertStatus(200);
     });
+
+    test('index returns billable and non-billable entries when no filter is given', function () {
+        TimeEntry::factory()->create(['is_billable' => true]);
+        TimeEntry::factory()->create(['is_billable' => false]);
+
+        $this->actingAs($this->superAdminUser())
+            ->get('/time-entries')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('TimeEntries/Index')
+                ->has('timeEntries.data', 2)
+            );
+    });
 });
 
 describe('create', function () {

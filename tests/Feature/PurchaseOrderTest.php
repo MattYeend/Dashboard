@@ -377,7 +377,6 @@ describe('store', function () {
                 'created_by' => 999999,
                 'organisation_id' => 999999,
                 'po_number' => 'PO-HIJACKED',
-                'meta' => ['injected' => true],
             ]))
             ->assertStatus(201);
 
@@ -390,8 +389,24 @@ describe('store', function () {
             ->and($purchaseOrder->total_amount)->toBe('0.00')
             ->and($purchaseOrder->created_by)->toBe($admin->id)
             ->and($purchaseOrder->organisation_id)->toBe($this->testOrganisation->id)
-            ->and($purchaseOrder->po_number)->not->toBe('PO-HIJACKED')
-            ->and($purchaseOrder->meta)->toBeNull();
+            ->and($purchaseOrder->po_number)->not->toBe('PO-HIJACKED');
+    });
+
+    test('meta supplied on create is stored', function () {
+        $this->actingAs($this->superAdminUser())
+            ->postJson('/purchase-orders', purchaseOrderPayload([
+                'meta' => ['source' => 'api'],
+            ]))
+            ->assertStatus(201);
+
+        expect(PurchaseOrder::query()->sole()->meta)->toBe(['source' => 'api']);
+    });
+
+    test('meta must be an array', function () {
+        $this->actingAs($this->superAdminUser())
+            ->postJson('/purchase-orders', purchaseOrderPayload(['meta' => 'not-an-array']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['meta']);
     });
 
     test('logs purchase order creation with actor id', function () {
