@@ -40,6 +40,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\ProjectStatus;
+use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatus;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -116,6 +117,7 @@ return [
         CampaignRecipient::class,
         EmailSuppression::class,
         Supplier::class,
+        PurchaseOrder::class,
         PurchaseOrderStatus::class,
     ],
 
