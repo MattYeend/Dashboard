@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\TrashFilterService;
+use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExporterService
@@ -71,7 +72,8 @@ class ExporterService
             $handle = fopen('php://output', 'w');
             fputcsv($handle, self::COLUMNS);
 
-            $query->orderBy('id')->chunk(500, function ($purchaseOrders) use ($handle): void {
+            $query->orderBy('id')->chunk(500, function (Collection $purchaseOrders) use ($handle): void {
+                /** @var Collection<int, PurchaseOrder> $purchaseOrders */
                 foreach ($purchaseOrders as $purchaseOrder) {
                     $row = $purchaseOrder->only(self::COLUMNS);
 
