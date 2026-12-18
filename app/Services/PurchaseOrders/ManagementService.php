@@ -8,6 +8,7 @@ use App\Http\Requests\PurchaseOrders\StorePurchaseOrderRequest;
 use App\Http\Requests\PurchaseOrders\UpdatePurchaseOrderRequest;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,6 +25,7 @@ class ManagementService
         protected readonly RestorerService $restorer,
         protected readonly ImporterService $importer,
         protected readonly ExporterService $exporter,
+        protected readonly ActiveCheckerService $activeChecker,
     ) {}
 
     /**
@@ -47,6 +49,30 @@ class ManagementService
             $request->validated(),
             $request->user()->id
         );
+    }
+
+    /**
+     * Refuse the edit form for an order that is no longer editable.
+     *
+     * A super admin gate bypass skips the policy, so the workflow rule is
+     * enforced here as well. A sent order is a commitment and must not change.
+     *
+     * @throws AuthorizationException
+     */
+    public function assertEditable(PurchaseOrder $purchaseOrder): void
+    {
+        if (! $this->activeChecker->isEditable($purchaseOrder)) {
+            throw new AuthorizationException('This purchase order can no longer be edited.');
+        }
+    }
+
+    /**
+     * Whether the user can edit the order, including its workflow status.
+     */
+    public function canEdit(User $actor, PurchaseOrder $purchaseOrder): bool
+    {
+        return $actor->can('update', $purchaseOrder)
+            && $this->activeChecker->isEditable($purchaseOrder);
     }
 
     /**

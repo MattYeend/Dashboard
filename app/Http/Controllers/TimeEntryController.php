@@ -495,4 +495,3 @@ class TimeEntryController extends Controller
         );
     }
 }
-

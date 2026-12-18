@@ -133,7 +133,7 @@ class PurchaseOrderController extends Controller
                 $request->user(),
                 $purchaseOrder
             ),
-            ['canEdit' => $request->user()->can('update', $purchaseOrder)],
+            ['canEdit' => $this->management->canEdit($request->user(), $purchaseOrder)],
         );
 
         return Inertia::render(
@@ -155,6 +155,8 @@ class PurchaseOrderController extends Controller
             'update',
             $purchaseOrder
         );
+
+        $this->management->assertEditable($purchaseOrder);
 
         $data = array_merge(
             $this->query->getById(
