@@ -57,6 +57,7 @@ class DatabaseSeeder extends Seeder
 
             PurchaseOrderStatusSeeder::class,
             SupplierSeeder::class,
+            PurchaseOrderSeeder::class,
 
             ProjectStatusSeeder::class,
             ProjectSeeder::class,
