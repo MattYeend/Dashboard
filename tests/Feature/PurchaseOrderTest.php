@@ -54,7 +54,7 @@ describe('index', function () {
             ->get('/purchase-orders')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 3)
                 ->has('permissions_meta')
                 ->has('sort_fields')
@@ -80,7 +80,7 @@ describe('index', function () {
             ->get('/purchase-orders?search=paper')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 1)
             );
     });
@@ -92,7 +92,7 @@ describe('index', function () {
             ->get('/purchase-orders?search=%25')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 0)
             );
     });
@@ -105,7 +105,7 @@ describe('index', function () {
             ->get('/purchase-orders?search=Foreign')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 0)
             );
     });
@@ -120,7 +120,7 @@ describe('index', function () {
             ->get("/purchase-orders?status_id={$draftId}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 1)
             );
     });
@@ -181,7 +181,7 @@ describe('create', function () {
             ->get('/purchase-orders/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Create', false)
+                ->component('PurchaseOrders/Create')
                 ->has('supplierOptions')
                 ->has('buyerOptions')
                 ->has('currencies')
@@ -207,7 +207,7 @@ describe('create', function () {
             ->get('/purchase-orders/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Create', false)
+                ->component('PurchaseOrders/Create')
                 ->has('supplierOptions', 1)
             );
     });
@@ -434,7 +434,7 @@ describe('show', function () {
             ->get("/purchase-orders/{$purchaseOrder->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Show', false)
+                ->component('PurchaseOrders/Show')
                 ->has('purchaseOrder')
                 ->has('abilities')
             );
@@ -486,7 +486,7 @@ describe('edit', function () {
             ->get("/purchase-orders/{$purchaseOrder->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Edit', false)
+                ->component('PurchaseOrders/Edit')
                 ->has('purchaseOrder')
                 ->has('supplierOptions')
             );
@@ -1219,7 +1219,7 @@ describe('soft delete scoping', function () {
             ->get('/purchase-orders')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 2)
             );
 
@@ -1234,7 +1234,7 @@ describe('soft delete scoping', function () {
             ->get('/purchase-orders?trashed=with')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrders/Index', false)
+                ->component('PurchaseOrders/Index')
                 ->has('purchaseOrders.data', 3)
             );
     });
