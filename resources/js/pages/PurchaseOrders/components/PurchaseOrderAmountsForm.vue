@@ -52,8 +52,8 @@ function update<K extends keyof PurchaseOrderFormData>(
         </div>
 
         <p class="text-sm text-gray-400 sm:col-span-2">
-            The subtotal, tax and total are calculated from the order lines
-            when you save.
+            The subtotal, tax and total are calculated from the order lines when
+            you save.
         </p>
     </div>
 </template>
