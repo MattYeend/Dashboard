@@ -1,0 +1,43 @@
+export interface PurchaseOrder {
+    id: number;
+    po_number: string;
+    supplier_id: number;
+    title: string;
+    buyer_id: number | null;
+    description: string | null;
+    notes: string | null;
+    terms: string | null;
+    currency: string | null;
+    subtotal: string | null;
+    discount_amount: string | null;
+    tax_amount: string | null;
+    total_amount: string | null;
+    ordered_at: string | null;
+    expected_at: string | null;
+    sent_at: string | null;
+    received_at: string | null;
+    cancelled_at: string | null;
+    status_id: number | null;
+    meta: Record<string, unknown> | null;
+    created_by: number | null;
+    updated_by: number | null;
+    deleted_by: number | null;
+    restored_by: number | null;
+    restored_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    supplier?: { id: number; name: string } | null;
+    buyer?: { id: number; name: string } | null;
+    status?: {
+        id: number;
+        title: string;
+        system_key: string | null;
+        background_colour: string | null;
+        text_colour: string | null;
+    } | null;
+    creator?: { name: string } | null;
+    updater?: { name: string } | null;
+    deleter?: { name: string } | null;
+    restorer?: { name: string } | null;
+}
