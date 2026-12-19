@@ -28,11 +28,11 @@ import {
     Megaphone,
     Newspaper,
     Package,
+    PackageCheck,
     Receipt,
     Send,
     Settings,
     ShieldCheck,
-    ShoppingCart,
     SquareCheckBig,
     Tag,
     Ticket,
@@ -172,9 +172,16 @@ const navGroups: NavGroup[] = [
                 icon: Package,
             },
             {
-                title: 'Purchase Order Statuses',
-                href: '/purchase-order-statuses',
-                icon: ShoppingCart,
+                title: 'Purchase Orders',
+                href: '/purchase-orders',
+                icon: PackageCheck,
+                children: [
+                    { title: 'All Purchase Orders', href: '/purchase-orders' },
+                    {
+                        title: 'Purchase Order Statuses',
+                        href: '/purchase-order-statuses',
+                    },
+                ],
             },
             {
                 title: 'Suppliers',
