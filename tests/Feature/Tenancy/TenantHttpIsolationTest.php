@@ -42,6 +42,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatus;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -203,6 +204,8 @@ describe('resource coverage', function () {
             PipelineStage::class => 'nested under its parent pipeline (scoped route bindings, e.g. pipelines/{pipeline}/stages/{stage}) — covered by TenantNestedHttpIsolationTest.php instead',
 
             QuoteItem::class => 'nested under its parent quote (scoped route bindings, e.g. quotes/{quote}/items/{quoteItem}) — covered by TenantNestedHttpIsolationTest.php instead',
+
+            PurchaseOrderItem::class => 'nested under its parent purchase order (scoped route bindings, e.g. purchaseOrders/{purchaseOrder}/items/{purchaseOrder}) — covered by TenantNestedHttpIsolationTest.php instead',
 
             CampaignRecipient::class => 'nested under its parent campaign (scoped route bindings, e.g. campaigns/{campaign}/campaign-recipients/{campaign_recipient}) — covered by TenantNestedHttpIsolationTest.php instead',
 
