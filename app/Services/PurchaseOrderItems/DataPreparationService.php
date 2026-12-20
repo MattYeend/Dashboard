@@ -96,7 +96,7 @@ class DataPreparationService
         return $payload;
     }
 
-        /**
+    /**
      * Copy the product name and price onto the line when a product is set.
      *
      * The line keeps these values, so a later product change never alters an
