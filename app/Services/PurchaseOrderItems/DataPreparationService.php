@@ -96,7 +96,7 @@ class DataPreparationService
         return $payload;
     }
 
-    /**
+        /**
      * Copy the product name and price onto the line when a product is set.
      *
      * The line keeps these values, so a later product change never alters an
@@ -113,7 +113,9 @@ class DataPreparationService
             return $attributes;
         }
 
-        $product = Product::query()->find($attributes['product_id']);
+        $product = Product::query()
+            ->whereKey((int) $attributes['product_id'])
+            ->first();
 
         if ($product === null) {
             throw ValidationException::withMessages([
