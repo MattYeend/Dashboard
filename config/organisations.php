@@ -41,6 +41,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\ProjectStatus;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatus;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -118,6 +119,7 @@ return [
         EmailSuppression::class,
         Supplier::class,
         PurchaseOrder::class,
+        PurchaseOrderItem::class,
         PurchaseOrderStatus::class,
     ],
 
