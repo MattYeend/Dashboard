@@ -102,6 +102,7 @@ class ManagementService
         $items = PurchaseOrderItem::onlyTrashed()
             ->where('purchase_order_id', $purchaseOrder->id)
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -140,6 +141,7 @@ class ManagementService
         $items = PurchaseOrderItem::query()
             ->where('purchase_order_id', $purchaseOrder->id)
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $deleted = [];
