@@ -54,12 +54,31 @@ class ImporterService
     private const MAX_DECIMAL = 99999999.99;
 
     /**
+     * The purchase order the imported lines are added to.
+     */
+    private ?PurchaseOrder $purchaseOrder = null;
+
+    /**
      * Inject the required services into the importer service.
      */
     public function __construct(
         protected readonly AuditLogService $auditLogService,
         protected readonly DataPreparationService $dataPreparation,
     ) {}
+
+    /**
+     * Return an importer bound to one purchase order.
+     *
+     * Cloned so the shared service instance never carries one request's
+     * purchase order into another.
+     */
+    public function forPurchaseOrder(PurchaseOrder $purchaseOrder): static
+    {
+        $importer = clone $this;
+        $importer->purchaseOrder = $purchaseOrder;
+
+        return $importer;
+    }
 
     /**
      * The private-disk directory this module's uploads are stored under.
@@ -78,20 +97,22 @@ class ImporterService
     }
 
     /**
-     * Persist a single validated row as a new PurchaseOrderItem.
+     * Persist a single validated row as a new PurchaseOrderItem on the
+     * purchase order this importer is bound to.
+     *
+     * The context array required by ImportsViaPreview is not used, because
+     * the purchase order is bound through forPurchaseOrder().
      *
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
     protected function persistRow(array $data, int $actorId, array $context = []): void
     {
-        if (! isset($context['purchase_order_id'])) {
+        if ($this->purchaseOrder === null) {
             throw new InvalidArgumentException('A purchase order is required to import purchase order items.');
         }
 
-        $purchaseOrder = PurchaseOrder::query()->findOrFail((int) $context['purchase_order_id']);
-
-        $this->createItem($purchaseOrder, $data, $actorId);
+        $this->createItem($this->purchaseOrder, $data, $actorId);
     }
 
     /**

@@ -191,11 +191,12 @@ class ManagementService
     }
 
     /**
-     * Expose the importer service for controller-level import actions
-     * (preview/commit) that operate outside the request-driven import().
+     * Expose the importer service, bound to one purchase order, for
+     * controller-level import actions (preview/commit) that operate
+     * outside the request-driven import().
      */
-    public function importer(): ImporterService
+    public function importer(PurchaseOrder $purchaseOrder): ImporterService
     {
-        return $this->importer;
+        return $this->importer->forPurchaseOrder($purchaseOrder);
     }
 }
