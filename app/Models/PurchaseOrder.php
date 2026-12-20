@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +50,7 @@ use Illuminate\Support\Facades\DB;
  * @property-read Supplier|null $supplier
  * @property-read User|null $buyer
  * @property-read PurchaseOrderStatus|null $status
+ * @property-read Collection<int, PurchaseOrderItem> $purchaseOrderItems
  * @property-read User|null $creator
  * @property-read User|null $updater
  * @property-read User|null $deleter
@@ -112,6 +115,16 @@ class PurchaseOrder extends Model implements Auditable
     public function status(): BelongsTo
     {
         return $this->belongsTo(PurchaseOrderStatus::class, 'status_id');
+    }
+
+    /**
+     * Get the lines on this purchase order.
+     *
+     * @return HasMany<PurchaseOrderItem, $this>
+     */
+    public function purchaseOrderItems(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id');
     }
 
     /**
