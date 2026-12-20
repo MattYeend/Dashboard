@@ -77,11 +77,11 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function positionRules(): array
     {
         return [
-            'sometimes', 
-        'nullable', 
-        'integer', 
-        'min:0', 
-        'max:9999'
+            'sometimes',
+            'nullable',
+            'integer',
+            'min:0',
+            'max:9999',
         ];
     }
 
@@ -93,10 +93,10 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function nameRules(): array
     {
         return [
-            'sometimes', 
-        'required', 
-        'string', 
-        'max:255'
+            'sometimes',
+            'required',
+            'string',
+            'max:255',
         ];
     }
 
@@ -108,10 +108,10 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function descriptionRules(): array
     {
         return [
-            'sometimes', 
-        'nullable', 
-        'string', 
-        'max:2000'
+            'sometimes',
+            'nullable',
+            'string',
+            'max:2000',
         ];
     }
 
@@ -123,10 +123,10 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function unitRules(): array
     {
         return [
-            'sometimes', 
-        'nullable', 
-        'string', 
-        'max:32'
+            'sometimes',
+            'nullable',
+            'string',
+            'max:32',
         ];
     }
 
@@ -138,11 +138,11 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function quantityRules(): array
     {
         return [
-            'sometimes', 
-        'required', 
-        'numeric', 
-        'min:0.01', 
-        'max:99999999.99'
+            'sometimes',
+            'required',
+            'numeric',
+            'min:0.01',
+            'max:99999999.99',
         ];
     }
 
@@ -154,11 +154,11 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function unitPriceRules(): array
     {
         return [
-            'sometimes', 
-        'required', 
-        'numeric', 
-        'min:0', 
-        'max:99999999.99'
+            'sometimes',
+            'required',
+            'numeric',
+            'min:0',
+            'max:99999999.99',
         ];
     }
 
@@ -170,11 +170,11 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function taxRateRules(): array
     {
         return [
-            'sometimes', 
-        'nullable', 
-        'numeric', 
-        'min:0', 
-        'max:100'
+            'sometimes',
+            'nullable',
+            'numeric',
+            'min:0',
+            'max:100',
         ];
     }
 
@@ -186,9 +186,9 @@ class UpdatePurchaseOrderItemRequest extends FormRequest
     protected function metaRules(): array
     {
         return [
-            'sometimes', 
-        'nullable', 
-        'array'
+            'sometimes',
+            'nullable',
+            'array',
         ];
     }
 }

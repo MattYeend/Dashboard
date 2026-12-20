@@ -80,11 +80,11 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function positionRules(): array
     {
         return [
-            'nullable', 
-            'integer', 
-            'min:0', 
-            'max:9999'
-            ];
+            'nullable',
+            'integer',
+            'min:0',
+            'max:9999',
+        ];
     }
 
     /**
@@ -95,11 +95,11 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function nameRules(): array
     {
         return [
-            'required_without:product_id', 
-            'nullable', 
-            'string', 
-            'max:255'
-            ];
+            'required_without:product_id',
+            'nullable',
+            'string',
+            'max:255',
+        ];
     }
 
     /**
@@ -110,10 +110,10 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function descriptionRules(): array
     {
         return [
-            'nullable', 
-            'string', 
-            'max:2000'
-            ];
+            'nullable',
+            'string',
+            'max:2000',
+        ];
     }
 
     /**
@@ -124,9 +124,9 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function unitRules(): array
     {
         return [
-            'nullable', 
-        'string', 
-        'max:32'
+            'nullable',
+            'string',
+            'max:32',
         ];
     }
 
@@ -138,10 +138,10 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function quantityRules(): array
     {
         return [
-            'required', 
-        'numeric', 
-        'min:0.01', 
-        'max:99999999.99'
+            'required',
+            'numeric',
+            'min:0.01',
+            'max:99999999.99',
         ];
     }
 
@@ -153,11 +153,11 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function unitPriceRules(): array
     {
         return [
-            'required_without:product_id', 
-        'nullable', 
-        'numeric', 
-        'min:0', 
-        'max:99999999.99'
+            'required_without:product_id',
+            'nullable',
+            'numeric',
+            'min:0',
+            'max:99999999.99',
         ];
     }
 
@@ -169,11 +169,11 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function taxRateRules(): array
     {
         return [
-            'nullable', 
-            'numeric', 
-            'min:0', 
-            'max:100'
-            ];
+            'nullable',
+            'numeric',
+            'min:0',
+            'max:100',
+        ];
     }
 
     /**
@@ -184,8 +184,8 @@ class StorePurchaseOrderItemRequest extends FormRequest
     protected function metaRules(): array
     {
         return [
-            'nullable', 
-            'array'
+            'nullable',
+            'array',
         ];
     }
 }
