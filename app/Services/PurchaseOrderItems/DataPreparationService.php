@@ -97,10 +97,11 @@ class DataPreparationService
     }
 
     /**
-     * Copy the product name and price onto the line when a product is set.
+     * Copy the product name and cost price onto the line when a product is set.
      *
      * The line keeps these values, so a later product change never alters an
-     * existing order.
+     * existing order. When the product has no cost price, the unit price
+     * supplied with the line is kept.
      *
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
@@ -124,7 +125,9 @@ class DataPreparationService
         }
 
         $attributes['name'] = (string) $product->name;
-        $attributes['unit_price'] = $product->price;
+        if ($product->cost_price !== null) {
+            $attributes['unit_price'] = $product->cost_price;
+        }
 
         return $attributes;
     }
