@@ -153,14 +153,14 @@ describe('roles', function () {
         'Manager' => ['Manager', true],
         'Editor' => ['Editor', true],
         'Viewer' => ['Viewer', true],
+        'Analyst' => ['Analyst', true],
         'Moderator' => ['Moderator', false],
         'Support' => ['Support', false],
-        'Analyst' => ['Analyst', false],
         'User' => ['User', false],
         'Guest' => ['Guest', false],
     ]);
 
-    test('only an admin can create purchase orders', function (string $role, int $status) {
+    test('only admins, managers and editors can create purchase orders', function (string $role, int $status) {
         $user = $this->createTenantUser();
         $user->assignRole($role);
 
@@ -169,9 +169,14 @@ describe('roles', function () {
             ->assertStatus($status);
     })->with([
         'Admin' => ['Admin', 201],
-        'Manager' => ['Manager', 403],
-        'Editor' => ['Editor', 403],
+        'Manager' => ['Manager', 201],
+        'Editor' => ['Editor', 201],
         'Viewer' => ['Viewer', 403],
+        'Analyst' => ['Analyst', 403],
+        'Moderator' => ['Moderator', 403],
+        'Support' => ['Support', 403],
+        'User' => ['User', 403],
+        'Guest' => ['Guest', 403],
     ]);
 });
 

@@ -187,7 +187,7 @@ describe('store', function () {
 
     test('the name and price are copied from the product', function () {
         $purchaseOrder = PurchaseOrder::factory()->create();
-        $product = Product::factory()->create(['name' => 'Standing desk', 'price' => 199.99]);
+        $product = Product::factory()->create(['name' => 'Standing desk', 'cost_price' => 199.99]);
 
         $this->actingAs($this->superAdminUser())
             ->postJson(purchaseOrderItemsUrl($purchaseOrder), [
@@ -206,9 +206,29 @@ describe('store', function () {
             ->and($item->line_total)->toBe('399.98');
     });
 
+    test('the supplied unit price is kept when the product has no cost price', function () {
+        $purchaseOrder = PurchaseOrder::factory()->create();
+        $product = Product::factory()->create(['name' => 'Standing desk', 'cost_price' => null]);
+
+        $this->actingAs($this->superAdminUser())
+            ->postJson(purchaseOrderItemsUrl($purchaseOrder), [
+                'product_id' => $product->id,
+                'unit_price' => 150,
+                'quantity' => 2,
+                'tax_rate' => 20,
+            ])
+            ->assertStatus(201);
+
+        $item = PurchaseOrderItem::firstOrFail();
+
+        expect($item->name)->toBe('Standing desk')
+            ->and($item->unit_price)->toBe('150.00')
+            ->and($item->line_total)->toBe('300.00');
+    });
+
     test('a later product change never alters an existing line', function () {
         $purchaseOrder = PurchaseOrder::factory()->create();
-        $product = Product::factory()->create(['name' => 'Standing desk', 'price' => 199.99]);
+        $product = Product::factory()->create(['name' => 'Standing desk', 'cost_price' => 199.99]);
 
         $this->actingAs($this->superAdminUser())
             ->postJson(purchaseOrderItemsUrl($purchaseOrder), [
@@ -217,7 +237,7 @@ describe('store', function () {
             ])
             ->assertStatus(201);
 
-        $product->forceFill(['name' => 'Renamed desk', 'price' => 500])->save();
+        $product->forceFill(['name' => 'Renamed desk', 'cost_price' => 500])->save();
 
         $item = PurchaseOrderItem::firstOrFail();
 
@@ -433,7 +453,7 @@ describe('update', function () {
 
     test('changing the product takes a new snapshot', function () {
         $item = PurchaseOrderItem::factory()->create(['quantity' => 2, 'tax_rate' => 0]);
-        $product = Product::factory()->create(['name' => 'Office chair', 'price' => 80]);
+        $product = Product::factory()->create(['name' => 'Office chair', 'cost_price' => 80]);
 
         $this->actingAs($this->adminUser())
             ->putJson(purchaseOrderItemsUrl($item->purchaseOrder, "/{$item->id}"), ['product_id' => $product->id])
