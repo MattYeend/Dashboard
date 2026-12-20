@@ -1311,6 +1311,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_PURCHASE_ORDER = 598;
 
+    // Purchase Order Item Management
+    public const ACTION_CREATE_PURCHASE_ORDER_ITEM = 599;
+
+    public const ACTION_UPDATE_PURCHASE_ORDER_ITEM = 600;
+
+    public const ACTION_DELETE_PURCHASE_ORDER_ITEM = 601;
+
+    public const ACTION_RESTORE_PURCHASE_ORDER_ITEM = 602;
+
+    public const ACTION_FORCE_DELETE_PURCHASE_ORDER_ITEM = 603;
+
+    public const ACTION_IMPORT_PURCHASE_ORDER_ITEM = 604;
+
+    public const ACTION_EXPORT_PURCHASE_ORDER_ITEM = 605;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
