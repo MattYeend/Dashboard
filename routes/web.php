@@ -60,6 +60,7 @@ use App\Http\Controllers\Public\CampaignTrackingController;
 use App\Http\Controllers\Public\CampaignUnsubscribeController;
 use App\Http\Controllers\Public\HelpCentreController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\PurchaseOrderItemController;
 use App\Http\Controllers\PurchaseOrderStatusController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
@@ -1658,6 +1659,36 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{purchaseOrder}/edit', [PurchaseOrderController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->name('update');
             Route::delete('/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->name('destroy');
+
+            Route::prefix('/{purchaseOrder}/purchase-order-items')->name('purchase-order-items.')->scopeBindings()->group(function () {
+                Route::post('/bulk/delete', [PurchaseOrderItemController::class, 'bulkDelete'])->name('bulk.delete');
+                Route::post('/bulk/restore', [PurchaseOrderItemController::class, 'bulkRestore'])->name('bulk.restore');
+                Route::post('/{id}/restore', [PurchaseOrderItemController::class, 'restore'])->whereNumber('id')->name('restore');
+                Route::delete('/{id}/force', [PurchaseOrderItemController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+
+                Route::post('/import', [PurchaseOrderItemController::class, 'import'])
+                    ->middleware('throttle:10,1')
+                    ->name('import');
+                Route::post('/import/preview', [PurchaseOrderItemController::class, 'importPreview'])
+                    ->middleware('throttle:10,1')
+                    ->name('import.preview');
+                Route::post('/import/commit', [PurchaseOrderItemController::class, 'importCommit'])
+                    ->middleware('throttle:10,1')
+                    ->name('import.commit');
+                Route::get('/export', [PurchaseOrderItemController::class, 'export'])
+                    ->middleware('throttle:10,1')
+                    ->name('export');
+
+                Route::get('/', [PurchaseOrderItemController::class, 'index'])->name('index');
+                Route::get('/create', [PurchaseOrderItemController::class, 'create'])->name('create');
+                Route::post('/', [PurchaseOrderItemController::class, 'store'])
+                    ->middleware('throttle:60,1')
+                    ->name('store');
+                Route::get('/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'show'])->name('show');
+                Route::get('/{purchaseOrderItem}/edit', [PurchaseOrderItemController::class, 'edit'])->name('edit');
+                Route::match(['put', 'patch'], '/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->name('update');
+                Route::delete('/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->name('destroy');
+            });
         });
     });
 });
