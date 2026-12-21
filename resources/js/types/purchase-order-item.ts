@@ -1,0 +1,30 @@
+export interface PurchaseOrderItem {
+    id: number;
+    purchase_order_id: number;
+    product_id: number | null;
+    position: number | null;
+    name: string;
+    description: string | null;
+    unit: string | null;
+    quantity: string;
+    unit_price: string;
+    tax_rate: string | null;
+    quantity_received: string | null;
+    line_total: string | null;
+    line_tax: string | null;
+    meta: Record<string, unknown> | null;
+    created_by: number | null;
+    updated_by: number | null;
+    deleted_by: number | null;
+    restored_by: number | null;
+    restored_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    purchaseOrder?: { id: number; po_number: string } | null;
+    product?: { id: number; name: string } | null;
+    creator?: { name: string } | null;
+    updater?: { name: string } | null;
+    deleter?: { name: string } | null;
+    restorer?: { name: string } | null;
+}
