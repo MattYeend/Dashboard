@@ -40,11 +40,7 @@ const props = defineProps<Props>();
 
 const routeParams = { purchaseOrder: props.purchaseOrder.id };
 
-const {
-    filters,
-    filterFields,
-    applyFilters,
-} = useIndexFilters({
+const { filters, filterFields, applyFilters } = useIndexFilters({
     url: () => purchaseOrderItemsIndex.url(routeParams),
     searchPlaceholder: 'Search purchase order items…',
     sortFields: () => props.sort_fields,
