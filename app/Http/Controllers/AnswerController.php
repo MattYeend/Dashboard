@@ -39,10 +39,7 @@ class AnswerController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Answer::class
-        );
+        $this->authorize('viewAny', Answer::class);
 
         $filters = $this->validatedFilters($request);
 
@@ -65,10 +62,7 @@ class AnswerController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Answer::class
-        );
+        $this->authorize('create', Answer::class);
 
         $request->validate([
             'question_id' => [
@@ -111,14 +105,8 @@ class AnswerController extends Controller
         }
 
         return redirect()
-            ->route(
-                'answers.show',
-                $answer->id
-            )
-            ->with(
-                'success',
-                'Answer created.'
-            );
+            ->route('answers.show', $answer->id)
+            ->with('success', 'Answer created.');
     }
 
     /**
@@ -130,20 +118,11 @@ class AnswerController extends Controller
         Answer $answer,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $answer
-        );
+        $this->authorize('view', $answer);
 
-        $data = $this->query->getById(
-            $request->user(),
-            $answer
-        );
+        $data = $this->query->getById($request->user(), $answer);
 
-        return Inertia::render(
-            'Answers/Show',
-            $data
-        );
+        return Inertia::render('Answers/Show', $data);
     }
 
     /**
@@ -155,20 +134,11 @@ class AnswerController extends Controller
         Answer $answer,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $answer
-        );
+        $this->authorize('update', $answer);
 
-        $data = $this->query->getById(
-            $request->user(),
-            $answer
-        );
+        $data = $this->query->getById($request->user(), $answer);
 
-        return Inertia::render(
-            'Answers/Edit',
-            $data
-        );
+        return Inertia::render('Answers/Edit', $data);
     }
 
     /**
@@ -181,10 +151,7 @@ class AnswerController extends Controller
         UpdateAnswerRequest $request,
         Answer $answer
     ): JsonResponse|RedirectResponse {
-        $answer = $this->management->update(
-            $request,
-            $answer
-        );
+        $answer = $this->management->update($request, $answer);
 
         if ($request->wantsJson()) {
             return response()->json(
@@ -196,14 +163,8 @@ class AnswerController extends Controller
         }
 
         return redirect()
-            ->route(
-                'answers.show',
-                $answer->id
-            )
-            ->with(
-                'success',
-                'Answer updated.'
-            );
+            ->route('answers.show', $answer->id)
+            ->with('success', 'Answer updated.');
     }
 
     /**
@@ -215,15 +176,9 @@ class AnswerController extends Controller
         Request $request,
         Answer $answer
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $answer
-        );
+        $this->authorize('delete', $answer);
 
-        $this->management->destroy(
-            $answer,
-            $request->user()
-        );
+        $this->management->destroy($answer, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -231,10 +186,7 @@ class AnswerController extends Controller
 
         return redirect()
             ->route('answers.index')
-            ->with(
-                'success',
-                'Answer deleted.'
-            );
+            ->with('success', 'Answer deleted.');
     }
 
     /**
@@ -249,29 +201,17 @@ class AnswerController extends Controller
     ): JsonResponse|RedirectResponse {
         $answer = Answer::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $answer
-        );
+        $this->authorize('restore', $answer);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
         return redirect()
-            ->route(
-                'answers.show',
-                $id
-            )
-            ->with(
-                'success',
-                'Answer restored.'
-            );
+            ->route('answers.show', $id)
+            ->with('success', 'Answer restored.');
     }
 
     /**
@@ -285,15 +225,9 @@ class AnswerController extends Controller
     ): JsonResponse|RedirectResponse {
         $answer = Answer::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $answer
-        );
+        $this->authorize('forceDelete', $answer);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -301,10 +235,7 @@ class AnswerController extends Controller
 
         return redirect()
             ->route('answers.index')
-            ->with(
-                'success',
-                'Answer permanently deleted.'
-            );
+            ->with('success', 'Answer permanently deleted.');
     }
 
     /**
@@ -314,10 +245,7 @@ class AnswerController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Answer::class
-        );
+        $this->authorize('bulkDelete', Answer::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -329,11 +257,7 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['deleted']).' answers deleted.'
-            );
+        return back()->with('success', count($result['deleted']).' answers deleted.');
     }
 
     /**
@@ -343,10 +267,7 @@ class AnswerController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Answer::class
-        );
+        $this->authorize('bulkRestore', Answer::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -358,11 +279,7 @@ class AnswerController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['restored']).' answers restored.'
-            );
+        return back()->with('success', count($result['restored']).' answers restored.');
     }
 
     /**
@@ -379,14 +296,8 @@ class AnswerController extends Controller
         }
 
         return back()
-            ->with(
-                'success',
-                "{$result['imported']} answers imported."
-            )
-            ->with(
-                'import_skipped',
-                $result['skipped']
-            );
+            ->with('success', "{$result['imported']} answers imported.")
+            ->with('import_skipped', $result['skipped']);
     }
 
     /**
@@ -398,15 +309,9 @@ class AnswerController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Answer::class
-        );
+        $this->authorize('export', Answer::class);
 
-        $this->authorize(
-            'viewCorrect',
-            Answer::class
-        );
+        $this->authorize('viewCorrect', Answer::class);
 
         $filters = $this->validatedFilters($request);
 
@@ -447,21 +352,12 @@ class AnswerController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Answer::class
-        );
+        $this->authorize('import', Answer::class);
 
-        $this->authorize(
-            'viewCorrect',
-            Answer::class
-        );
+        $this->authorize('viewCorrect', Answer::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -475,8 +371,7 @@ class AnswerController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 
     /**
@@ -503,10 +398,7 @@ class AnswerController extends Controller
             ],
             'trashed' => [
                 'nullable',
-                Rule::in([
-                    'with',
-                    'only',
-                ]),
+                Rule::in(['with', 'only']),
             ],
             'sort_by' => [
                 'nullable',
@@ -519,21 +411,12 @@ class AnswerController extends Controller
             ],
             'sort_direction' => [
                 'nullable',
-                Rule::in([
-                    'asc',
-                    'desc',
-                ]),
+                Rule::in(['asc', 'desc']),
             ],
             'per_page' => [
                 'nullable',
                 'integer',
-                Rule::in([
-                    10,
-                    15,
-                    25,
-                    50,
-                    100,
-                ]),
+                Rule::in([10, 15, 25, 50, 100]),
             ],
         ]);
     }

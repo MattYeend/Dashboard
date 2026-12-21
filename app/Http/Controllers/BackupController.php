@@ -65,11 +65,7 @@ class BackupController extends Controller
             (bool) $request->validated('only_db', false)
         );
 
-        return back()
-            ->with(
-                'success',
-                'Backup started.'
-            );
+        return back()->with('success', 'Backup started.');
     }
 
     /**
@@ -89,11 +85,7 @@ class BackupController extends Controller
             return response()->json($result, 201);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Backup imported.'
-            );
+        return back()->with('success', 'Backup imported.');
     }
 
     /**
@@ -131,11 +123,7 @@ class BackupController extends Controller
             $filename
         );
 
-        return back()
-            ->with(
-                'success',
-                'Database restored from backup.'
-            );
+        return back()->with('success', 'Database restored from backup.');
     }
 
     /**
@@ -157,10 +145,7 @@ class BackupController extends Controller
 
         return redirect()
             ->route('backups.index')
-            ->with(
-                'success',
-                'Backup deleted.'
-            );
+            ->with('success', 'Backup deleted.');
     }
 
     /**

@@ -40,10 +40,7 @@ class ActivityController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize(
-            'viewAny',
-            Activity::class
-        );
+        $this->authorize('viewAny', Activity::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -61,8 +58,7 @@ class ActivityController extends Controller
             ])
         );
 
-        return response()
-            ->json($data);
+        return response()->json($data);
     }
 
     /**
@@ -79,11 +75,7 @@ class ActivityController extends Controller
             return response()->json($activity, 201);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Activity logged.'
-            );
+        return back()->with('success', 'Activity logged.');
     }
 
     /**
@@ -97,25 +89,15 @@ class ActivityController extends Controller
         UpdateActivityRequest $request,
         Activity $activity
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'update',
-            $activity
-        );
+        $this->authorize('update', $activity);
 
-        $activity = $this->management->update(
-            $request,
-            $activity
-        );
+        $activity = $this->management->update($request, $activity);
 
         if ($request->wantsJson()) {
             return response()->json($activity);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Activity updated.'
-            );
+        return back()->with('success', 'Activity updated.');
     }
 
     /**
@@ -127,25 +109,15 @@ class ActivityController extends Controller
         Request $request,
         Activity $activity
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $activity
-        );
+        $this->authorize('delete', $activity);
 
-        $this->management->destroy(
-            $activity,
-            $request->user()
-        );
+        $this->management->destroy($activity, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Activity deleted.'
-            );
+        return back()->with('success', 'Activity deleted.');
     }
 
     /**
@@ -160,25 +132,15 @@ class ActivityController extends Controller
     ): JsonResponse|RedirectResponse {
         $activity = Activity::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $activity
-        );
+        $this->authorize('restore', $activity);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Activity restored.'
-            );
+        return back()->with('success', 'Activity restored.');
     }
 
     /**
@@ -192,25 +154,15 @@ class ActivityController extends Controller
     ): JsonResponse|RedirectResponse {
         $activity = Activity::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $activity
-        );
+        $this->authorize('forceDelete', $activity);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Activity permanently deleted.'
-            );
+        return back()->with('success', 'Activity permanently deleted.');
     }
 
     /**
@@ -220,10 +172,7 @@ class ActivityController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Activity::class
-        );
+        $this->authorize('bulkDelete', Activity::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -235,11 +184,7 @@ class ActivityController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['deleted']).' activities deleted.'
-            );
+        return back()->with('success', count($result['deleted']).' activities deleted.');
     }
 
     /**
@@ -249,10 +194,7 @@ class ActivityController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Activity::class
-        );
+        $this->authorize('bulkRestore', Activity::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -264,11 +206,7 @@ class ActivityController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['restored']).' activities restored.'
-            );
+        return back()->with('success', count($result['restored']).' activities restored.');
     }
 
     /**
@@ -278,10 +216,7 @@ class ActivityController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Activity::class
-        );
+        $this->authorize('export', Activity::class);
 
         return $this->management->export(
             $request->only([

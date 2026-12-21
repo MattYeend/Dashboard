@@ -33,10 +33,7 @@ class ApiTokenController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            PersonalAccessToken::class
-        );
+        $this->authorize('viewAny', PersonalAccessToken::class);
 
         return Inertia::render(
             'ApiTokens/Index',
@@ -54,10 +51,7 @@ class ApiTokenController extends Controller
      */
     public function store(StoreApiTokenRequest $request): RedirectResponse
     {
-        $this->authorize(
-            'create',
-            PersonalAccessToken::class
-        );
+        $this->authorize('create', PersonalAccessToken::class);
 
         $newToken = $this->management->create(
             $request->user(),
@@ -68,10 +62,7 @@ class ApiTokenController extends Controller
 
         return redirect()
             ->route('api-tokens.index')
-            ->with(
-                'plainTextToken',
-                $newToken->plainTextToken
-            );
+            ->with('plainTextToken', $newToken->plainTextToken);
     }
 
     /**
@@ -83,22 +74,13 @@ class ApiTokenController extends Controller
         UpdateApiTokenRequest $request,
         PersonalAccessToken $apiToken
     ): RedirectResponse {
-        $this->authorize(
-            'update',
-            $apiToken
-        );
+        $this->authorize('update', $apiToken);
 
-        $this->management->update(
-            $apiToken,
-            $request->validated()
-        );
+        $this->management->update($apiToken, $request->validated());
 
         return redirect()
             ->route('api-tokens.index')
-            ->with(
-                'success',
-                'API token updated.'
-            );
+            ->with('success', 'API token updated.');
     }
 
     /**
@@ -110,18 +92,12 @@ class ApiTokenController extends Controller
         Request $request,
         PersonalAccessToken $apiToken
     ): RedirectResponse {
-        $this->authorize(
-            'delete',
-            $apiToken
-        );
+        $this->authorize('delete', $apiToken);
 
         $this->management->delete($apiToken);
 
         return redirect()
             ->route('api-tokens.index')
-            ->with(
-                'success',
-                'API token revoked.'
-            );
+            ->with('success', 'API token revoked.');
     }
 }

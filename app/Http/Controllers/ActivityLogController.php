@@ -35,10 +35,7 @@ class ActivityLogController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Log::class
-        );
+        $this->authorize('viewAny', Log::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,10 +52,7 @@ class ActivityLogController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'ActivityLogs/Index',
-            $data
-        );
+        return Inertia::render('ActivityLogs/Index', $data);
     }
 
     /**
@@ -72,15 +66,9 @@ class ActivityLogController extends Controller
         Request $request,
         Log $log
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $log
-        );
+        $this->authorize('delete', $log);
 
-        $this->management->destroy(
-            $log,
-            $request->user()
-        );
+        $this->management->destroy($log, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -88,10 +76,7 @@ class ActivityLogController extends Controller
 
         return redirect()
             ->route('activity-logs.index')
-            ->with(
-                'success',
-                'Activity log entry deleted.'
-            );
+            ->with('success', 'Activity log entry deleted.');
     }
 
     /**
@@ -102,10 +87,7 @@ class ActivityLogController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Log::class
-        );
+        $this->authorize('bulkDelete', Log::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -119,10 +101,7 @@ class ActivityLogController extends Controller
 
         return redirect()
             ->route('activity-logs.index')
-            ->with(
-                'success',
-                'Activity log entries deleted.'
-            );
+            ->with('success', 'Activity log entries deleted.');
     }
 
     /**

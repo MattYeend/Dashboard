@@ -42,10 +42,7 @@ class AttachmentController extends Controller
 
         return redirect()
             ->back()
-            ->with(
-                'success',
-                'Attachment uploaded.'
-            );
+            ->with('success', 'Attachment uploaded.');
     }
 
     /**
@@ -56,10 +53,7 @@ class AttachmentController extends Controller
      */
     public function download(Attachment $attachment): StreamedResponse
     {
-        $this->authorize(
-            'download',
-            $attachment
-        );
+        $this->authorize('download', $attachment);
 
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk(Attachment::DISK);
@@ -79,15 +73,9 @@ class AttachmentController extends Controller
         Request $request,
         Attachment $attachment
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $attachment
-        );
+        $this->authorize('delete', $attachment);
 
-        $this->management->destroy(
-            $attachment,
-            $request->user()
-        );
+        $this->management->destroy($attachment, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -95,9 +83,6 @@ class AttachmentController extends Controller
 
         return redirect()
             ->back()
-            ->with(
-                'success',
-                'Attachment deleted.'
-            );
+            ->with('success', 'Attachment deleted.');
     }
 }
