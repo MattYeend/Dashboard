@@ -34,7 +34,7 @@ describe('index', function () {
             ->get(purchaseOrderItemsUrl($purchaseOrder))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Index', false)
+                ->component('PurchaseOrderItems/Index')
                 ->has('purchaseOrderItems.data', 3)
                 ->where('purchaseOrder.id', $purchaseOrder->id)
             );
@@ -51,7 +51,7 @@ describe('index', function () {
             ->get(purchaseOrderItemsUrl($purchaseOrder))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Index', false)
+                ->component('PurchaseOrderItems/Index')
                 ->has('purchaseOrderItems.data', 1)
                 ->where('purchaseOrderItems.data.0.id', $mine->id)
             );
@@ -70,7 +70,7 @@ describe('index', function () {
             ->get(purchaseOrderItemsUrl($purchaseOrder, '?search=Quillfeather'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Index', false)
+                ->component('PurchaseOrderItems/Index')
                 ->has('purchaseOrderItems.data', 1)
                 ->where('purchaseOrderItems.data.0.id', $match->id)
             );
@@ -86,7 +86,7 @@ describe('index', function () {
             ->get(purchaseOrderItemsUrl($purchaseOrder, '?sort_by=password;drop'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Index', false)
+                ->component('PurchaseOrderItems/Index')
                 ->where('purchaseOrderItems.data.0.id', $first->id)
             );
     });
@@ -121,7 +121,7 @@ describe('create', function () {
             ->get(purchaseOrderItemsUrl($purchaseOrder, '/create'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Create', false)
+                ->component('PurchaseOrderItems/Create')
                 ->has('productOptions')
             );
     });
@@ -338,7 +338,7 @@ describe('show', function () {
             ->get(purchaseOrderItemsUrl($item->purchaseOrder, "/{$item->id}"))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Show', false)
+                ->component('PurchaseOrderItems/Show')
                 ->has('purchaseOrderItem')
                 ->where('purchaseOrderItem.id', $item->id)
             );
@@ -378,7 +378,7 @@ describe('edit', function () {
             ->get(purchaseOrderItemsUrl($item->purchaseOrder, "/{$item->id}/edit"))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('PurchaseOrderItems/Edit', false)
+                ->component('PurchaseOrderItems/Edit')
                 ->has('purchaseOrderItem')
                 ->has('productOptions')
             );
