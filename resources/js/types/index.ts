@@ -51,6 +51,7 @@ export * from './project';
 export * from './project-milestone';
 export * from './project-status';
 export * from './purchase-order';
+export * from './purchase-order-item';
 export * from './purchase-order-status';
 export * from './question';
 export * from './quiz';
