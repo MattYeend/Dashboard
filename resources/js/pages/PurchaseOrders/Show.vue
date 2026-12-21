@@ -8,6 +8,7 @@ import {
     edit as purchaseOrdersEdit,
     index as purchaseOrdersIndex,
 } from '@/routes/purchase-orders';
+import { index as purchaseOrderItemsIndex } from '@/routes/purchase-orders/purchase-order-items';
 import type { PurchaseOrder } from '@/types';
 import PurchaseOrderAmountsDetails from './components/PurchaseOrderAmountsDetails.vue';
 import PurchaseOrderAuditDetails from './components/PurchaseOrderAuditDetails.vue';
@@ -50,6 +51,16 @@ function destroy(): void {
                 <div class="ml-auto flex flex-wrap gap-2">
                     <Button as-child variant="outline">
                         <Link :href="purchaseOrdersIndex.url()">Back</Link>
+                    </Button>
+                    <Button as-child variant="outline">
+                        <Link
+                            :href="
+                                purchaseOrderItemsIndex.url({
+                                    purchaseOrder: purchaseOrder.id,
+                                })
+                            "
+                            >Order lines</Link
+                        >
                     </Button>
                     <Button v-if="canEdit" as-child>
                         <Link :href="purchaseOrdersEdit.url(purchaseOrder.id)"
