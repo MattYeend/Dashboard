@@ -4,7 +4,11 @@ title = "Dashboard gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Test fixtures generate fake tokens at runtime"
+description = "Allow test fixtures and known false positives"
 paths = [
   '''tests/.*''',
+]
+
+regexes = [
+  '''(?i)SEED_USER_PASSWORD\s*=\s*$''',
 ]
