@@ -1331,6 +1331,8 @@ class Log extends Model implements Auditable
 
     public const ACTION_CANCEL_PURCHASE_ORDER = 607;
 
+    public const ACTION_RECEIVE_PURCHASE_ORDER = 608;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
