@@ -75,7 +75,7 @@
         "tailwind-merge": "^3.2.0",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.2.5",
-        "vue": "^3.5.46",
+        "vue": "^3.5.48",
         "vue-chartjs": "^5.3.7",
         "vue-input-otp": "^0.4.0",
         "vue-sonner": "^2.0.0",
