@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Log;
 use App\Models\Organisation;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatus;
 use App\Models\Supplier;
 use App\Models\User;
@@ -697,6 +698,15 @@ describe('update', function () {
 
     test('a discount recalculates the total on the server', function () {
         $purchaseOrder = PurchaseOrder::factory()->create();
+
+        PurchaseOrderItem::factory()->create([
+            'purchase_order_id' => $purchaseOrder->id,
+            'quantity' => 1,
+            'unit_price' => 100,
+            'tax_rate' => 20,
+        ]);
+
+        // The discount is validated against the stored subtotal.
         $purchaseOrder->forceFill([
             'subtotal' => '100.00',
             'tax_amount' => '20.00',

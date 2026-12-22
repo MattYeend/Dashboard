@@ -28,7 +28,7 @@ class TotalsService
             $subtotal = '0.00';
             $tax = '0.00';
 
-            foreach ($order->items()->get() as $item) {
+            foreach ($order->purchaseOrderItems()->get() as $item) {
                 $lineTotal = $this->lineTotal($item->quantity, $item->unit_price, 0);
                 $lineTax = $this->lineTax($lineTotal, $item->tax_rate);
 

@@ -6,7 +6,9 @@ use App\Models\Log;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
+use App\Models\PurchaseOrderStatus;
 use Database\Seeders\PurchaseOrderItemSeeder;
+use Database\Seeders\PurchaseOrderStatusSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesUsers;
@@ -15,6 +17,12 @@ uses(
     LazilyRefreshDatabase::class,
     CreatesUsers::class,
 );
+
+beforeEach(function () {
+    // New orders are only drafts if this organisation's statuses exist.
+    app(PurchaseOrderStatusSeeder::class)
+        ->seedForOrganisation((int) $this->testOrganisation->id);
+});
 
 /**
  * The nested URL for a purchase order's items.
@@ -136,6 +144,22 @@ describe('create', function () {
 });
 
 describe('store', function () {
+    test('a line cannot be added to a sent purchase order', function () {
+        $purchaseOrder = PurchaseOrder::factory()
+            ->withStatus(PurchaseOrderStatus::KEY_SENT)
+            ->create();
+
+        $this->actingAs($this->superAdminUser())
+            ->postJson(purchaseOrderItemsUrl($purchaseOrder), [
+                'name' => 'Gloves',
+                'quantity' => 1,
+                'unit_price' => 1,
+            ])
+            ->assertStatus(403);
+
+        expect(PurchaseOrderItem::count())->toBe(0);
+    });
+
     test('authenticated user with permission can create a line and the server calculates the totals', function () {
         $purchaseOrder = PurchaseOrder::factory()->create();
         $superAdmin = $this->superAdminUser();

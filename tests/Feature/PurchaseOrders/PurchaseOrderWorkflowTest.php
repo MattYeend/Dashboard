@@ -23,10 +23,9 @@ uses(
 );
 
 beforeEach(function () {
-    $this->seed(PurchaseOrderStatusSeeder::class);
     config(['purchasing.approval_threshold' => 5000]);
-    Mail::fake();
     Notification::fake();
+    Mail::fake();
 });
 
 /**
@@ -38,6 +37,9 @@ function workflowPurchaseOrder(
     float $price = 10,
     string $currency = 'GBP',
 ): PurchaseOrder {
+    // The buyer's organisation must exist before its statuses are seeded.
+    test()->seed(PurchaseOrderStatusSeeder::class);
+
     $supplier = Supplier::factory()->create([
         'is_active' => true,
         'email' => 'orders@supplier.test',
@@ -136,7 +138,7 @@ describe('send', function () {
     test('send fails validation when there are no lines', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_DRAFT, $superAdmin);
-        $order->items()->delete();
+        $order->purchaseOrderItems()->delete();
 
         $this->actingAs($superAdmin)
             ->postJson("/purchase-orders/{$order->id}/send")
@@ -235,7 +237,7 @@ describe('receive', function () {
     test('partial then full receipt moves the order to received', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $superAdmin);
-        $item = $order->items()->firstOrFail();
+        $item = $order->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($superAdmin)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$item->id => 2]])
@@ -254,7 +256,7 @@ describe('receive', function () {
     test('receiving more than ordered is rejected', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $superAdmin);
-        $item = $order->items()->firstOrFail();
+        $item = $order->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($superAdmin)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$item->id => 6]])
@@ -268,7 +270,7 @@ describe('receive', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $superAdmin);
         $otherOrder = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $superAdmin);
-        $otherItem = $otherOrder->items()->firstOrFail();
+        $otherItem = $otherOrder->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($superAdmin)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$otherItem->id => 1]])
@@ -281,7 +283,7 @@ describe('receive', function () {
     test('a draft purchase order cannot be received', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_DRAFT, $superAdmin);
-        $item = $order->items()->firstOrFail();
+        $item = $order->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($superAdmin)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$item->id => 1]])
@@ -292,7 +294,7 @@ describe('receive', function () {
     test('user without permission cannot receive goods', function () {
         $user = $this->userWithNoPermissions();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $user);
-        $item = $order->items()->firstOrFail();
+        $item = $order->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($user)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$item->id => 1]])
@@ -302,7 +304,7 @@ describe('receive', function () {
     test('logs receipts with actor id', function () {
         $actor = $this->adminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_SENT, $actor);
-        $item = $order->items()->firstOrFail();
+        $item = $order->purchaseOrderItems()->firstOrFail();
 
         $this->actingAs($actor)
             ->postJson("/purchase-orders/{$order->id}/receive", ['items' => [$item->id => 1]])

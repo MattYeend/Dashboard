@@ -143,7 +143,7 @@ class PurchaseOrderController extends Controller
 
         // Only the fields the receive form needs, and only when receiving is possible.
         $data['receivableItems'] = $activeChecker->isReceivable($purchaseOrder)
-            ? $purchaseOrder->items()->orderBy('position')->get([
+            ? $purchaseOrder->purchaseOrderItems()->orderBy('position')->get([
                 'id', 'purchase_order_id', 'name', 'quantity', 'quantity_received',
             ])
             : [];

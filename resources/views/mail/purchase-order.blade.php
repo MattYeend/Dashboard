@@ -24,7 +24,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($order->items as $item)
+            @foreach ($order->purchaseOrderItems as $item)
                 <tr>
                     <td>{{ $item->description }}</td>
                     <td>{{ $item->quantity }}</td>

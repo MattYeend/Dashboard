@@ -49,7 +49,7 @@ class PurchaseOrderMail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'mail.purchase-order',
-            with: ['order' => $this->order->loadMissing(['items', 'supplier'])],
+            with: ['order' => $this->order->loadMissing(['purchaseOrderItems', 'supplier'])],
         );
     }
 
@@ -63,7 +63,7 @@ class PurchaseOrderMail extends Mailable implements ShouldQueue
         return [
             Attachment::fromData(
                 fn (): string => Pdf::loadView('mail.purchase-order', [
-                    'order' => $this->order->loadMissing(['items', 'supplier']),
+                    'order' => $this->order->loadMissing(['purchaseOrderItems', 'supplier']),
                 ])->output(),
                 Str::slug((string) $this->order->po_number).'.pdf',
             )->withMime('application/pdf'),

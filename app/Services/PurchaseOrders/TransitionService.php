@@ -67,7 +67,7 @@ class TransitionService
      */
     public function assertSendable(PurchaseOrder $order): void
     {
-        if (! $order->items()->exists()) {
+        if (! $order->purchaseOrderItems()->exists()) {
             throw ValidationException::withMessages(['items' => 'Add at least one line before sending.']);
         }
 

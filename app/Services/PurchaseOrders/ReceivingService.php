@@ -32,7 +32,7 @@ class ReceivingService
                 ]);
             }
 
-            $items = $locked->items()->lockForUpdate()->get()->keyBy('id');
+            $items = $locked->purchaseOrderItems()->lockForUpdate()->get()->keyBy('id');
             $receivedNow = 0;
 
             foreach ($quantities as $itemId => $quantity) {
