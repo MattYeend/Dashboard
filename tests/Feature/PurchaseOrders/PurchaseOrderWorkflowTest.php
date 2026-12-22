@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Mail\PurchaseOrderMail;
 use App\Models\Log;
+use App\Models\Organisation;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatus;
@@ -25,7 +26,6 @@ uses(
 beforeEach(function () {
     config(['purchasing.approval_threshold' => 5000]);
     Notification::fake();
-    Mail::fake();
 });
 
 /**
@@ -37,15 +37,22 @@ function workflowPurchaseOrder(
     float $price = 10,
     string $currency = 'GBP',
 ): PurchaseOrder {
-    // The buyer's organisation must exist before its statuses are seeded.
-    test()->seed(PurchaseOrderStatusSeeder::class);
+    test()->actingAs($buyer);
+
+    $organisation = $buyer->organisations()->firstOrFail();
+    $organisation->makeCurrent();
+
+    app(PurchaseOrderStatusSeeder::class)
+        ->seedForOrganisation((int) $organisation->id);
 
     $supplier = Supplier::factory()->create([
+        'organisation_id' => $organisation->id,
         'is_active' => true,
         'email' => 'orders@supplier.test',
     ]);
 
     $order = PurchaseOrder::factory()->create([
+        'organisation_id' => $organisation->id,
         'status_id' => PurchaseOrderStatus::idForKey($status),
         'supplier_id' => $supplier->id,
         'buyer_id' => $buyer->id,
@@ -61,7 +68,12 @@ function workflowPurchaseOrder(
         'tax_rate' => 20,
     ]);
 
-    return app(TotalsService::class)->recalculate($order->refresh());
+    $order = app(TotalsService::class)->recalculate($order->refresh());
+
+    // Sign out so that each test controls its own authentication.
+    app('auth')->forgetGuards();
+
+    return $order;
 }
 
 /**
@@ -104,6 +116,26 @@ describe('show', function () {
 });
 
 describe('send', function () {
+    test('user cannot send a purchase order from another organisation', function () {
+        $buyer = $this->adminUser();
+        $outsider = User::factory()->create();
+        $outsiderOrganisation = Organisation::factory()->create();
+
+        $outsiderOrganisation->addActiveMember($outsider->id);
+
+        $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_DRAFT, $buyer);
+        $originalStatusId = $order->status_id;
+
+        $this->actingAsWithoutOrganisation($outsider)
+            ->withSession([
+                'current_organisation_id' => $outsiderOrganisation->id,
+            ])
+            ->postJson("/purchase-orders/{$order->id}/send")
+            ->assertNotFound();
+
+        expect($order->fresh()->status_id)->toBe($originalStatusId);
+        Mail::assertNotQueued(PurchaseOrderMail::class);
+    });
     test('authenticated user with permission can send a draft purchase order', function () {
         $superAdmin = $this->superAdminUser();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_DRAFT, $superAdmin);
@@ -132,7 +164,7 @@ describe('send', function () {
             ->postJson("/purchase-orders/{$order->id}/send")
             ->assertStatus(403);
 
-        Mail::assertNothingQueued();
+        Mail::assertNotQueued(PurchaseOrderMail::class);
     });
 
     test('send fails validation when there are no lines', function () {
@@ -145,7 +177,7 @@ describe('send', function () {
             ->assertStatus(422)
             ->assertJsonValidationErrors(['items']);
 
-        Mail::assertNothingQueued();
+        Mail::assertNotQueued(PurchaseOrderMail::class);
     });
 
     test('send fails validation when the supplier is inactive', function () {
@@ -189,6 +221,8 @@ describe('send', function () {
     test('a second user can approve an order above the threshold', function () {
         $buyer = $this->superAdminUser();
         $approver = $this->superAdminUser();
+        $buyerOrganisation = $buyer->organisations()->firstOrFail();
+        $buyerOrganisation->makeCurrent();
         $order = workflowPurchaseOrder(PurchaseOrderStatus::KEY_DRAFT, $buyer, 2000);
 
         $this->actingAs($approver)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\PurchaseOrders;
 
+use App\Models\Log;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Services\AuditLogService;
@@ -34,7 +35,7 @@ class ReceiveItems
             $received = $this->receiving->receive($order, $quantities, $actor);
 
             $this->audit->record(
-                (int) config('purchasing.audit_actions.received'),
+                Log::ACTION_RECEIVE_PURCHASE_ORDER,
                 $actor,
                 $received,
                 ['quantities' => $quantities],
