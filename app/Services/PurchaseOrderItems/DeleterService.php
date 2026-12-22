@@ -9,6 +9,8 @@ use App\Models\Log;
 use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\PurchaseOrders\ActiveCheckerService as PurchaseOrderActiveCheckerService;
+use App\Services\PurchaseOrders\TotalsService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +23,8 @@ class DeleterService
         protected readonly AuditLogService $auditLogService,
         protected readonly DeleteResource $deleteResource,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly PurchaseOrderActiveCheckerService $orderChecker,
+        protected readonly TotalsService $totals,
     ) {}
 
     /**
@@ -35,7 +39,7 @@ class DeleterService
 
         $actor ??= User::findOrFail($deletedBy);
 
-        return $this->deleteResource->handle(
+        $deleted = $this->deleteResource->handle(
             $purchaseOrderItem,
             function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $deletedBy): void {
                 $purchaseOrderItem->deleted_by = $deletedBy;
@@ -49,10 +53,19 @@ class DeleterService
                     ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
                 );
             });
+
+        if ($deleted) {
+            $this->totals->recalculateForItem($purchaseOrderItem);
+        }
+
+        return $deleted;
     }
 
     /**
      * Force delete a purchase order item (permanent deletion).
+     *
+     * Only soft-deleted lines reach this point, and they are already excluded
+     * from the totals, so no recalculation is needed.
      *
      * @throws \Exception
      */
@@ -88,7 +101,8 @@ class DeleterService
             $items = PurchaseOrderItem::whereIn('id', $purchaseOrderItemIds)->get();
 
             foreach ($items as $purchaseOrderItem) {
-                if (! $this->activeChecker->canBeDeleted($purchaseOrderItem)) {
+                if (! $this->activeChecker->canBeDeleted($purchaseOrderItem)
+                    || ! $this->orderChecker->itemOrderIsEditable($purchaseOrderItem)) {
                     continue;
                 }
 
@@ -102,8 +116,8 @@ class DeleterService
     }
 
     /**
-     * A line that has received stock, or whose purchase order is deleted,
-     * cannot be deleted.
+     * A line that has received stock, or whose purchase order is deleted or
+     * no longer a draft, cannot be deleted.
      *
      * @throws AuthorizationException
      */
@@ -114,5 +128,7 @@ class DeleterService
                 'This purchase order item cannot be deleted because stock has been received against it, or it has already been deleted.'
             );
         }
+
+        $this->orderChecker->assertItemOrderEditable($purchaseOrderItem);
     }
 }

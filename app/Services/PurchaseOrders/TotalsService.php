@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\PurchaseOrders;
 
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -20,11 +21,15 @@ class TotalsService
     public function recalculate(PurchaseOrder $order): PurchaseOrder
     {
         return DB::transaction(function () use ($order): PurchaseOrder {
+            // Lock the order row so two simultaneous line changes cannot interleave.
+            PurchaseOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $order->refresh();
+
             $subtotal = '0.00';
             $tax = '0.00';
 
             foreach ($order->items()->get() as $item) {
-                $lineTotal = $this->lineTotal($item->quantity, $item->unit_price, $item->discount_percent);
+                $lineTotal = $this->lineTotal($item->quantity, $item->unit_price, 0);
                 $lineTax = $this->lineTax($lineTotal, $item->tax_rate);
 
                 $item->forceFill([
@@ -50,6 +55,16 @@ class TotalsService
 
             return $order;
         });
+    }
+
+    /**
+     * Recalculate the order that owns the given line.
+     */
+    public function recalculateForItem(PurchaseOrderItem $item): PurchaseOrder
+    {
+        return $this->recalculate(
+            PurchaseOrder::query()->findOrFail($item->purchase_order_id)
+        );
     }
 
     /**

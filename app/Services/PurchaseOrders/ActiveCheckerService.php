@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services\PurchaseOrders;
 
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatus;
+use Illuminate\Auth\Access\AuthorizationException;
 
 class ActiveCheckerService
 {
@@ -28,6 +30,34 @@ class ActiveCheckerService
     }
 
     /**
+     * Only an editable (Draft) purchase order can be sent.
+     */
+    public function isSendable(PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->isEditable($purchaseOrder);
+    }
+
+    /**
+     * Goods can be received against a Sent or Partially received order.
+     */
+    public function isReceivable(PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->isActive($purchaseOrder)
+            && ($purchaseOrder->isStatus(PurchaseOrderStatus::KEY_SENT)
+                || $purchaseOrder->isStatus(PurchaseOrderStatus::KEY_PARTIALLY_RECEIVED));
+    }
+
+    /**
+     * Only a Draft or Sent order can be cancelled.
+     */
+    public function isCancellable(PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->isActive($purchaseOrder)
+            && ($purchaseOrder->isStatus(PurchaseOrderStatus::KEY_DRAFT)
+                || $purchaseOrder->isStatus(PurchaseOrderStatus::KEY_SENT));
+    }
+
+    /**
      * Only an active Draft or Cancelled purchase order can be deleted.
      */
     public function canBeDeleted(PurchaseOrder $purchaseOrder): bool
@@ -46,5 +76,37 @@ class ActiveCheckerService
     public function canBeRestoredOrForceDeleted(PurchaseOrder $purchaseOrder): bool
     {
         return $purchaseOrder->trashed();
+    }
+
+    /**
+     * Lines can only be added, changed, deleted or restored on a Draft order.
+     *
+     * @throws AuthorizationException
+     */
+    public function assertLinesEditable(PurchaseOrder $purchaseOrder): void
+    {
+        if (! $this->isEditable($purchaseOrder)) {
+            throw new AuthorizationException('Lines can only be changed while the purchase order is a draft.');
+        }
+    }
+
+    /**
+     * Whether the order that owns the given line is an editable Draft.
+     */
+    public function itemOrderIsEditable(PurchaseOrderItem $purchaseOrderItem): bool
+    {
+        $purchaseOrder = PurchaseOrder::query()->find($purchaseOrderItem->purchase_order_id);
+
+        return $purchaseOrder !== null && $this->isEditable($purchaseOrder);
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    public function assertItemOrderEditable(PurchaseOrderItem $purchaseOrderItem): void
+    {
+        if (! $this->itemOrderIsEditable($purchaseOrderItem)) {
+            throw new AuthorizationException('Lines can only be changed while the purchase order is a draft.');
+        }
     }
 }

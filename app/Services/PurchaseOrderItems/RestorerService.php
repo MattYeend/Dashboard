@@ -9,6 +9,9 @@ use App\Models\Log;
 use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\PurchaseOrders\ActiveCheckerService as PurchaseOrderActiveCheckerService;
+use App\Services\PurchaseOrders\TotalsService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -20,11 +23,14 @@ class RestorerService
     public function __construct(
         protected readonly AuditLogService $auditLogService,
         protected readonly RestoreResource $restoreResource,
+        protected readonly PurchaseOrderActiveCheckerService $orderChecker,
+        protected readonly TotalsService $totals,
     ) {}
 
     /**
      * Restore a soft-deleted purchase order item.
      *
+     * @throws AuthorizationException
      * @throws \Exception
      */
     public function restore(
@@ -32,9 +38,11 @@ class RestorerService
         int $restoredBy,
         ?User $actor = null
     ): PurchaseOrderItem {
+        $this->orderChecker->assertItemOrderEditable($purchaseOrderItem);
+
         $actor ??= User::findOrFail($restoredBy);
 
-        return $this->restoreResource->handle(
+        $restored = $this->restoreResource->handle(
             $purchaseOrderItem,
             function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $restoredBy): void {
                 $purchaseOrderItem->restored_by = $restoredBy;
@@ -48,10 +56,15 @@ class RestorerService
                     ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
                 );
             });
+
+        $this->totals->recalculateForItem($restored);
+
+        return $restored;
     }
 
     /**
-     * Restore multiple soft-deleted purchase order items.
+     * Restore multiple soft-deleted purchase order items, skipping any whose
+     * purchase order is no longer an editable draft.
      *
      * @param  array<int, int>  $purchaseOrderItemIds
      * @return int Number of purchase order items restored
@@ -71,7 +84,8 @@ class RestorerService
                 ->get();
 
             foreach ($items as $purchaseOrderItem) {
-                if ($purchaseOrderItem->trashed()) {
+                if ($purchaseOrderItem->trashed()
+                    && $this->orderChecker->itemOrderIsEditable($purchaseOrderItem)) {
                     $this->restore($purchaseOrderItem, $restoredBy, $actor);
                     $count++;
                 }

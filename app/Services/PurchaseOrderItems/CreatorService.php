@@ -10,6 +10,8 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\PurchaseOrders\ActiveCheckerService as PurchaseOrderActiveCheckerService;
+use App\Services\PurchaseOrders\TotalsService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +25,8 @@ class CreatorService
         protected readonly DataPreparationService $dataPreparation,
         protected readonly AuditLogService $auditLogService,
         protected readonly CreateResource $createResource,
+        protected readonly PurchaseOrderActiveCheckerService $orderChecker,
+        protected readonly TotalsService $totals,
     ) {}
 
     /**
@@ -36,13 +40,11 @@ class CreatorService
      */
     public function create(PurchaseOrder $purchaseOrder, array $data, int $createdBy): PurchaseOrderItem
     {
-        if ($purchaseOrder->trashed()) {
-            throw new AuthorizationException('Lines cannot be added to a deleted purchase order.');
-        }
+        $this->orderChecker->assertLinesEditable($purchaseOrder);
 
         $actor = User::findOrFail($createdBy);
 
-        return $this->createResource->handle(
+        $item = $this->createResource->handle(
             $data,
             function (array $data) use ($purchaseOrder, $createdBy, $actor): PurchaseOrderItem {
                 $prepared = $this->dataPreparation->prepareForCreation($data, $purchaseOrder, $createdBy);
@@ -59,5 +61,9 @@ class CreatorService
 
                 return $newItem;
             });
+
+        $this->totals->recalculate($purchaseOrder);
+
+        return $item;
     }
 }

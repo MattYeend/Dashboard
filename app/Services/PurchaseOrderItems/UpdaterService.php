@@ -9,6 +9,8 @@ use App\Models\Log;
 use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\PurchaseOrders\ActiveCheckerService as PurchaseOrderActiveCheckerService;
+use App\Services\PurchaseOrders\TotalsService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +25,8 @@ class UpdaterService
         protected readonly AuditLogService $auditLogService,
         protected readonly UpdateResource $updateResource,
         protected readonly ActiveCheckerService $activeChecker,
+        protected readonly PurchaseOrderActiveCheckerService $orderChecker,
+        protected readonly TotalsService $totals,
     ) {}
 
     /**
@@ -49,6 +53,7 @@ class UpdaterService
                 ->firstOrFail();
 
             $this->assertEditable($purchaseOrderItem);
+            $this->orderChecker->assertItemOrderEditable($purchaseOrderItem);
 
             if ($this->productHasChanged($purchaseOrderItem, $payload)) {
                 $payload = $this->dataPreparation->snapshotFromProduct($payload);
@@ -69,7 +74,7 @@ class UpdaterService
 
             $before = $this->auditLogService->snapshot($purchaseOrderItem);
 
-            return $this->updateResource->handle(
+            $updated = $this->updateResource->handle(
                 $purchaseOrderItem,
                 $payload,
                 function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $before, $totals, $updatedBy): void {
@@ -91,6 +96,10 @@ class UpdaterService
                         ],
                     );
                 });
+
+            $this->totals->recalculateForItem($updated);
+
+            return $updated;
         });
     }
 

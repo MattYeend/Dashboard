@@ -21,6 +21,7 @@ class UpdaterService
         protected readonly ActiveCheckerService $activeChecker,
         protected readonly AuditLogService $auditLogService,
         protected readonly UpdateResource $updateResource,
+        protected readonly TotalsService $totals,
     ) {}
 
     /**
@@ -51,6 +52,9 @@ class UpdaterService
                 $purchaseOrder->forceFill([
                     'updated_by' => $updatedBy,
                 ])->save();
+
+                // The discount may have changed, so the totals are always rebuilt.
+                $this->totals->recalculate($purchaseOrder);
 
                 $fresh = $purchaseOrder->fresh();
 
