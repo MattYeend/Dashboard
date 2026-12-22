@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class TransitionService
 {
-    /** @var array<string, array<int, string>> */
+    /** @var array<string, array<int, string>> Target status => allowed source statuses. */
     private const ALLOWED = [
         PurchaseOrderStatus::KEY_SENT => [PurchaseOrderStatus::KEY_DRAFT],
         PurchaseOrderStatus::KEY_PARTIALLY_RECEIVED => [
@@ -29,9 +29,11 @@ class TransitionService
     ];
 
     /**
-     * Compare and swap: only succeeds if the order is still in an allowed status.
+     * Move an order to the target status using a compare and swap update.
      *
-     * @param  array<string, mixed>  $extra
+     * @param  array<string, mixed>  $extra  Further columns to set, such as timestamps.
+     *
+     * @throws ValidationException
      */
     public function to(PurchaseOrder $order, string $target, User $actor, array $extra = []): PurchaseOrder
     {
@@ -40,6 +42,7 @@ class TransitionService
             self::ALLOWED[$target] ?? []
         );
 
+        // The left hand side wins with "+", so $extra cannot override these keys.
         $changed = PurchaseOrder::query()
             ->whereKey($order->getKey())
             ->whereIn('status_id', $from)
@@ -57,6 +60,11 @@ class TransitionService
         return $order->refresh();
     }
 
+    /**
+     * Check the order has lines and an active supplier with a valid email.
+     *
+     * @throws ValidationException
+     */
     public function assertSendable(PurchaseOrder $order): void
     {
         if (! $order->items()->exists()) {
@@ -72,14 +80,18 @@ class TransitionService
         }
     }
 
+    /**
+     * Whether the order needs a second person to send it. The threshold is in
+     * GBP, so orders in any other currency always need approval.
+     */
     public function requiresSecondApprover(PurchaseOrder $order): bool
     {
-        return (float) $order->total_amount > (float) config('purchasing.approval_threshold', 5000);
+        return strtoupper($order->currency ?? 'GBP') !== 'GBP'
+            || (float) $order->total_amount > (float) config('purchasing.approval_threshold', 5000);
     }
 
     /**
-     * The buyer and the creator both count as the requester, so changing
-     * buyer_id cannot be used to approve your own order.
+     * Whether the user is the buyer or creator of the order.
      */
     public function isRequester(PurchaseOrder $order, User $actor): bool
     {
@@ -87,7 +99,9 @@ class TransitionService
     }
 
     /**
-     * Segregation of duties (ISO 27001 A.5.3).
+     * Enforce segregation of duties (ISO 27001 A.5.3).
+     *
+     * @throws ValidationException
      */
     public function assertApproval(PurchaseOrder $order, User $actor): void
     {

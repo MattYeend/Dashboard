@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\PurchaseOrders;
 
 use App\Mail\PurchaseOrderMail;
+use App\Models\Log;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatus;
 use App\Models\User;
@@ -20,6 +21,9 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class SendPurchaseOrder
 {
+    /**
+     * Inject the required services into the action.
+     */
     public function __construct(
         private readonly TransitionService $transitions,
         private readonly TotalsService $totals,
@@ -39,7 +43,7 @@ class SendPurchaseOrder
      */
     public function handle(PurchaseOrder $order, User $actor): PurchaseOrder
     {
-        // Outside the transaction, so the rejection below does not discard the notification.
+        // Outside the transaction, so a rejection does not discard the notification.
         if ($this->activeChecker->isSendable($order)
             && $this->transitions->requiresSecondApprover($order)
             && $this->transitions->isRequester($order, $actor)) {
@@ -53,9 +57,9 @@ class SendPurchaseOrder
             $this->transitions->assertSendable($locked);
             $this->transitions->assertApproval($locked, $actor);
 
-            $sent = $this->transitions->to($locked, PurchaseOrderStatus::KEY_SENT, $actor);
+            $sent = $this->transitions->to($locked, PurchaseOrderStatus::KEY_SENT, $actor, ['sent_at' => now()]);
 
-            $this->audit->record((int) config('purchasing.audit_actions.sent'), $actor, $sent);
+            $this->audit->record(Log::ACTION_SEND_PURCHASE_ORDER, $actor, $sent);
 
             return $sent;
         });
@@ -73,7 +77,6 @@ class SendPurchaseOrder
      */
     private function notifyApprovers(PurchaseOrder $order, User $actor): void
     {
-        // Once per order per hour, to stop repeated clicks spamming approvers.
         RateLimiter::attempt("po-approval:{$order->id}", 1, function () use ($order, $actor): void {
             $approvers = User::permission('approve purchase order')
                 ->whereHas('organisations', fn ($query) => $query->whereKey($order->organisation_id))
