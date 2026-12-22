@@ -4,11 +4,21 @@ title = "Dashboard gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Allow test fixtures and known false positives"
+description = "Test fixtures generate fake tokens at runtime"
 paths = [
   '''tests/.*''',
 ]
 
-regexes = [
-  '''(?i)SEED_USER_PASSWORD\s*=\s*$''',
-]
+[[rules]]
+id = "generic-api-key"
+
+    [[rules.allowlists]]
+    description = "Empty seed password in example environment file"
+    condition = "AND"
+    paths = [
+      '''^\.env\.example$''',
+    ]
+    regexTarget = "line"
+    regexes = [
+      '''^\s*SEED_USER_PASSWORD=\s*$''',
+    ]
