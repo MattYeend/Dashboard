@@ -792,6 +792,12 @@ class RolePermissionSeeder extends Seeder
             'force delete purchase order item',
             'import purchase order item',
             'export purchase order item',
+
+            // Purchase order workflow
+            'send purchase order',
+            'receive purchase order',
+            'cancel purchase order',
+            'approve purchase order',
         ];
 
         foreach ($permissions as $permission) {
@@ -1400,6 +1406,10 @@ class RolePermissionSeeder extends Seeder
             'force delete purchase order item',
             'import purchase order item',
             'export purchase order item',
+            'send purchase order',
+            'receive purchase order',
+            'cancel purchase order',
+            'approve purchase order',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1842,6 +1852,10 @@ class RolePermissionSeeder extends Seeder
             'restore purchase order item',
             'import purchase order item',
             'export purchase order item',
+            'send purchase order',
+            'receive purchase order',
+            'cancel purchase order',
+            'approve purchase order',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2124,6 +2138,8 @@ class RolePermissionSeeder extends Seeder
             'view purchase order item',
             'edit purchase order item',
             'delete purchase order item',
+            'send purchase order',
+            'receive purchase order',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2997,5 +3013,6 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Time Entries');
         $this->command->info('- Suppliers');
         $this->command->info('- Purchase Statuses');
+        $this->command->info('- Purchase Order Workflow');
     }
 }
