@@ -46,7 +46,7 @@
         "vue-tsc": "^3.4.0"
     },
     "dependencies": {
-        "@inertiajs/vue3": "^3.11.0",
+        "@inertiajs/vue3": "^3.12.0",
         "@laravel/passkeys": "^0.4.1",
         "@lucide/vue": "^1.88.0",
         "@tiptap/core": "^3.35.2",
