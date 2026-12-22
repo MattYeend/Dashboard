@@ -1660,6 +1660,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::match(['put', 'patch'], '/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->name('update');
             Route::delete('/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->name('destroy');
 
+            Route::post('/{purchaseOrder}/send', [PurchaseOrderController::class, 'send'])
+                ->middleware('throttle:20,1,po-send')
+                ->name('send');
+            Route::post('/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])
+                ->middleware('throttle:20,1,po-receive')
+                ->name('receive');
+            Route::post('/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])
+                ->middleware('throttle:20,1,po-cancel')
+                ->name('cancel');
+
             Route::prefix('/{purchaseOrder}/purchase-order-items')->name('purchase-order-items.')->scopeBindings()->group(function () {
                 Route::post('/bulk/delete', [PurchaseOrderItemController::class, 'bulkDelete'])->name('bulk.delete');
                 Route::post('/bulk/restore', [PurchaseOrderItemController::class, 'bulkRestore'])->name('bulk.restore');

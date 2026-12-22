@@ -104,4 +104,28 @@ class PurchaseOrderPolicy
     {
         return $this->authorisationService->canExport($user);
     }
+
+    /**
+     * Determine whether the user can send the model.
+     */
+    public function send(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->authorisationService->canSend($user, $purchaseOrder);
+    }
+
+    /**
+     * Determine whether the user can receive goods against the model.
+     */
+    public function receive(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->authorisationService->canReceive($user, $purchaseOrder);
+    }
+
+    /**
+     * Determine whether the user can cancel the model.
+     */
+    public function cancel(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $this->authorisationService->canCancel($user, $purchaseOrder);
+    }
 }

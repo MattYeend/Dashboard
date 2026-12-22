@@ -85,6 +85,21 @@ class PolicyAuthorisationService
         return $actor->can('export purchase order');
     }
 
+    public function canSend(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $user->can('send purchase order') && $this->canView($user, $purchaseOrder);
+    }
+
+    public function canReceive(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $user->can('receive purchase order') && $this->canView($user, $purchaseOrder);
+    }
+
+    public function canCancel(User $user, PurchaseOrder $purchaseOrder): bool
+    {
+        return $user->can('cancel purchase order') && $this->canView($user, $purchaseOrder);
+    }
+
     /**
      * Tenant boundary plus the Super Admin outranking rule.
      */

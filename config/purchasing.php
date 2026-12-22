@@ -16,4 +16,10 @@ return [
     */
     'approval_threshold' => (float) env('PURCHASING_APPROVAL_THRESHOLD', 5000),
 
+    'audit_actions' => [
+        'sent' => 0,
+        'received' => 0,
+        'cancelled' => 0,
+    ],
+
 ];

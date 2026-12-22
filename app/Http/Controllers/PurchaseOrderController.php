@@ -21,6 +21,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Actions\PurchaseOrders\CancelPurchaseOrder;
+use App\Actions\PurchaseOrders\ReceiveItems;
+use App\Actions\PurchaseOrders\SendPurchaseOrder;
+use App\Http\Requests\PurchaseOrders\ReceivePurchaseOrderItemsRequest;
+use App\Services\PurchaseOrders\ActiveCheckerService;
 
 class PurchaseOrderController extends Controller
 {
@@ -121,20 +126,38 @@ class PurchaseOrderController extends Controller
      */
     public function show(
         PurchaseOrder $purchaseOrder,
-        Request $request
+        Request $request,
+        ActiveCheckerService $activeChecker
     ): Response {
         $this->authorize(
             'view',
             $purchaseOrder
         );
 
+        $user = $request->user();
+
         $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $purchaseOrder
-            ),
-            ['canEdit' => $this->management->canEdit($request->user(), $purchaseOrder)],
+            $this->query->getById($user, $purchaseOrder),
+            ['canEdit' => $this->management->canEdit($user, $purchaseOrder)],
         );
+
+        $purchaseOrder->load([
+            'status',
+            'supplier:id,name',
+            'items:id,purchase_order_id,description,quantity,quantity_received,unit_price,line_total',
+        ]);
+
+        // Explicit fields only: internal notes and supplier contact data are not sent here.
+        $data['order'] = $purchaseOrder->only([
+            'id', 'po_number', 'subtotal', 'discount_amount', 'tax_amount',
+            'total_amount', 'terms', 'status', 'supplier', 'items',
+        ]);
+
+        $data['workflow'] = [
+            'can_send' => $user->can('send', $purchaseOrder) && $activeChecker->isSendable($purchaseOrder),
+            'can_receive' => $user->can('receive', $purchaseOrder) && $activeChecker->isReceivable($purchaseOrder),
+            'can_cancel' => $user->can('cancel', $purchaseOrder) && $activeChecker->isCancellable($purchaseOrder),
+        ];
 
         return Inertia::render(
             'PurchaseOrders/Show',
@@ -300,6 +323,69 @@ class PurchaseOrderController extends Controller
                 'success',
                 'Purchase order permanently deleted.'
             );
+    }
+
+    /**
+     * Send a purchase order to its supplier.
+     *
+     * Authorises via the 'send' policy before proceeding.
+     */
+    public function send(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        SendPurchaseOrder $action
+    ): JsonResponse|RedirectResponse {
+        $this->authorize('send', $purchaseOrder);
+
+        $order = $action->handle($purchaseOrder, $request->user());
+
+        return $this->workflowResponse($request, $order, 'Purchase order sent.');
+    }
+
+    /**
+     * Receive goods against a purchase order.
+     *
+     * Validation and authorisation are handled upstream by
+     * ReceivePurchaseOrderItemsRequest.
+     */
+    public function receive(
+        ReceivePurchaseOrderItemsRequest $request,
+        PurchaseOrder $purchaseOrder,
+        ReceiveItems $action
+    ): JsonResponse|RedirectResponse {
+        $order = $action->handle($purchaseOrder, $request->validated('items'), $request->user());
+
+        return $this->workflowResponse($request, $order, 'Goods received.');
+    }
+
+    /**
+     * Cancel a purchase order.
+     *
+     * Authorises via the 'cancel' policy before proceeding.
+     */
+    public function cancel(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        CancelPurchaseOrder $action
+    ): JsonResponse|RedirectResponse {
+        $this->authorize('cancel', $purchaseOrder);
+
+        $order = $action->handle($purchaseOrder, $request->user());
+
+        return $this->workflowResponse($request, $order, 'Purchase order cancelled.');
+    }
+
+    /**
+     * Build the response for a workflow action: JSON when requested,
+     * otherwise a redirect back with a success message.
+     */
+    private function workflowResponse(Request $request, PurchaseOrder $order, string $message): JsonResponse|RedirectResponse
+    {
+        if ($request->wantsJson()) {
+            return response()->json($this->formatter->format($order));
+        }
+
+        return back()->with('success', $message);
     }
 
     /**
