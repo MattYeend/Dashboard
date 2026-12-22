@@ -4,10 +4,54 @@ declare(strict_types=1);
 
 namespace App\Services\PurchaseOrders;
 
+use App\Models\PurchaseOrder;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class TotalsService
 {
+    /**
+     * Recalculate every line and the order totals from the stored lines.
+     *
+     * Totals are only ever written here, from server side data, so a client can
+     * never post a total. A header discount larger than the subtotal is clamped
+     * to the subtotal, so the order total can never go below the tax amount.
+     */
+    public function recalculate(PurchaseOrder $order): PurchaseOrder
+    {
+        return DB::transaction(function () use ($order): PurchaseOrder {
+            $subtotal = '0.00';
+            $tax = '0.00';
+
+            foreach ($order->items()->get() as $item) {
+                $lineTotal = $this->lineTotal($item->quantity, $item->unit_price, $item->discount_percent);
+                $lineTax = $this->lineTax($lineTotal, $item->tax_rate);
+
+                $item->forceFill([
+                    'line_total' => $lineTotal,
+                    'line_tax' => $lineTax,
+                ])->saveQuietly();
+
+                $subtotal = bcadd($subtotal, $lineTotal, 2);
+                $tax = bcadd($tax, $lineTax, 2);
+            }
+
+            $discount = $this->normalise($order->discount_amount);
+
+            if (bccomp($discount, $subtotal, 2) === 1) {
+                $discount = $subtotal;
+            }
+
+            $order->forceFill([
+                'subtotal' => $subtotal,
+                'tax_amount' => $tax,
+                'total_amount' => bcadd(bcsub($subtotal, $discount, 2), $tax, 2),
+            ])->save();
+
+            return $order;
+        });
+    }
+
     /**
      * Normalise a money value to a two-decimal string.
      *
