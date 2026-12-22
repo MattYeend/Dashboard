@@ -5022,16 +5022,16 @@
         },
         {
             "name": "spatie/laravel-multitenancy",
-            "version": "4.3.2",
+            "version": "4.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-multitenancy.git",
-                "reference": "4e8c91a0788f5c86145ee36b94b911047de1ce90"
+                "reference": "9180f5021f37d63814186e0972848b4a0edf077a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-multitenancy/zipball/4e8c91a0788f5c86145ee36b94b911047de1ce90",
-                "reference": "4e8c91a0788f5c86145ee36b94b911047de1ce90",
+                "url": "https://api.github.com/repos/spatie/laravel-multitenancy/zipball/9180f5021f37d63814186e0972848b4a0edf077a",
+                "reference": "9180f5021f37d63814186e0972848b4a0edf077a",
                 "shasum": ""
             },
             "require": {
@@ -5088,7 +5088,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-multitenancy/issues",
-                "source": "https://github.com/spatie/laravel-multitenancy/tree/4.3.2"
+                "source": "https://github.com/spatie/laravel-multitenancy/tree/4.4.0"
             },
             "funding": [
                 {
@@ -5100,7 +5100,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T09:59:23+00:00"
+            "time": "2026-12-18T13:23:29+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
