@@ -110,7 +110,7 @@ class ActiveCheckerService
         }
     }
 
-        /**
+    /**
      * Lock the order row and ensure its lines can still be changed.
      *
      * Must be called inside a database transaction.

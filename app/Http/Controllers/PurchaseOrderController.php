@@ -47,21 +47,30 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', PurchaseOrder::class);
+        $this->authorize(
+            'viewAny',
+            PurchaseOrder::class
+        );
 
         $data = $this->query->getPaginated(
             $request->user(),
-            $this->filters($request, [
-                'search',
-                'status_id',
-                'sort_by',
-                'sort_direction',
-                'trashed',
-                'per_page',
-            ])
+            $this->filters(
+                $request,
+                [
+                    'search',
+                    'status_id',
+                    'sort_by',
+                    'sort_direction',
+                    'trashed',
+                    'per_page',
+                ]
+            )
         );
 
-        return Inertia::render('PurchaseOrders/Index', $data);
+        return Inertia::render(
+            'PurchaseOrders/Index',
+            $data
+        );
     }
 
     /**
@@ -71,9 +80,15 @@ class PurchaseOrderController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize('create', PurchaseOrder::class);
+        $this->authorize(
+            'create',
+            PurchaseOrder::class
+        );
 
-        return Inertia::render('PurchaseOrders/Create', $this->query->getFormData());
+        return Inertia::render(
+            'PurchaseOrders/Create',
+            $this->query->getFormData()
+        );
     }
 
     /**
@@ -87,12 +102,21 @@ class PurchaseOrderController extends Controller
         $purchaseOrder = $this->management->store($request);
 
         if ($request->wantsJson()) {
-            return response()->json($this->formatter->format($purchaseOrder), 201);
+            return response()->json(
+                $this->formatter->format($purchaseOrder),
+                201
+            );
         }
 
         return redirect()
-            ->route('purchase-orders.show', $purchaseOrder->id)
-            ->with('success', 'Purchase order created.');
+            ->route(
+                'purchase-orders.show',
+                $purchaseOrder->id
+            )
+            ->with(
+                'success',
+                'Purchase order created.'
+            );
     }
 
     /**
@@ -105,7 +129,10 @@ class PurchaseOrderController extends Controller
         Request $request,
         ActiveCheckerService $activeChecker
     ): Response {
-        $this->authorize('view', $purchaseOrder);
+        $this->authorize(
+            'view',
+            $purchaseOrder
+        );
 
         $user = $request->user();
 
@@ -114,19 +141,12 @@ class PurchaseOrderController extends Controller
             ['canEdit' => $this->management->canEdit($user, $purchaseOrder)],
         );
 
-        $purchaseOrder->load([
-            'status',
-            'supplier:id,name',
-            'items' => fn ($query) => $query->orderBy('position')->select([
-                'id', 'purchase_order_id', 'name', 'description', 'quantity',
-                'quantity_received', 'unit_price', 'line_total',
-            ]),
-        ]);
-
-        $data['order'] = $purchaseOrder->only([
-            'id', 'po_number', 'currency', 'subtotal', 'discount_amount', 'tax_amount',
-            'total_amount', 'terms', 'status', 'supplier', 'items',
-        ]);
+        // Only the fields the receive form needs, and only when receiving is possible.
+        $data['receivableItems'] = $activeChecker->isReceivable($purchaseOrder)
+            ? $purchaseOrder->items()->orderBy('position')->get([
+                'id', 'purchase_order_id', 'name', 'quantity', 'quantity_received',
+            ])
+            : [];
 
         $data['workflow'] = [
             'can_send' => $user->can('send', $purchaseOrder) && $activeChecker->isSendable($purchaseOrder),
@@ -134,7 +154,10 @@ class PurchaseOrderController extends Controller
             'can_cancel' => $user->can('cancel', $purchaseOrder) && $activeChecker->isCancellable($purchaseOrder),
         ];
 
-        return Inertia::render('PurchaseOrders/Show', $data);
+        return Inertia::render(
+            'PurchaseOrders/Show',
+            $data
+        );
     }
 
     /**
@@ -142,18 +165,29 @@ class PurchaseOrderController extends Controller
      *
      * Authorises via the 'update' policy before rendering.
      */
-    public function edit(PurchaseOrder $purchaseOrder, Request $request): Response
-    {
-        $this->authorize('update', $purchaseOrder);
+    public function edit(
+        PurchaseOrder $purchaseOrder,
+        Request $request
+    ): Response {
+        $this->authorize(
+            'update',
+            $purchaseOrder
+        );
 
         $this->management->assertEditable($purchaseOrder);
 
         $data = array_merge(
-            $this->query->getById($request->user(), $purchaseOrder),
+            $this->query->getById(
+                $request->user(),
+                $purchaseOrder
+            ),
             $this->query->getFormData(),
         );
 
-        return Inertia::render('PurchaseOrders/Edit', $data);
+        return Inertia::render(
+            'PurchaseOrders/Edit',
+            $data
+        );
     }
 
     /**
@@ -166,15 +200,26 @@ class PurchaseOrderController extends Controller
         UpdatePurchaseOrderRequest $request,
         PurchaseOrder $purchaseOrder
     ): JsonResponse|RedirectResponse {
-        $purchaseOrder = $this->management->update($request, $purchaseOrder);
+        $purchaseOrder = $this->management->update(
+            $request,
+            $purchaseOrder
+        );
 
         if ($request->wantsJson()) {
-            return response()->json($this->formatter->format($purchaseOrder));
+            return response()->json(
+                $this->formatter->format($purchaseOrder)
+            );
         }
 
         return redirect()
-            ->route('purchase-orders.show', $purchaseOrder->id)
-            ->with('success', 'Purchase order updated.');
+            ->route(
+                'purchase-orders.show',
+                $purchaseOrder->id
+            )
+            ->with(
+                'success',
+                'Purchase order updated.'
+            );
     }
 
     /**
@@ -182,11 +227,19 @@ class PurchaseOrderController extends Controller
      *
      * Authorises via the 'delete' policy before proceeding.
      */
-    public function destroy(Request $request, PurchaseOrder $purchaseOrder): JsonResponse|RedirectResponse
-    {
-        $this->authorize('delete', $purchaseOrder);
+    public function destroy(
+        Request $request,
+        PurchaseOrder $purchaseOrder
+    ): JsonResponse|RedirectResponse {
+        $this->authorize(
+            'delete',
+            $purchaseOrder
+        );
 
-        $this->management->destroy($purchaseOrder, $request->user());
+        $this->management->destroy(
+            $purchaseOrder,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -194,7 +247,10 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with('success', 'Purchase order deleted.');
+            ->with(
+                'success',
+                'Purchase order deleted.'
+            );
     }
 
     /**
@@ -203,13 +259,21 @@ class PurchaseOrderController extends Controller
      * Resolves the trashed model manually since route model binding
      * excludes soft-deleted records by default. The tenant scope still applies.
      */
-    public function restore(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function restore(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $purchaseOrder = PurchaseOrder::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('restore', $purchaseOrder);
+        $this->authorize(
+            'restore',
+            $purchaseOrder
+        );
 
-        $this->management->restore($purchaseOrder, $request->user());
+        $this->management->restore(
+            $purchaseOrder,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -217,7 +281,10 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with('success', 'Purchase order restored.');
+            ->with(
+                'success',
+                'Purchase order restored.'
+            );
     }
 
     /**
@@ -225,13 +292,21 @@ class PurchaseOrderController extends Controller
      *
      * Only records that are already soft-deleted can be force deleted.
      */
-    public function forceDelete(int $id, Request $request): JsonResponse|RedirectResponse
-    {
+    public function forceDelete(
+        int $id,
+        Request $request
+    ): JsonResponse|RedirectResponse {
         $purchaseOrder = PurchaseOrder::onlyTrashed()->findOrFail($id);
 
-        $this->authorize('forceDelete', $purchaseOrder);
+        $this->authorize(
+            'forceDelete',
+            $purchaseOrder
+        );
 
-        $this->management->forceDelete($purchaseOrder, $request->user());
+        $this->management->forceDelete(
+            $purchaseOrder,
+            $request->user()
+        );
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -239,7 +314,10 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with('success', 'Purchase order permanently deleted.');
+            ->with(
+                'success',
+                'Purchase order permanently deleted.'
+            );
     }
 
     /**
@@ -293,112 +371,6 @@ class PurchaseOrderController extends Controller
     }
 
     /**
-     * Bulk soft-delete multiple purchase-orders.
-     *
-     * Authorises each purchase order individually via the 'delete' policy.
-     */
-    public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
-    {
-        $this->authorize('bulkDelete', PurchaseOrder::class);
-
-        $result = $this->management->bulkDelete(
-            $request->validated('ids'),
-            $request->user(),
-            fn (PurchaseOrder $purchaseOrder) => $this->authorize('delete', $purchaseOrder)
-        );
-
-        if ($request->wantsJson()) {
-            return response()->json($result);
-        }
-
-        return redirect()
-            ->route('purchase-orders.index')
-            ->with('success', count($result['deleted']).' purchase orders deleted.');
-    }
-
-    /**
-     * Bulk restore multiple soft-deleted purchase-orders.
-     *
-     * Authorises each purchase order individually via the 'restore' policy.
-     */
-    public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
-    {
-        $this->authorize('bulkRestore', PurchaseOrder::class);
-
-        $result = $this->management->bulkRestore(
-            $request->validated('ids'),
-            $request->user(),
-            fn (PurchaseOrder $purchaseOrder) => $this->authorize('restore', $purchaseOrder)
-        );
-
-        if ($request->wantsJson()) {
-            return response()->json($result);
-        }
-
-        return redirect()
-            ->route('purchase-orders.index')
-            ->with('success', count($result['restored']).' purchase orders restored.');
-    }
-
-    /**
-     * Export purchase orders matching the current filters as a CSV download.
-     *
-     * Authorises via the 'export' policy before proceeding.
-     */
-    public function export(Request $request): StreamedResponse
-    {
-        $this->authorize('export', PurchaseOrder::class);
-
-        return $this->management->export(
-            $this->filters($request, ['search', 'status_id', 'trashed']),
-            $request->user()
-        );
-    }
-
-    /**
-     * Parse and validate an uploaded CSV, returning a per-row preview
-     * without persisting anything.
-     *
-     * Authorisation is handled by ImportPurchaseOrderRequest::authorize().
-     */
-    public function importPreview(ImportPurchaseOrderRequest $request): JsonResponse
-    {
-        $importer = $this->management->importer();
-
-        $token = $importer->storeUpload($request->file('file'), $request->user()->id);
-
-        return response()->json([
-            'token' => $token,
-            ...$importer->preview($token, $request->user()->id),
-        ]);
-    }
-
-    /**
-     * Commit a previously previewed import, persisting valid rows only.
-     *
-     * Authorises via the 'import' policy before proceeding.
-     */
-    public function importCommit(Request $request): JsonResponse
-    {
-        $this->authorize('import', PurchaseOrder::class);
-
-        $validated = $request->validate([
-            'token' => ['required', 'uuid'],
-        ]);
-
-        try {
-            $result = $this->management->importer()->commit($validated['token'], $request->user()->id);
-        } catch (QueryException $e) {
-            // QueryException is a RuntimeException: never echo SQL to the client.
-            throw $e;
-        } catch (RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
-        }
-
-        return response()->json($result);
-    }
-
-    /**
      * Build the response for a workflow action: JSON when requested,
      * otherwise a redirect back with a success message.
      */
@@ -415,13 +387,164 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Bulk soft-delete multiple purchase-orders.
+     *
+     * Authorises each purchase order individually via the 'delete' policy.
+     */
+    public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
+    {
+        $this->authorize(
+            'bulkDelete',
+            PurchaseOrder::class
+        );
+
+        $result = $this->management->bulkDelete(
+            $request->validated('ids'),
+            $request->user(),
+            fn (PurchaseOrder $purchaseOrder) => $this->authorize('delete', $purchaseOrder)
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('purchase-orders.index')
+            ->with(
+                'success',
+                count($result['deleted']).' purchase orders deleted.'
+            );
+    }
+
+    /**
+     * Bulk restore multiple soft-deleted purchase-orders.
+     *
+     * Authorises each purchase order individually via the 'restore' policy.
+     */
+    public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
+    {
+        $this->authorize(
+            'bulkRestore',
+            PurchaseOrder::class
+        );
+
+        $result = $this->management->bulkRestore(
+            $request->validated('ids'),
+            $request->user(),
+            fn (PurchaseOrder $purchaseOrder) => $this->authorize('restore', $purchaseOrder)
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('purchase-orders.index')
+            ->with(
+                'success',
+                count($result['restored']).' purchase orders restored.'
+            );
+    }
+
+    /**
+     * Export purchase orders matching the current filters as a CSV download.
+     *
+     * Authorises via the 'export' policy before proceeding.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize(
+            'export',
+            PurchaseOrder::class
+        );
+
+        return $this->management->export(
+            $this->filters(
+                $request,
+                [
+                    'search',
+                    'status_id',
+                    'trashed',
+                ]
+            ),
+            $request->user()
+        );
+    }
+
+    /**
+     * Parse and validate an uploaded CSV, returning a per-row preview
+     * without persisting anything.
+     *
+     * Authorisation is handled by ImportPurchaseOrderRequest::authorize().
+     */
+    public function importPreview(ImportPurchaseOrderRequest $request): JsonResponse
+    {
+        $importer = $this->management->importer();
+
+        $token = $importer->storeUpload(
+            $request->file('file'),
+            $request->user()->id
+        );
+
+        return response()->json([
+            'token' => $token,
+            ...$importer->preview(
+                $token,
+                $request->user()->id
+            ),
+        ]);
+    }
+
+    /**
+     * Commit a previously previewed import, persisting valid rows only.
+     *
+     * Authorises via the 'import' policy before proceeding.
+     */
+    public function importCommit(Request $request): JsonResponse
+    {
+        $this->authorize(
+            'import',
+            PurchaseOrder::class
+        );
+
+        $validated = $request->validate([
+            'token' => [
+                'required',
+                'uuid',
+            ],
+        ]);
+
+        try {
+            $result = $this->management->importer()->commit(
+                $validated['token'],
+                $request->user()->id
+            );
+        } catch (QueryException $e) {
+            // QueryException is a RuntimeException: never echo SQL to the client.
+            throw $e;
+        } catch (RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()
+            ->json($result);
+    }
+
+    /**
      * Read the allowed query filters, discarding anything that is not a string.
      *
      * @param  array<int, string>  $keys
      * @return array<string, string>
      */
-    private function filters(Request $request, array $keys): array
-    {
-        return array_filter($request->only($keys), 'is_string');
+    private function filters(
+        Request $request,
+        array $keys
+    ): array {
+        return array_filter(
+            $request->only($keys),
+            'is_string'
+        );
     }
 }

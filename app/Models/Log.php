@@ -1328,7 +1328,7 @@ class Log extends Model implements Auditable
 
     // Purchase Order Workflow Management
     public const ACTION_SEND_PURCHASE_ORDER = 606;
-    
+
     public const ACTION_CANCEL_PURCHASE_ORDER = 607;
 
     // New Logging Actions should go here to be reviewed

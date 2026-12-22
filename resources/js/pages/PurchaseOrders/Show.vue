@@ -9,17 +9,21 @@ import {
     index as purchaseOrdersIndex,
 } from '@/routes/purchase-orders';
 import { index as purchaseOrderItemsIndex } from '@/routes/purchase-orders/purchase-order-items';
-import type { PurchaseOrder } from '@/types';
+import type { PurchaseOrder, PurchaseOrderItem } from '@/types';
+import PurchaseOrderActions from './components/PurchaseOrderActions.vue';
 import PurchaseOrderAmountsDetails from './components/PurchaseOrderAmountsDetails.vue';
 import PurchaseOrderAuditDetails from './components/PurchaseOrderAuditDetails.vue';
 import PurchaseOrderBasicDetails from './components/PurchaseOrderBasicDetails.vue';
 import PurchaseOrderDatesDetails from './components/PurchaseOrderDatesDetails.vue';
 import PurchaseOrderNotesDetails from './components/PurchaseOrderNotesDetails.vue';
+import PurchaseOrderReceiveForm from './components/PurchaseOrderReceiveForm.vue';
 
 const props = defineProps<{
     purchaseOrder: PurchaseOrder;
     canEdit?: boolean;
     canDelete?: boolean;
+    workflow: { can_send: boolean; can_receive: boolean; can_cancel: boolean };
+    receivableItems: PurchaseOrderItem[];
 }>();
 
 const deleteDialogOpen = ref(false);
@@ -67,6 +71,11 @@ function destroy(): void {
                             >Edit</Link
                         >
                     </Button>
+                    <PurchaseOrderActions
+                        :purchase-order-id="purchaseOrder.id"
+                        :can-send="workflow.can_send"
+                        :can-cancel="workflow.can_cancel"
+                    />
                     <button
                         v-if="canDelete"
                         type="button"
@@ -84,6 +93,14 @@ function destroy(): void {
                 <PurchaseOrderAmountsDetails :purchase-order="purchaseOrder" />
                 <PurchaseOrderDatesDetails :purchase-order="purchaseOrder" />
                 <PurchaseOrderAuditDetails :purchase-order="purchaseOrder" />
+
+                <section v-if="workflow.can_receive" class="space-y-2">
+                    <h2 class="text-lg font-semibold">Receive goods</h2>
+                    <PurchaseOrderReceiveForm
+                        :purchase-order-id="purchaseOrder.id"
+                        :items="receivableItems"
+                    />
+                </section>
             </div>
         </div>
 
