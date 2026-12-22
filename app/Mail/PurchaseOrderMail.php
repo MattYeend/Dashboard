@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Mail;
 
+use App\Models\PurchaseOrder;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -9,17 +13,23 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
-class PurchaseOrderMail extends Mailable
+class PurchaseOrderMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
     /**
+     * The number of times the queued email may be attempted.
+     */
+    public int $tries = 3;
+
+    /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct(public readonly PurchaseOrder $order)
     {
-        //
+        $this->afterCommit();
     }
 
     /**
@@ -28,7 +38,7 @@ class PurchaseOrderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Purchase Order Mail',
+            subject: 'Purchase order '.$this->order->po_number,
         );
     }
 
@@ -38,7 +48,8 @@ class PurchaseOrderMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'mail.purchase-order',
+            view: 'mail.purchase-order',
+            with: ['order' => $this->order->loadMissing(['items', 'supplier'])],
         );
     }
 
@@ -49,6 +60,13 @@ class PurchaseOrderMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        return [
+            Attachment::fromData(
+                fn (): string => Pdf::loadView('mail.purchase-order', [
+                    'order' => $this->order->loadMissing(['items', 'supplier']),
+                ])->output(),
+                Str::slug((string) $this->order->po_number).'.pdf',
+            )->withMime('application/pdf'),
+        ];
     }
 }

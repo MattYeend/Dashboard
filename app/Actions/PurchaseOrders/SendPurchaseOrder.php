@@ -27,6 +27,16 @@ class SendPurchaseOrder
         private readonly AuditLogService $audit,
     ) {}
 
+    /**
+     * Send the purchase order to its supplier.
+     *
+     * The order is locked while it is recalculated, checked, transitioned and
+     * audited. The supplier email is queued once the transaction has succeeded.
+     *
+     * @param  PurchaseOrder  $order  The order to send.
+     * @param  User  $actor  The user sending the order.
+     * @return PurchaseOrder The sent order.
+     */
     public function handle(PurchaseOrder $order, User $actor): PurchaseOrder
     {
         // Outside the transaction, so the rejection below does not discard the notification.
@@ -52,11 +62,15 @@ class SendPurchaseOrder
 
         Mail::to($sent->supplier->email)->queue(new PurchaseOrderMail($sent));
 
-        $this->audit->log('purchase_order.sent', $sent, ['actor_id' => $actor->id]);
-
         return $sent;
     }
 
+    /**
+     * Notify eligible approvers in the order's organisation, at most once an hour.
+     *
+     * @param  PurchaseOrder  $order  The order awaiting approval.
+     * @param  User  $actor  The user who attempted to send it.
+     */
     private function notifyApprovers(PurchaseOrder $order, User $actor): void
     {
         // Once per order per hour, to stop repeated clicks spamming approvers.

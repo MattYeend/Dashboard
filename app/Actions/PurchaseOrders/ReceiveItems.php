@@ -8,26 +8,39 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\PurchaseOrders\ReceivingService;
+use Illuminate\Support\Facades\DB;
 
 class ReceiveItems
 {
+    /**
+     * Inject the required services into the action.
+     */
     public function __construct(
         private readonly ReceivingService $receiving,
         private readonly AuditLogService $audit,
     ) {}
 
     /**
-     * @param  array<int|string, float|int|string>  $quantities
+     * Receive goods and record the receipt in one transaction.
+     *
+     * @param  PurchaseOrder  $order  The order being received against.
+     * @param  array<int|string, float|int|string>  $quantities  Item ID => quantity received now.
+     * @param  User  $actor  The user receiving the goods.
+     * @return PurchaseOrder The updated order.
      */
     public function handle(PurchaseOrder $order, array $quantities, User $actor): PurchaseOrder
     {
-        $order = $this->receiving->receive($order, $quantities, $actor);
+        return DB::transaction(function () use ($order, $quantities, $actor): PurchaseOrder {
+            $received = $this->receiving->receive($order, $quantities, $actor);
 
-        $this->audit->log('purchase_order.received', $order, [
-            'actor_id' => $actor->id,
-            'quantities' => $quantities,
-        ]);
+            $this->audit->record(
+                (int) config('purchasing.audit_actions.received'),
+                $actor,
+                $received,
+                ['quantities' => $quantities],
+            );
 
-        return $order;
+            return $received;
+        });
     }
 }
