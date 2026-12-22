@@ -109,4 +109,36 @@ class ActiveCheckerService
             throw new AuthorizationException('Lines can only be changed while the purchase order is a draft.');
         }
     }
+
+        /**
+     * Lock the order row and ensure its lines can still be changed.
+     *
+     * Must be called inside a database transaction.
+     *
+     * @throws AuthorizationException
+     */
+    public function lockEditableOrder(int $purchaseOrderId): PurchaseOrder
+    {
+        $purchaseOrder = PurchaseOrder::withTrashed()->lockForUpdate()->findOrFail($purchaseOrderId);
+
+        $this->assertLinesEditable($purchaseOrder);
+
+        return $purchaseOrder;
+    }
+
+    /**
+     * Lock several orders in ID order, to avoid deadlocks during bulk changes.
+     *
+     * Must be called inside a database transaction.
+     *
+     * @param  array<int, int>  $purchaseOrderIds
+     */
+    public function lockOrders(array $purchaseOrderIds): void
+    {
+        PurchaseOrder::withTrashed()
+            ->whereKey($purchaseOrderIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+    }
 }

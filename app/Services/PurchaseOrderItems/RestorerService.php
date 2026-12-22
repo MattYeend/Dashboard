@@ -38,28 +38,30 @@ class RestorerService
         int $restoredBy,
         ?User $actor = null
     ): PurchaseOrderItem {
-        $this->orderChecker->assertItemOrderEditable($purchaseOrderItem);
-
         $actor ??= User::findOrFail($restoredBy);
 
-        $restored = $this->restoreResource->handle(
-            $purchaseOrderItem,
-            function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $restoredBy): void {
-                $purchaseOrderItem->restored_by = $restoredBy;
-                $purchaseOrderItem->restored_at = now();
-                $purchaseOrderItem->save();
+        return DB::transaction(function () use ($purchaseOrderItem, $restoredBy, $actor): PurchaseOrderItem {
+            $this->orderChecker->lockEditableOrder($purchaseOrderItem->purchase_order_id);
 
-                $this->auditLogService->record(
-                    Log::ACTION_RESTORE_PURCHASE_ORDER_ITEM,
-                    $actor,
-                    $purchaseOrderItem,
-                    ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
-                );
-            });
+            $restored = $this->restoreResource->handle(
+                $purchaseOrderItem,
+                function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $restoredBy): void {
+                    $purchaseOrderItem->restored_by = $restoredBy;
+                    $purchaseOrderItem->restored_at = now();
+                    $purchaseOrderItem->save();
 
-        $this->totals->recalculateForItem($restored);
+                    $this->auditLogService->record(
+                        Log::ACTION_RESTORE_PURCHASE_ORDER_ITEM,
+                        $actor,
+                        $purchaseOrderItem,
+                        ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
+                    );
+                });
 
-        return $restored;
+            $this->totals->recalculateForItem($restored);
+
+            return $restored;
+        });
     }
 
     /**
@@ -74,9 +76,15 @@ class RestorerService
     public function restoreMultiple(array $purchaseOrderItemIds, int $restoredBy): int
     {
         $count = 0;
+        $actor = User::findOrFail($restoredBy);
+        $orderIds = PurchaseOrderItem::withTrashed()
+            ->whereIn('id', $purchaseOrderItemIds)
+            ->distinct()
+            ->pluck('purchase_order_id')
+            ->all();
 
-        DB::transaction(function () use ($purchaseOrderItemIds, $restoredBy, &$count) {
-            $actor = User::findOrFail($restoredBy);
+        DB::transaction(function () use ($purchaseOrderItemIds, $restoredBy, $actor, $orderIds, &$count): void {
+            $this->orderChecker->lockOrders($orderIds);
 
             /** @var Collection<int, PurchaseOrderItem> $items */
             $items = PurchaseOrderItem::withTrashed()

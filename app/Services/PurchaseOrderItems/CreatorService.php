@@ -14,6 +14,7 @@ use App\Services\PurchaseOrders\ActiveCheckerService as PurchaseOrderActiveCheck
 use App\Services\PurchaseOrders\TotalsService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CreatorService
@@ -40,30 +41,32 @@ class CreatorService
      */
     public function create(PurchaseOrder $purchaseOrder, array $data, int $createdBy): PurchaseOrderItem
     {
-        $this->orderChecker->assertLinesEditable($purchaseOrder);
-
         $actor = User::findOrFail($createdBy);
 
-        $item = $this->createResource->handle(
-            $data,
-            function (array $data) use ($purchaseOrder, $createdBy, $actor): PurchaseOrderItem {
-                $prepared = $this->dataPreparation->prepareForCreation($data, $purchaseOrder, $createdBy);
+        return DB::transaction(function () use ($purchaseOrder, $data, $createdBy, $actor): PurchaseOrderItem {
+            $lockedOrder = $this->orderChecker->lockEditableOrder($purchaseOrder->id);
 
-                $newItem = new PurchaseOrderItem($prepared['attributes']);
-                $newItem->forceFill($prepared['system'])->save();
+            $item = $this->createResource->handle(
+                $data,
+                function (array $data) use ($lockedOrder, $createdBy, $actor): PurchaseOrderItem {
+                    $prepared = $this->dataPreparation->prepareForCreation($data, $lockedOrder, $createdBy);
 
-                $this->auditLogService->record(
-                    Log::ACTION_CREATE_PURCHASE_ORDER_ITEM,
-                    $actor,
-                    $newItem,
-                    ['after' => $this->auditLogService->snapshot($newItem)],
-                );
+                    $newItem = new PurchaseOrderItem($prepared['attributes']);
+                    $newItem->forceFill($prepared['system'])->save();
 
-                return $newItem;
-            });
+                    $this->auditLogService->record(
+                        Log::ACTION_CREATE_PURCHASE_ORDER_ITEM,
+                        $actor,
+                        $newItem,
+                        ['after' => $this->auditLogService->snapshot($newItem)],
+                    );
 
-        $this->totals->recalculate($purchaseOrder);
+                    return $newItem;
+                });
 
-        return $item;
+            $this->totals->recalculate($lockedOrder);
+
+            return $item;
+        });
     }
 }

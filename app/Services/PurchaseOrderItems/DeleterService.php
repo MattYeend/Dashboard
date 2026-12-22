@@ -35,30 +35,36 @@ class DeleterService
      */
     public function delete(PurchaseOrderItem $purchaseOrderItem, int $deletedBy, ?User $actor = null): bool
     {
-        $this->assertDeletable($purchaseOrderItem);
-
         $actor ??= User::findOrFail($deletedBy);
 
-        $deleted = $this->deleteResource->handle(
-            $purchaseOrderItem,
-            function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $deletedBy): void {
-                $purchaseOrderItem->deleted_by = $deletedBy;
-                $purchaseOrderItem->deleted_at = now();
-                $purchaseOrderItem->save();
+        return DB::transaction(function () use ($purchaseOrderItem, $deletedBy, $actor): bool {
+            $this->orderChecker->lockEditableOrder($purchaseOrderItem->purchase_order_id);
 
-                $this->auditLogService->record(
-                    Log::ACTION_DELETE_PURCHASE_ORDER_ITEM,
-                    $actor,
-                    $purchaseOrderItem,
-                    ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
-                );
-            });
+            // Re-read under the lock, in case stock or status changed.
+            $purchaseOrderItem->refresh();
+            $this->assertDeletable($purchaseOrderItem);
 
-        if ($deleted) {
-            $this->totals->recalculateForItem($purchaseOrderItem);
-        }
+            $deleted = $this->deleteResource->handle(
+                $purchaseOrderItem,
+                function (PurchaseOrderItem $purchaseOrderItem) use ($actor, $deletedBy): void {
+                    $purchaseOrderItem->deleted_by = $deletedBy;
+                    $purchaseOrderItem->deleted_at = now();
+                    $purchaseOrderItem->save();
 
-        return $deleted;
+                    $this->auditLogService->record(
+                        Log::ACTION_DELETE_PURCHASE_ORDER_ITEM,
+                        $actor,
+                        $purchaseOrderItem,
+                        ['before' => $this->auditLogService->snapshot($purchaseOrderItem)],
+                    );
+                });
+
+            if ($deleted) {
+                $this->totals->recalculateForItem($purchaseOrderItem);
+            }
+
+            return $deleted;
+        });
     }
 
     /**
@@ -95,9 +101,15 @@ class DeleterService
     public function deleteMultiple(array $purchaseOrderItemIds, int $deletedBy): int
     {
         $count = 0;
+        $actor = User::findOrFail($deletedBy);
+        $orderIds = PurchaseOrderItem::whereIn('id', $purchaseOrderItemIds)
+            ->distinct()
+            ->pluck('purchase_order_id')
+            ->all();
 
-        DB::transaction(function () use ($purchaseOrderItemIds, $deletedBy, &$count) {
-            $actor = User::findOrFail($deletedBy);
+        DB::transaction(function () use ($purchaseOrderItemIds, $deletedBy, $actor, $orderIds, &$count): void {
+            $this->orderChecker->lockOrders($orderIds);
+
             $items = PurchaseOrderItem::whereIn('id', $purchaseOrderItemIds)->get();
 
             foreach ($items as $purchaseOrderItem) {

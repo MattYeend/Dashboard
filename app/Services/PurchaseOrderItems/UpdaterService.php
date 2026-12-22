@@ -47,13 +47,14 @@ class UpdaterService
         $payload = $this->dataPreparation->prepareForUpdate($data);
 
         return DB::transaction(function () use ($purchaseOrderItem, $payload, $actor, $updatedBy): PurchaseOrderItem {
+            $this->orderChecker->lockEditableOrder($purchaseOrderItem->purchase_order_id);
+
             $purchaseOrderItem = PurchaseOrderItem::query()
                 ->whereKey($purchaseOrderItem->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $this->assertEditable($purchaseOrderItem);
-            $this->orderChecker->assertItemOrderEditable($purchaseOrderItem);
 
             if ($this->productHasChanged($purchaseOrderItem, $payload)) {
                 $payload = $this->dataPreparation->snapshotFromProduct($payload);
