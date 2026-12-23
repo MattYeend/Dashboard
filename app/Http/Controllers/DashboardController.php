@@ -53,7 +53,9 @@ class DashboardController extends Controller
      */
     public function statistics(Request $request): JsonResponse
     {
-        return response()->json($this->dashboardStatsService->forUser($request->user()));
+        return response()->json(
+            $this->dashboardStatsService->forUser($request->user())
+            );
     }
 
     /**
@@ -62,7 +64,9 @@ class DashboardController extends Controller
      */
     public function charts(Request $request): JsonResponse
     {
-        return response()->json($this->dashboardChartsService->forUser($request->user()));
+        return response()->json(
+            $this->dashboardChartsService->forUser($request->user())
+        );
     }
 
     /**
