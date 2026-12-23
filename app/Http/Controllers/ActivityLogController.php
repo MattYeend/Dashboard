@@ -111,10 +111,7 @@ class ActivityLogController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Log::class
-        );
+        $this->authorize('export', Log::class);
 
         return $this->management->export(
             $request->only([
