@@ -19,6 +19,7 @@ use App\Models\Deal;
 use App\Models\DealStatus;
 use App\Models\EmailSuppression;
 use App\Models\EmailTemplate;
+use App\Models\ExpenseStatus;
 use App\Models\Industry;
 use App\Models\InteractionLog;
 use App\Models\Invoice;
@@ -86,6 +87,7 @@ function tenantResourceMap(): array
         'quote-statuses' => QuoteStatus::class,
         'purchase-orders' => PurchaseOrder::class,
         'purchase-order-statuses' => PurchaseOrderStatus::class,
+        'expense-statuses' => ExpenseStatus::class,
         'project-statuses' => ProjectStatus::class,
         'timesheet-statuses' => TimesheetStatus::class,
         'timesheets' => Timesheet::class,
