@@ -27,8 +27,8 @@ class DealStatusController extends Controller
      * Inject the required services into the controller.
      */
     public function __construct(
-        private readonly QueryService $query,
-        private readonly ManagementService $management,
+        protected readonly ManagementService $management,
+        protected readonly QueryService $query,
     ) {}
 
     /**
@@ -40,10 +40,7 @@ class DealStatusController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            DealStatus::class
-        );
+        $this->authorize('viewAny', DealStatus::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -56,10 +53,7 @@ class DealStatusController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'DealStatuses/Index',
-            $data
-        );
+        return Inertia::render('DealStatuses/Index', $data);
     }
 
     /**
@@ -69,10 +63,7 @@ class DealStatusController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            DealStatus::class
-        );
+        $this->authorize('create', DealStatus::class);
 
         return Inertia::render('DealStatuses/Create');
     }
@@ -85,20 +76,15 @@ class DealStatusController extends Controller
      * After storing, an audit log entry is written against the
      * authenticated user.
      */
-    public function store(
-        StoreDealStatusRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreDealStatusRequest $request): JsonResponse|RedirectResponse
+    {
         $dealStatus = $this->management->store($request);
 
         if ($request->wantsJson()) {
             return response()->json($dealStatus, 201);
         }
 
-        return redirect()
-            ->route(
-                'deal-statuses.show',
-                $dealStatus->id
-            );
+        return redirect()->route('deal-statuses.show', $dealStatus->id);
     }
 
     /**
@@ -112,20 +98,14 @@ class DealStatusController extends Controller
         DealStatus $dealStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $dealStatus
-        );
+        $this->authorize('view', $dealStatus);
 
         $data = $this->query->getById(
             $request->user(),
             $dealStatus
         );
 
-        return Inertia::render(
-            'DealStatuses/Show',
-            $data
-        );
+        return Inertia::render('DealStatuses/Show', $data);
     }
 
     /**
@@ -137,20 +117,14 @@ class DealStatusController extends Controller
         DealStatus $dealStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $dealStatus
-        );
+        $this->authorize('update', $dealStatus);
 
         $data = $this->query->getById(
             $request->user(),
             $dealStatus
         );
 
-        return Inertia::render(
-            'DealStatuses/Edit',
-            $data
-        );
+        return Inertia::render('DealStatuses/Edit', $data);
     }
 
     /**
@@ -166,20 +140,13 @@ class DealStatusController extends Controller
         UpdateDealStatusRequest $request,
         DealStatus $dealStatus
     ): JsonResponse|RedirectResponse {
-        $dealStatus = $this->management->update(
-            $request,
-            $dealStatus
-        );
+        $dealStatus = $this->management->update($request, $dealStatus);
 
         if ($request->wantsJson()) {
             return response()->json($dealStatus);
         }
 
-        return redirect()
-            ->route(
-                'deal-statuses.show',
-                $dealStatus->id
-            );
+        return redirect()->route('deal-statuses.show', $dealStatus->id);
     }
 
     /**
@@ -194,22 +161,15 @@ class DealStatusController extends Controller
         Request $request,
         DealStatus $dealStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $dealStatus
-        );
+        $this->authorize('delete', $dealStatus);
 
-        $this->management->destroy(
-            $dealStatus,
-            $request->user()
-        );
+        $this->management->destroy($dealStatus, $request->user());
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()
-            ->route('deal-statuses.index');
+        return redirect()->route('deal-statuses.index');
     }
 
     /**
@@ -226,22 +186,15 @@ class DealStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $dealStatus = DealStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $dealStatus
-        );
+        $this->authorize('restore', $dealStatus);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()
-            ->route('deal-statuses.index');
+        return redirect()->route('deal-statuses.index');
     }
 
     /**
@@ -258,22 +211,15 @@ class DealStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $dealStatus = DealStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $dealStatus
-        );
+        $this->authorize('forceDelete', $dealStatus);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()
-            ->route('deal-statuses.index');
+        return redirect()->route('deal-statuses.index');
     }
 
     /**
@@ -283,10 +229,7 @@ class DealStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            DealStatus::class
-        );
+        $this->authorize('bulkDelete', DealStatus::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -298,8 +241,7 @@ class DealStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()
-            ->route('deal-statuses.index');
+        return redirect()->route('deal-statuses.index');
     }
 
     /**
@@ -309,10 +251,7 @@ class DealStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            DealStatus::class
-        );
+        $this->authorize('bulkRestore', DealStatus::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -324,8 +263,7 @@ class DealStatusController extends Controller
             return response()->json($result);
         }
 
-        return redirect()
-            ->route('deal-statuses.index');
+        return redirect()->route('deal-statuses.index');
     }
 
     /**
@@ -343,10 +281,7 @@ class DealStatusController extends Controller
 
         return redirect()
             ->route('deal-statuses.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -356,10 +291,7 @@ class DealStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            DealStatus::class
-        );
+        $this->authorize('export', DealStatus::class);
 
         return $this->management->export(
             $request->only([
@@ -386,7 +318,8 @@ class DealStatusController extends Controller
         return response()->json([
             'token' => $token,
             ...$importer->preview(
-                $token, $request->user()->id
+                $token,
+                $request->user()->id
             ),
         ]);
     }
@@ -398,23 +331,23 @@ class DealStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            DealStatus::class
-        );
+        $this->authorize('import', DealStatus::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
-        return response()->json(
-            $this->management->importer()->commit(
+        try {
+            $result = $this->management->importer()->commit(
                 $request->input('token'),
                 $request->user()->id
-            )
-        );
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()->json($result);
     }
 }
