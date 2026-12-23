@@ -798,6 +798,18 @@ class RolePermissionSeeder extends Seeder
             'receive purchase order',
             'cancel purchase order',
             'approve purchase order',
+
+            // Expense status management
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
+            'delete expense statuses',
+            'restore expense statuses',
+            'force delete expense statuses',
+            'import expense statuses',
+            'export expense statuses',
+            'assign expense statuses',
+            'change expense statuses',
         ];
 
         foreach ($permissions as $permission) {
@@ -1410,6 +1422,16 @@ class RolePermissionSeeder extends Seeder
             'receive purchase order',
             'cancel purchase order',
             'approve purchase order',
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
+            'delete expense statuses',
+            'restore expense statuses',
+            'force delete expense statuses',
+            'import expense statuses',
+            'export expense statuses',
+            'assign expense statuses',
+            'change expense statuses',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1856,6 +1878,16 @@ class RolePermissionSeeder extends Seeder
             'receive purchase order',
             'cancel purchase order',
             'approve purchase order',
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
+            'delete expense statuses',
+            'restore expense statuses',
+            'force delete expense statuses',
+            'import expense statuses',
+            'export expense statuses',
+            'assign expense statuses',
+            'change expense statuses',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2140,6 +2172,13 @@ class RolePermissionSeeder extends Seeder
             'delete purchase order item',
             'send purchase order',
             'receive purchase order',
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
+            'delete expense statuses',
+            'restore expense statuses',
+            'assign expense statuses',
+            'change expense statuses',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2239,6 +2278,7 @@ class RolePermissionSeeder extends Seeder
             'view purchase order',
             'view any purchase order item',
             'view purchase order item',
+            'view expense statuses',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
@@ -2375,6 +2415,9 @@ class RolePermissionSeeder extends Seeder
             'view purchase statuses',
             'create purchase statuses',
             'edit purchase statuses',
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
         ];
         $moderator->givePermissionTo($moderatorPermissions);
 
@@ -2664,6 +2707,15 @@ class RolePermissionSeeder extends Seeder
             'export purchase statuses',
             'assign purchase statuses',
             'change purchase status',
+            'view expense statuses',
+            'create expense statuses',
+            'edit expense statuses',
+            'delete expense statuses',
+            'restore expense statuses',
+            'import expense statuses',
+            'export expense statuses',
+            'assign expense statuses',
+            'change expense statuses',
         ];
         $support->givePermissionTo($supportPermissions);
 
@@ -2794,6 +2846,9 @@ class RolePermissionSeeder extends Seeder
             'view any purchase order item',
             'view purchase order item',
             'export purchase order item',
+            'view expense statuses',
+            'export expense statuses',
+            'assign expense statuses',
         ];
         $analyst->givePermissionTo($analystPermissions);
 
@@ -2876,6 +2931,7 @@ class RolePermissionSeeder extends Seeder
             'edit time entry',
             'delete time entry',
             'view purchase statuses',
+            'view expense statuses',
         ];
         $user->givePermissionTo($userPermissions);
 
@@ -2926,6 +2982,7 @@ class RolePermissionSeeder extends Seeder
             'view payment statuses',
             'view campaign statuses',
             'view purchase statuses',
+            'view expense statuses',
         ];
         $guest->givePermissionTo($guestPermissions);
 
@@ -3014,5 +3071,6 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Suppliers');
         $this->command->info('- Purchase Statuses');
         $this->command->info('- Purchase Order Workflow');
+        $this->command->info('- Expense Statuses');
     }
 }
