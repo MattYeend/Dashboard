@@ -40,9 +40,7 @@ class AttachmentController extends Controller
             return response()->json($attachment, 201);
         }
 
-        return redirect()
-            ->back()
-            ->with('success', 'Attachment uploaded.');
+        return back()->with('success', 'Attachment uploaded.');
     }
 
     /**
@@ -81,8 +79,6 @@ class AttachmentController extends Controller
             return response()->json(null, 204);
         }
 
-        return redirect()
-            ->back()
-            ->with('success', 'Attachment deleted.');
+        return back()->with('success', 'Attachment deleted.');
     }
 }
