@@ -39,10 +39,7 @@ class CategoryController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Category::class
-        );
+        $this->authorize('viewAny', Category::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,10 +52,7 @@ class CategoryController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Categories/Index',
-            $data
-        );
+        return Inertia::render('Categories/Index', $data);
     }
 
     /**
@@ -68,10 +62,7 @@ class CategoryController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Category::class
-        );
+        $this->authorize('create', Category::class);
 
         return Inertia::render(
             'Categories/Create',
@@ -107,14 +98,8 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route(
-                'categories.show',
-                $category->id
-            )
-            ->with(
-                'success',
-                'Category created.'
-            );
+            ->route('categories.show', $category->id)
+            ->with('success', 'Category created.');
     }
 
     /**
@@ -126,10 +111,7 @@ class CategoryController extends Controller
         Category $category,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $category
-        );
+        $this->authorize('view', $category);
 
         return Inertia::render(
             'Categories/Show',
@@ -149,10 +131,7 @@ class CategoryController extends Controller
         Category $category,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $category
-        );
+        $this->authorize('update', $category);
 
         $data = array_merge(
             $this->query->getById(
@@ -165,10 +144,7 @@ class CategoryController extends Controller
             ],
         );
 
-        return Inertia::render(
-            'Categories/Edit',
-            $data
-        );
+        return Inertia::render('Categories/Edit', $data);
     }
 
     /**
@@ -182,10 +158,7 @@ class CategoryController extends Controller
         Category $category,
         SetCategoryVisibility $setVisibility
     ): JsonResponse|RedirectResponse {
-        $category = $this->management->update(
-            $request,
-            $category
-        );
+        $category = $this->management->update($request, $category);
 
         $category = $setVisibility(
             $category,
@@ -198,14 +171,8 @@ class CategoryController extends Controller
         }
 
         return redirect()
-            ->route(
-                'categories.show',
-                $category->id
-            )
-            ->with(
-                'success',
-                'Category updated.'
-            );
+            ->route('categories.show', $category->id)
+            ->with('success', 'Category updated.');
     }
 
     /**
@@ -217,15 +184,9 @@ class CategoryController extends Controller
         Request $request,
         Category $category
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $category
-        );
+        $this->authorize('delete', $category);
 
-        $this->management->destroy(
-            $category,
-            $request->user()
-        );
+        $this->management->destroy($category, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -233,10 +194,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'success',
-                'Category deleted.'
-            );
+            ->with('success', 'Category deleted.');
     }
 
     /**
@@ -251,15 +209,9 @@ class CategoryController extends Controller
     ): JsonResponse|RedirectResponse {
         $category = Category::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $category
-        );
+        $this->authorize('restore', $category);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -267,10 +219,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'success',
-                'Category restored.'
-            );
+            ->with('success', 'Category restored.');
     }
 
     /**
@@ -284,15 +233,9 @@ class CategoryController extends Controller
     ): JsonResponse|RedirectResponse {
         $category = Category::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $category
-        );
+        $this->authorize('forceDelete', $category);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -300,10 +243,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'success',
-                'Category permanently deleted.'
-            );
+            ->with('success', 'Category permanently deleted.');
     }
 
     /**
@@ -313,10 +253,7 @@ class CategoryController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Category::class
-        );
+        $this->authorize('bulkDelete', Category::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -330,10 +267,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'success',
-                count($result['deleted']).' categories deleted.'
-            );
+            ->with('success', count($result['deleted']).' categories deleted.');
     }
 
     /**
@@ -343,10 +277,7 @@ class CategoryController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Category::class
-        );
+        $this->authorize('bulkRestore', Category::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -360,10 +291,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'success',
-                count($result['restored']).' categories restored.'
-            );
+            ->with('success', count($result['restored']).' categories restored.');
     }
 
     /**
@@ -381,10 +309,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -394,10 +319,7 @@ class CategoryController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Category::class
-        );
+        $this->authorize('export', Category::class);
 
         return $this->management->export(
             $request->only([
@@ -437,16 +359,10 @@ class CategoryController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Category::class
-        );
+        $this->authorize('import', Category::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -460,7 +376,6 @@ class CategoryController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
