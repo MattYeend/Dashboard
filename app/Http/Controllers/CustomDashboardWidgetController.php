@@ -40,11 +40,7 @@ class CustomDashboardWidgetController extends Controller
     {
         $widget = $this->management->store($request);
 
-        return response()
-            ->json(
-                $widget,
-                201
-            );
+        return response()->json($widget, 201);
     }
 
     /**
@@ -57,13 +53,9 @@ class CustomDashboardWidgetController extends Controller
         UpdateCustomDashboardWidgetRequest $request,
         CustomDashboardWidget $customDashboardWidget
     ): JsonResponse {
-        $widget = $this->management->update(
-            $request,
-            $customDashboardWidget
-        );
+        $widget = $this->management->update($request, $customDashboardWidget);
 
-        return response()
-            ->json($widget);
+        return response()->json($widget);
     }
 
     /**
@@ -83,7 +75,6 @@ class CustomDashboardWidgetController extends Controller
 
         $this->management->destroy($customDashboardWidget);
 
-        return response()
-            ->json(null, 204);
+        return response()->json(null, 204);
     }
 }
