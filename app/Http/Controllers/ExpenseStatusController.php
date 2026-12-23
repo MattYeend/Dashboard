@@ -38,10 +38,7 @@ class ExpenseStatusController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            ExpenseStatus::class
-        );
+        $this->authorize('viewAny', ExpenseStatus::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -54,10 +51,7 @@ class ExpenseStatusController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'ExpenseStatuses/Index',
-            $data
-        );
+        return Inertia::render('ExpenseStatuses/Index', $data);
     }
 
     /**
@@ -67,10 +61,7 @@ class ExpenseStatusController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            ExpenseStatus::class
-        );
+        $this->authorize('create', ExpenseStatus::class);
 
         return Inertia::render('ExpenseStatuses/Create');
     }
@@ -90,14 +81,8 @@ class ExpenseStatusController extends Controller
         }
 
         return redirect()
-            ->route(
-                'expense-statuses.show',
-                $expenseStatus->id
-            )
-            ->with(
-                'success',
-                'Expense status created.'
-            );
+            ->route('expense-statuses.show', $expenseStatus->id)
+            ->with('success', 'Expense status created.');
     }
 
     /**
@@ -109,10 +94,7 @@ class ExpenseStatusController extends Controller
         ExpenseStatus $expenseStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $expenseStatus
-        );
+        $this->authorize('view', $expenseStatus);
 
         $data = array_merge(
             $this->query->getById(
@@ -122,10 +104,7 @@ class ExpenseStatusController extends Controller
             ['canEdit' => $request->user()->can('update', $expenseStatus)],
         );
 
-        return Inertia::render(
-            'ExpenseStatuses/Show',
-            $data
-        );
+        return Inertia::render('ExpenseStatuses/Show', $data);
     }
 
     /**
@@ -137,20 +116,14 @@ class ExpenseStatusController extends Controller
         ExpenseStatus $expenseStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $expenseStatus
-        );
+        $this->authorize('update', $expenseStatus);
 
         $data = $this->query->getById(
             $request->user(),
             $expenseStatus
         );
 
-        return Inertia::render(
-            'ExpenseStatuses/Edit',
-            $data
-        );
+        return Inertia::render('ExpenseStatuses/Edit', $data);
     }
 
     /**
@@ -163,24 +136,15 @@ class ExpenseStatusController extends Controller
         UpdateExpenseStatusRequest $request,
         ExpenseStatus $expenseStatus
     ): JsonResponse|RedirectResponse {
-        $expenseStatus = $this->management->update(
-            $request,
-            $expenseStatus
-        );
+        $expenseStatus = $this->management->update($request, $expenseStatus);
 
         if ($request->wantsJson()) {
             return response()->json($expenseStatus);
         }
 
         return redirect()
-            ->route(
-                'expense-statuses.show',
-                $expenseStatus->id
-            )
-            ->with(
-                'success',
-                'Expense status updated.'
-            );
+            ->route('expense-statuses.show', $expenseStatus->id)
+            ->with('success', 'Expense status updated.');
     }
 
     /**
@@ -194,15 +158,9 @@ class ExpenseStatusController extends Controller
         Request $request,
         ExpenseStatus $expenseStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $expenseStatus
-        );
+        $this->authorize('delete', $expenseStatus);
 
-        $this->management->destroy(
-            $expenseStatus,
-            $request->user()
-        );
+        $this->management->destroy($expenseStatus, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -210,10 +168,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'success',
-                'Expense status deleted.'
-            );
+            ->with('success', 'Expense status deleted.');
     }
 
     /**
@@ -228,15 +183,9 @@ class ExpenseStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $expenseStatus = ExpenseStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $expenseStatus
-        );
+        $this->authorize('restore', $expenseStatus);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -244,10 +193,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'success',
-                'Expense status restored.'
-            );
+            ->with('success', 'Expense status restored.');
     }
 
     /**
@@ -261,15 +207,9 @@ class ExpenseStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $expenseStatus = ExpenseStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $expenseStatus
-        );
+        $this->authorize('forceDelete', $expenseStatus);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -277,10 +217,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'success',
-                'Expense status permanently deleted.'
-            );
+            ->with('success', 'Expense status permanently deleted.');
     }
 
     /**
@@ -290,10 +227,7 @@ class ExpenseStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            ExpenseStatus::class
-        );
+        $this->authorize('bulkDelete', ExpenseStatus::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -307,10 +241,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'success',
-                count($result['deleted']).' expense statuses deleted.'
-            );
+            ->with('success', count($result['deleted']).' expense statuses deleted.');
     }
 
     /**
@@ -320,10 +251,7 @@ class ExpenseStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            ExpenseStatus::class
-        );
+        $this->authorize('bulkRestore', ExpenseStatus::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -337,10 +265,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'success',
-                count($result['restored']).' expense statuses restored.'
-            );
+            ->with('success', count($result['restored']).' expense statuses restored.');
     }
 
     /**
@@ -358,10 +283,7 @@ class ExpenseStatusController extends Controller
 
         return redirect()
             ->route('expense-statuses.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -371,10 +293,7 @@ class ExpenseStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            ExpenseStatus::class
-        );
+        $this->authorize('export', ExpenseStatus::class);
 
         return $this->management->export(
             $request->only([
@@ -414,16 +333,10 @@ class ExpenseStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            ExpenseStatus::class
-        );
+        $this->authorize('import', ExpenseStatus::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -437,7 +350,6 @@ class ExpenseStatusController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
