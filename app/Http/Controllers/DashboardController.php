@@ -55,7 +55,7 @@ class DashboardController extends Controller
     {
         return response()->json(
             $this->dashboardStatsService->forUser($request->user())
-            );
+        );
     }
 
     /**

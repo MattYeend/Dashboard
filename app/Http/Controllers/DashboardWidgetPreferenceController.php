@@ -44,7 +44,7 @@ class DashboardWidgetPreferenceController extends Controller
     public function update(UpdateDashboardWidgetPreferencesRequest $request): JsonResponse
     {
         $this->updaterService->updateForUser(
-            $request->user(), 
+            $request->user(),
             $request->validated('widgets')
         );
 
