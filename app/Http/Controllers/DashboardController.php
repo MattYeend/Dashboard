@@ -17,10 +17,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
+    /**
+     * Inject the required services into the controller.
+     */
     public function __construct(
-        protected DashboardStatsService $dashboardStatsService,
-        protected DashboardWidgetQueryService $dashboardWidgetQueryService,
-        protected DashboardChartsService $dashboardChartsService,
+        protected readonly DashboardStatsService $dashboardStatsService,
+        protected readonly DashboardWidgetQueryService $dashboardWidgetQueryService,
+        protected readonly DashboardChartsService $dashboardChartsService,
     ) {}
 
     /**
@@ -50,11 +53,7 @@ class DashboardController extends Controller
      */
     public function statistics(Request $request): JsonResponse
     {
-        return response()->json(
-            $this->dashboardStatsService->forUser(
-                $request->user()
-            )
-        );
+        return response()->json($this->dashboardStatsService->forUser($request->user()));
     }
 
     /**
@@ -63,11 +62,7 @@ class DashboardController extends Controller
      */
     public function charts(Request $request): JsonResponse
     {
-        return response()->json(
-            $this->dashboardChartsService->forUser(
-                $request->user()
-            )
-        );
+        return response()->json($this->dashboardChartsService->forUser($request->user()));
     }
 
     /**
@@ -76,7 +71,7 @@ class DashboardController extends Controller
      */
     public function export(
         Request $request,
-        ExportDashboardSummary $action,
+        ExportDashboardSummary $action
     ): StreamedResponse {
         $rows = $action->handle(
             $this->dashboardStatsService->forUser($request->user())
