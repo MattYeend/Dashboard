@@ -42,10 +42,7 @@ class CompanyController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Company::class
-        );
+        $this->authorize('viewAny', Company::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,10 +55,7 @@ class CompanyController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Companies/Index',
-            $data
-        );
+        return Inertia::render('Companies/Index', $data);
     }
 
     /**
@@ -71,15 +65,9 @@ class CompanyController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Company::class
-        );
+        $this->authorize('create', Company::class);
 
-        return Inertia::render(
-            'Companies/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('Companies/Create', $this->query->getFormData());
     }
 
     /**
@@ -97,14 +85,8 @@ class CompanyController extends Controller
         }
 
         return redirect()
-            ->route(
-                'companies.show',
-                $company->id
-            )
-            ->with(
-                'success',
-                'Company created.'
-            );
+            ->route('companies.show', $company->id)
+            ->with('success', 'Company created.');
     }
 
     /**
@@ -118,20 +100,14 @@ class CompanyController extends Controller
         Company $company,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $company
-        );
+        $this->authorize('view', $company);
 
         $data = $this->query->getById(
             $request->user(),
             $company
         );
 
-        return Inertia::render(
-            'Companies/Show',
-            $data
-        );
+        return Inertia::render('Companies/Show', $data);
     }
 
     /**
@@ -143,20 +119,14 @@ class CompanyController extends Controller
         Company $company,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $company
-        );
+        $this->authorize('update', $company);
 
         $data = $this->query->getById(
             $request->user(),
             $company
         );
 
-        return Inertia::render(
-            'Companies/Edit',
-            $data
-        );
+        return Inertia::render('Companies/Edit', $data);
     }
 
     /**
@@ -169,24 +139,15 @@ class CompanyController extends Controller
         UpdateCompanyRequest $request,
         Company $company
     ): JsonResponse|RedirectResponse {
-        $company = $this->management->update(
-            $request,
-            $company
-        );
+        $company = $this->management->update($request, $company);
 
         if ($request->wantsJson()) {
             return response()->json($company);
         }
 
         return redirect()
-            ->route(
-                'companies.show',
-                $company->id
-            )
-            ->with(
-                'success',
-                'Company updated.'
-            );
+            ->route('companies.show', $company->id)
+            ->with('success', 'Company updated.');
     }
 
     /**
@@ -198,15 +159,9 @@ class CompanyController extends Controller
         Request $request,
         Company $company
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $company
-        );
+        $this->authorize('delete', $company);
 
-        $this->management->destroy(
-            $company,
-            $request->user()
-        );
+        $this->management->destroy($company, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -214,10 +169,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'success',
-                'Company deleted.'
-            );
+            ->with('success', 'Company deleted.');
     }
 
     /**
@@ -232,15 +184,9 @@ class CompanyController extends Controller
     ): JsonResponse|RedirectResponse {
         $company = Company::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $company
-        );
+        $this->authorize('restore', $company);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -248,10 +194,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'success',
-                'Company restored.'
-            );
+            ->with('success', 'Company restored.');
     }
 
     /**
@@ -265,15 +208,9 @@ class CompanyController extends Controller
     ): JsonResponse|RedirectResponse {
         $company = Company::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $company
-        );
+        $this->authorize('forceDelete', $company);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -281,10 +218,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'success',
-                'Company permanently deleted.'
-            );
+            ->with('success', 'Company permanently deleted.');
     }
 
     /**
@@ -294,10 +228,7 @@ class CompanyController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Company::class
-        );
+        $this->authorize('bulkDelete', Company::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -311,10 +242,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'success',
-                count($result['deleted']).' companies deleted.'
-            );
+            ->with('success', count($result['deleted']).' companies deleted.');
     }
 
     /**
@@ -324,10 +252,7 @@ class CompanyController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Company::class
-        );
+        $this->authorize('bulkRestore', Company::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -341,10 +266,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'success',
-                count($result['restored']).' companies restored.'
-            );
+            ->with('success', count($result['restored']).' companies restored.');
     }
 
     /**
@@ -354,10 +276,7 @@ class CompanyController extends Controller
      */
     public function duplicates(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Company::class
-        );
+        $this->authorize('viewAny', Company::class);
 
         $candidates = $this->duplicateDetection->findCandidates()
             ->map(fn (array $pair) => [
@@ -398,35 +317,21 @@ class CompanyController extends Controller
         Company $duplicate,
         Request $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'merge',
-            $company
-        );
+        $this->authorize('merge', $company);
 
-        $this->authorize(
-            'merge',
-            $duplicate
-        );
+        $this->authorize('merge', $duplicate);
 
-        $survivor = $this->mergeService->merge(
-            $company,
-            $duplicate,
-            $request->user()
-        );
+        abort_if($company->is($duplicate), 422, 'A company cannot be merged with itself.');
+
+        $survivor = $this->mergeService->merge($company, $duplicate, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json($survivor);
         }
 
         return redirect()
-            ->route(
-                'companies.show',
-                $survivor->id
-            )
-            ->with(
-                'success',
-                'Companies merged.'
-            );
+            ->route('companies.show', $survivor->id)
+            ->with('success', 'Companies merged.');
     }
 
     /**
@@ -444,10 +349,7 @@ class CompanyController extends Controller
 
         return redirect()
             ->route('companies.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -457,10 +359,7 @@ class CompanyController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Company::class
-        );
+        $this->authorize('export', Company::class);
 
         return $this->management->export(
             $request->only([
@@ -500,16 +399,10 @@ class CompanyController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Company::class
-        );
+        $this->authorize('import', Company::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -523,7 +416,6 @@ class CompanyController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
