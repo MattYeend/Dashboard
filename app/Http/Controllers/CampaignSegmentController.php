@@ -17,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CampaignSegmentController extends Controller
@@ -39,10 +38,7 @@ class CampaignSegmentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            CampaignSegment::class
-        );
+        $this->authorize('viewAny', CampaignSegment::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,10 +51,7 @@ class CampaignSegmentController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'CampaignSegments/Index',
-            $data
-        );
+        return Inertia::render('CampaignSegments/Index', $data);
     }
 
     /**
@@ -68,15 +61,9 @@ class CampaignSegmentController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            CampaignSegment::class
-        );
+        $this->authorize('create', CampaignSegment::class);
 
-        return Inertia::render(
-            'CampaignSegments/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('CampaignSegments/Create', $this->query->getFormData());
     }
 
     /**
@@ -93,14 +80,8 @@ class CampaignSegmentController extends Controller
         }
 
         return redirect()
-            ->route(
-                'campaign-segments.show',
-                $campaignSegment->id
-            )
-            ->with(
-                'success',
-                'Campaign segment created.'
-            );
+            ->route('campaign-segments.show', $campaignSegment->id)
+            ->with('success', 'Campaign segment created.');
     }
 
     /**
@@ -112,14 +93,14 @@ class CampaignSegmentController extends Controller
         CampaignSegment $campaignSegment,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $campaignSegment
-        );
+        $this->authorize('view', $campaignSegment);
 
         return Inertia::render(
             'CampaignSegments/Show',
-            $this->query->getById($request->user(), $campaignSegment)
+            $this->query->getById(
+                $request->user(),
+                $campaignSegment
+            )
         );
     }
 
@@ -132,10 +113,7 @@ class CampaignSegmentController extends Controller
         CampaignSegment $campaignSegment,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $campaignSegment
-        );
+        $this->authorize('update', $campaignSegment);
 
         $data = array_merge(
             $this->query->getById(
@@ -145,10 +123,7 @@ class CampaignSegmentController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'CampaignSegments/Edit',
-            $data
-        );
+        return Inertia::render('CampaignSegments/Edit', $data);
     }
 
     /**
@@ -160,24 +135,15 @@ class CampaignSegmentController extends Controller
         UpdateCampaignSegmentRequest $request,
         CampaignSegment $campaignSegment
     ): JsonResponse|RedirectResponse {
-        $campaignSegment = $this->management->update(
-            $request,
-            $campaignSegment
-        );
+        $campaignSegment = $this->management->update($request, $campaignSegment);
 
         if ($request->wantsJson()) {
             return response()->json($campaignSegment);
         }
 
         return redirect()
-            ->route(
-                'campaign-segments.show',
-                $campaignSegment->id
-            )
-            ->with(
-                'success',
-                'Campaign segment updated.'
-            );
+            ->route('campaign-segments.show', $campaignSegment->id)
+            ->with('success', 'Campaign segment updated.');
     }
 
     /**
@@ -190,15 +156,9 @@ class CampaignSegmentController extends Controller
         Request $request,
         CampaignSegment $campaignSegment
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $campaignSegment
-        );
+        $this->authorize('delete', $campaignSegment);
 
-        $this->management->destroy(
-            $campaignSegment,
-            $request->user()
-        );
+        $this->management->destroy($campaignSegment, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -206,10 +166,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'success',
-                'Campaign segment deleted.'
-            );
+            ->with('success', 'Campaign segment deleted.');
     }
 
     /**
@@ -224,15 +181,9 @@ class CampaignSegmentController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignSegment = CampaignSegment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $campaignSegment
-        );
+        $this->authorize('restore', $campaignSegment);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -240,10 +191,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'success',
-                'Campaign segment restored.'
-            );
+            ->with('success', 'Campaign segment restored.');
     }
 
     /**
@@ -258,15 +206,9 @@ class CampaignSegmentController extends Controller
     ): JsonResponse|RedirectResponse {
         $campaignSegment = CampaignSegment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $campaignSegment
-        );
+        $this->authorize('forceDelete', $campaignSegment);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -274,10 +216,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'success',
-                'Campaign segment permanently deleted.'
-            );
+            ->with('success', 'Campaign segment permanently deleted.');
     }
 
     /**
@@ -287,10 +226,7 @@ class CampaignSegmentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            CampaignSegment::class
-        );
+        $this->authorize('bulkDelete', CampaignSegment::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -304,10 +240,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'success',
-                count($result['deleted']).' campaign segments deleted.'
-            );
+            ->with('success', count($result['deleted']).' campaign segments deleted.');
     }
 
     /**
@@ -317,10 +250,7 @@ class CampaignSegmentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            CampaignSegment::class
-        );
+        $this->authorize('bulkRestore', CampaignSegment::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -334,10 +264,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'success',
-                count($result['restored']).' campaign segments restored.'
-            );
+            ->with('success', count($result['restored']).' campaign segments restored.');
     }
 
     /**
@@ -355,10 +282,7 @@ class CampaignSegmentController extends Controller
 
         return redirect()
             ->route('campaign-segments.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -368,10 +292,7 @@ class CampaignSegmentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            CampaignSegment::class
-        );
+        $this->authorize('export', CampaignSegment::class);
 
         return $this->management->export(
             $request->only([
@@ -397,17 +318,16 @@ class CampaignSegmentController extends Controller
 
         try {
             $preview = $importer->preview($token, $request->user()->id);
-        } catch (RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
             ], 422);
         }
 
-        return response()
-            ->json([
-                'token' => $token,
-                ...$preview,
-            ]);
+        return response()->json([
+            'token' => $token,
+            ...$preview,
+        ]);
     }
 
     /**
@@ -417,16 +337,10 @@ class CampaignSegmentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            CampaignSegment::class
-        );
+        $this->authorize('import', CampaignSegment::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -434,13 +348,12 @@ class CampaignSegmentController extends Controller
                 $request->input('token'),
                 $request->user()->id
             );
-        } catch (RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
