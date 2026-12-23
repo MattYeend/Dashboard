@@ -38,10 +38,7 @@ class CourseController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Course::class
-        );
+        $this->authorize('viewAny', Course::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,10 +52,7 @@ class CourseController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Courses/Index',
-            $data
-        );
+        return Inertia::render('Courses/Index', $data);
     }
 
     /**
@@ -68,15 +62,9 @@ class CourseController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Course::class
-        );
+        $this->authorize('create', Course::class);
 
-        return Inertia::render(
-            'Courses/Create',
-            $this->query->getFormData($request->user())
-        );
+        return Inertia::render('Courses/Create', $this->query->getFormData($request->user()));
     }
 
     /**
@@ -94,14 +82,8 @@ class CourseController extends Controller
         }
 
         return redirect()
-            ->route(
-                'courses.show',
-                $course->id
-            )
-            ->with(
-                'success',
-                'Course created.'
-            );
+            ->route('courses.show', $course->id)
+            ->with('success', 'Course created.');
     }
 
     /**
@@ -113,14 +95,14 @@ class CourseController extends Controller
         Course $course,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $course
-        );
+        $this->authorize('view', $course);
 
         return Inertia::render(
             'Courses/Show',
-            $this->query->getById($request->user(), $course)
+            $this->query->getById(
+                $request->user(),
+                $course
+            )
         );
     }
 
@@ -133,10 +115,7 @@ class CourseController extends Controller
         Course $course,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $course
-        );
+        $this->authorize('update', $course);
 
         $data = array_merge(
             $this->query->getById(
@@ -146,10 +125,7 @@ class CourseController extends Controller
             $this->query->getFormData($request->user()),
         );
 
-        return Inertia::render(
-            'Courses/Edit',
-            $data
-        );
+        return Inertia::render('Courses/Edit', $data);
     }
 
     /**
@@ -162,24 +138,15 @@ class CourseController extends Controller
         UpdateCourseRequest $request,
         Course $course
     ): JsonResponse|RedirectResponse {
-        $course = $this->management->update(
-            $request,
-            $course
-        );
+        $course = $this->management->update($request, $course);
 
         if ($request->wantsJson()) {
             return response()->json($course);
         }
 
         return redirect()
-            ->route(
-                'courses.show',
-                $course->id
-            )
-            ->with(
-                'success',
-                'Course updated.'
-            );
+            ->route('courses.show', $course->id)
+            ->with('success', 'Course updated.');
     }
 
     /**
@@ -191,15 +158,9 @@ class CourseController extends Controller
         Request $request,
         Course $course
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $course
-        );
+        $this->authorize('delete', $course);
 
-        $this->management->destroy(
-            $course,
-            $request->user()
-        );
+        $this->management->destroy($course, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -207,10 +168,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'Course deleted.'
-            );
+            ->with('success', 'Course deleted.');
     }
 
     /**
@@ -225,15 +183,9 @@ class CourseController extends Controller
     ): JsonResponse|RedirectResponse {
         $course = Course::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $course
-        );
+        $this->authorize('restore', $course);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -241,10 +193,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'Course restored.'
-            );
+            ->with('success', 'Course restored.');
     }
 
     /**
@@ -258,15 +207,9 @@ class CourseController extends Controller
     ): JsonResponse|RedirectResponse {
         $course = Course::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $course
-        );
+        $this->authorize('forceDelete', $course);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -274,10 +217,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                'Course permanently deleted.'
-            );
+            ->with('success', 'Course permanently deleted.');
     }
 
     /**
@@ -287,10 +227,7 @@ class CourseController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Course::class
-        );
+        $this->authorize('bulkDelete', Course::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -304,10 +241,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                count($result['deleted']).' courses deleted.'
-            );
+            ->with('success', count($result['deleted']).' courses deleted.');
     }
 
     /**
@@ -317,10 +251,7 @@ class CourseController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Course::class
-        );
+        $this->authorize('bulkRestore', Course::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -334,10 +265,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'success',
-                count($result['restored']).' courses restored.'
-            );
+            ->with('success', count($result['restored']).' courses restored.');
     }
 
     /**
@@ -355,10 +283,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -368,10 +293,7 @@ class CourseController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Course::class
-        );
+        $this->authorize('export', Course::class);
 
         return $this->management->export(
             $request->only([
@@ -412,16 +334,10 @@ class CourseController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Course::class
-        );
+        $this->authorize('import', Course::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -435,7 +351,6 @@ class CourseController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
