@@ -19,6 +19,7 @@ use App\Models\Deal;
 use App\Models\DealStatus;
 use App\Models\EmailSuppression;
 use App\Models\EmailTemplate;
+use App\Models\ExpenseStatus;
 use App\Models\Industry;
 use App\Models\InteractionLog;
 use App\Models\Invoice;
@@ -121,6 +122,7 @@ return [
         PurchaseOrder::class,
         PurchaseOrderItem::class,
         PurchaseOrderStatus::class,
+        ExpenseStatus::class,
     ],
 
     /*
