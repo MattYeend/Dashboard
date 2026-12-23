@@ -40,10 +40,7 @@ class CommentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Comment::class
-        );
+        $this->authorize('viewAny', Comment::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,10 +55,7 @@ class CommentController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Comments/Index',
-            $data
-        );
+        return Inertia::render('Comments/Index', $data);
     }
 
     /**
@@ -73,20 +67,14 @@ class CommentController extends Controller
         Comment $comment,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $comment
-        );
+        $this->authorize('view', $comment);
 
         $data = $this->query->getById(
             $request->user(),
             $comment
         );
 
-        return Inertia::render(
-            'Comments/Show',
-            $data
-        );
+        return Inertia::render('Comments/Show', $data);
     }
 
     /**
@@ -103,11 +91,7 @@ class CommentController extends Controller
             return response()->json($comment, 201);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Comment added.'
-            );
+        return back()->with('success', 'Comment added.');
     }
 
     /**
@@ -120,20 +104,13 @@ class CommentController extends Controller
         UpdateCommentRequest $request,
         Comment $comment
     ): JsonResponse|RedirectResponse {
-        $comment = $this->management->update(
-            $request,
-            $comment
-        );
+        $comment = $this->management->update($request, $comment);
 
         if ($request->wantsJson()) {
             return response()->json($comment);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Comment updated.'
-            );
+        return back()->with('success', 'Comment updated.');
     }
 
     /**
@@ -145,25 +122,15 @@ class CommentController extends Controller
         Request $request,
         Comment $comment
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $comment
-        );
+        $this->authorize('delete', $comment);
 
-        $this->management->destroy(
-            $comment,
-            $request->user()
-        );
+        $this->management->destroy($comment, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Comment deleted.'
-            );
+        return back()->with('success', 'Comment deleted.');
     }
 
     /**
@@ -178,25 +145,15 @@ class CommentController extends Controller
     ): JsonResponse|RedirectResponse {
         $comment = Comment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $comment
-        );
+        $this->authorize('restore', $comment);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Comment restored.'
-            );
+        return back()->with('success', 'Comment restored.');
     }
 
     /**
@@ -210,25 +167,15 @@ class CommentController extends Controller
     ): JsonResponse|RedirectResponse {
         $comment = Comment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $comment
-        );
+        $this->authorize('forceDelete', $comment);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
         }
 
-        return back()
-            ->with(
-                'success',
-                'Comment permanently deleted.'
-            );
+        return back()->with('success', 'Comment permanently deleted.');
     }
 
     /**
@@ -238,10 +185,7 @@ class CommentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Comment::class
-        );
+        $this->authorize('bulkDelete', Comment::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -253,11 +197,7 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['deleted']).' comments deleted.'
-            );
+        return back()->with('success', count($result['deleted']).' comments deleted.');
     }
 
     /**
@@ -267,10 +207,7 @@ class CommentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Comment::class
-        );
+        $this->authorize('bulkRestore', Comment::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -282,11 +219,7 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'success',
-                count($result['restored']).' comments restored.'
-            );
+        return back()->with('success', count($result['restored']).' comments restored.');
     }
 
     /**
@@ -302,11 +235,7 @@ class CommentController extends Controller
             return response()->json($result);
         }
 
-        return back()
-            ->with(
-                'import_result',
-                $result
-            );
+        return back()->with('import_result', $result);
     }
 
     /**
@@ -316,10 +245,7 @@ class CommentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Comment::class
-        );
+        $this->authorize('export', Comment::class);
 
         return $this->management->export(
             $request->only([
@@ -341,15 +267,9 @@ class CommentController extends Controller
         Comment $comment,
         Request $request
     ): RedirectResponse {
-        $this->authorize(
-            'view',
-            $comment
-        );
+        $this->authorize('view', $comment);
 
-        $this->management->like(
-            $comment,
-            $request->user()
-        );
+        $this->management->like($comment, $request->user());
 
         return back();
     }
@@ -364,15 +284,9 @@ class CommentController extends Controller
         Comment $comment,
         Request $request
     ): RedirectResponse {
-        $this->authorize(
-            'view',
-            $comment
-        );
+        $this->authorize('view', $comment);
 
-        $this->management->unlike(
-            $comment,
-            $request->user()
-        );
+        $this->management->unlike($comment, $request->user());
 
         return back();
     }
@@ -386,10 +300,7 @@ class CommentController extends Controller
      */
     public function commentableOptions(Request $request): JsonResponse
     {
-        $this->authorize(
-            'viewAny',
-            Comment::class
-        );
+        $this->authorize('viewAny', Comment::class);
 
         $options = $this->query->getCommentableOptions(
             $request->string('type')->toString()
@@ -428,16 +339,10 @@ class CommentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Comment::class
-        );
+        $this->authorize('import', Comment::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -451,7 +356,6 @@ class CommentController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
