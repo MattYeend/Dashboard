@@ -38,10 +38,7 @@ class InvoiceStatusController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            InvoiceStatus::class
-        );
+        $this->authorize('viewAny', InvoiceStatus::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -54,10 +51,7 @@ class InvoiceStatusController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'InvoiceStatuses/Index',
-            $data
-        );
+        return Inertia::render('InvoiceStatuses/Index', $data);
     }
 
     /**
@@ -67,10 +61,7 @@ class InvoiceStatusController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            InvoiceStatus::class
-        );
+        $this->authorize('create', InvoiceStatus::class);
 
         return Inertia::render('InvoiceStatuses/Create');
     }
@@ -90,14 +81,8 @@ class InvoiceStatusController extends Controller
         }
 
         return redirect()
-            ->route(
-                'invoice-statuses.show',
-                $invoiceStatus->id
-            )
-            ->with(
-                'success',
-                'Invoice status created.'
-            );
+            ->route('invoice-statuses.show', $invoiceStatus->id)
+            ->with('success', 'Invoice status created.');
     }
 
     /**
@@ -109,10 +94,7 @@ class InvoiceStatusController extends Controller
         InvoiceStatus $invoiceStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $invoiceStatus
-        );
+        $this->authorize('view', $invoiceStatus);
 
         return Inertia::render(
             'InvoiceStatuses/Show',
@@ -132,20 +114,14 @@ class InvoiceStatusController extends Controller
         InvoiceStatus $invoiceStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $invoiceStatus
-        );
+        $this->authorize('update', $invoiceStatus);
 
         $data = $this->query->getById(
             $request->user(),
             $invoiceStatus
         );
 
-        return Inertia::render(
-            'InvoiceStatuses/Edit',
-            $data
-        );
+        return Inertia::render('InvoiceStatuses/Edit', $data);
     }
 
     /**
@@ -158,24 +134,15 @@ class InvoiceStatusController extends Controller
         UpdateInvoiceStatusRequest $request,
         InvoiceStatus $invoiceStatus
     ): JsonResponse|RedirectResponse {
-        $invoiceStatus = $this->management->update(
-            $request,
-            $invoiceStatus
-        );
+        $invoiceStatus = $this->management->update($request, $invoiceStatus);
 
         if ($request->wantsJson()) {
             return response()->json($invoiceStatus);
         }
 
         return redirect()
-            ->route(
-                'invoice-statuses.show',
-                $invoiceStatus->id
-            )
-            ->with(
-                'success',
-                'Invoice status updated.'
-            );
+            ->route('invoice-statuses.show', $invoiceStatus->id)
+            ->with('success', 'Invoice status updated.');
     }
 
     /**
@@ -187,15 +154,9 @@ class InvoiceStatusController extends Controller
         Request $request,
         InvoiceStatus $invoiceStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $invoiceStatus
-        );
+        $this->authorize('delete', $invoiceStatus);
 
-        $this->management->destroy(
-            $invoiceStatus,
-            $request->user()
-        );
+        $this->management->destroy($invoiceStatus, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -203,10 +164,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'success',
-                'Invoice status deleted.'
-            );
+            ->with('success', 'Invoice status deleted.');
     }
 
     /**
@@ -221,15 +179,9 @@ class InvoiceStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceStatus = InvoiceStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $invoiceStatus
-        );
+        $this->authorize('restore', $invoiceStatus);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -237,10 +189,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'success',
-                'Invoice status restored.'
-            );
+            ->with('success', 'Invoice status restored.');
     }
 
     /**
@@ -254,15 +203,9 @@ class InvoiceStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceStatus = InvoiceStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $invoiceStatus
-        );
+        $this->authorize('forceDelete', $invoiceStatus);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -270,10 +213,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'success',
-                'Invoice status permanently deleted.'
-            );
+            ->with('success', 'Invoice status permanently deleted.');
     }
 
     /**
@@ -283,10 +223,7 @@ class InvoiceStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            InvoiceStatus::class
-        );
+        $this->authorize('bulkDelete', InvoiceStatus::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -300,10 +237,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'success',
-                count($result['deleted']).' invoice statuses deleted.'
-            );
+            ->with('success', count($result['deleted']).' invoice statuses deleted.');
     }
 
     /**
@@ -313,10 +247,7 @@ class InvoiceStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            InvoiceStatus::class
-        );
+        $this->authorize('bulkRestore', InvoiceStatus::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -330,10 +261,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'success',
-                count($result['restored']).' invoice statuses restored.'
-            );
+            ->with('success', count($result['restored']).' invoice statuses restored.');
     }
 
     /**
@@ -351,10 +279,7 @@ class InvoiceStatusController extends Controller
 
         return redirect()
             ->route('invoice-statuses.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -364,10 +289,7 @@ class InvoiceStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            InvoiceStatus::class
-        );
+        $this->authorize('export', InvoiceStatus::class);
 
         return $this->management->export(
             $request->only([
@@ -407,16 +329,10 @@ class InvoiceStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            InvoiceStatus::class
-        );
+        $this->authorize('import', InvoiceStatus::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -430,7 +346,6 @@ class InvoiceStatusController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
