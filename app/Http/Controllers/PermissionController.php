@@ -37,10 +37,7 @@ class PermissionController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Permission::class
-        );
+        $this->authorize('viewAny', Permission::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,10 +50,7 @@ class PermissionController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Permissions/Index',
-            $data
-        );
+        return Inertia::render('Permissions/Index', $data);
     }
 
     /**
@@ -66,10 +60,7 @@ class PermissionController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Permission::class
-        );
+        $this->authorize('create', Permission::class);
 
         return Inertia::render('Permissions/Create');
     }
@@ -89,14 +80,8 @@ class PermissionController extends Controller
         }
 
         return redirect()
-            ->route(
-                'permissions.show',
-                $permission->id
-            )
-            ->with(
-                'success',
-                'Permission created.'
-            );
+            ->route('permissions.show', $permission->id)
+            ->with('success', 'Permission created.');
     }
 
     /**
@@ -110,10 +95,7 @@ class PermissionController extends Controller
     ): Response {
         $permission = Permission::withTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'view',
-            $permission
-        );
+        $this->authorize('view', $permission);
 
         return Inertia::render(
             'Permissions/Show',
@@ -135,20 +117,14 @@ class PermissionController extends Controller
     ): Response {
         $permission = Permission::findOrFail($id);
 
-        $this->authorize(
-            'update',
-            $permission
-        );
+        $this->authorize('update', $permission);
 
         $data = $this->query->getById(
             $request->user(),
             $permission
         );
 
-        return Inertia::render(
-            'Permissions/Edit',
-            $data
-        );
+        return Inertia::render('Permissions/Edit', $data);
     }
 
     /**
@@ -161,24 +137,15 @@ class PermissionController extends Controller
         UpdatePermissionRequest $request,
         Permission $permission
     ): JsonResponse|RedirectResponse {
-        $permission = $this->management->update(
-            $request,
-            $permission
-        );
+        $permission = $this->management->update($request, $permission);
 
         if ($request->wantsJson()) {
             return response()->json($permission);
         }
 
         return redirect()
-            ->route(
-                'permissions.show',
-                $permission->id
-            )
-            ->with(
-                'success',
-                'Permission updated.'
-            );
+            ->route('permissions.show', $permission->id)
+            ->with('success', 'Permission updated.');
     }
 
     /**
@@ -190,15 +157,9 @@ class PermissionController extends Controller
         Request $request,
         Permission $permission
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $permission
-        );
+        $this->authorize('delete', $permission);
 
-        $this->management->destroy(
-            $permission,
-            $request->user()
-        );
+        $this->management->destroy($permission, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -206,10 +167,7 @@ class PermissionController extends Controller
 
         return redirect()
             ->route('permissions.index')
-            ->with(
-                'success',
-                'Permission deleted.'
-            );
+            ->with('success', 'Permission deleted.');
     }
 
     /**
@@ -224,15 +182,9 @@ class PermissionController extends Controller
     ): JsonResponse|RedirectResponse {
         $permission = Permission::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $permission
-        );
+        $this->authorize('restore', $permission);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -240,10 +192,7 @@ class PermissionController extends Controller
 
         return redirect()
             ->route('permissions.index')
-            ->with(
-                'success',
-                'Permission restored.'
-            );
+            ->with('success', 'Permission restored.');
     }
 
     /**
@@ -257,15 +206,9 @@ class PermissionController extends Controller
     ): JsonResponse|RedirectResponse {
         $permission = Permission::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $permission
-        );
+        $this->authorize('forceDelete', $permission);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -273,10 +216,7 @@ class PermissionController extends Controller
 
         return redirect()
             ->route('permissions.index')
-            ->with(
-                'success',
-                'Permission permanently deleted.'
-            );
+            ->with('success', 'Permission permanently deleted.');
     }
 
     /**
@@ -286,10 +226,7 @@ class PermissionController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Permission::class
-        );
+        $this->authorize('bulkDelete', Permission::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -303,10 +240,7 @@ class PermissionController extends Controller
 
         return redirect()
             ->route('permissions.index')
-            ->with(
-                'success',
-                count($result['deleted']).' permissions deleted.'
-            );
+            ->with('success', count($result['deleted']).' permissions deleted.');
     }
 
     /**
@@ -316,10 +250,7 @@ class PermissionController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Permission::class
-        );
+        $this->authorize('bulkRestore', Permission::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -333,10 +264,7 @@ class PermissionController extends Controller
 
         return redirect()
             ->route('permissions.index')
-            ->with(
-                'success',
-                count($result['restored']).' permissions restored.'
-            );
+            ->with('success', count($result['restored']).' permissions restored.');
     }
 
     /**
@@ -349,23 +277,14 @@ class PermissionController extends Controller
         AssignPermissionRolesRequest $request,
         Permission $permission
     ): JsonResponse|RedirectResponse {
-        $permission = $this->management->assignRoles(
-            $request,
-            $permission
-        );
+        $permission = $this->management->assignRoles($request, $permission);
 
         if ($request->wantsJson()) {
             return response()->json($permission);
         }
 
         return redirect()
-            ->route(
-                'permissions.edit',
-                $permission->id
-            )
-            ->with(
-                'success',
-                'Roles assigned.'
-            );
+            ->route('permissions.edit', $permission->id)
+            ->with('success', 'Roles assigned.');
     }
 }
