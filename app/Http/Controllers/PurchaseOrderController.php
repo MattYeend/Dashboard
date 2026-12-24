@@ -24,7 +24,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PurchaseOrderController extends Controller
@@ -47,10 +46,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            PurchaseOrder::class
-        );
+        $this->authorize('viewAny', PurchaseOrder::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -67,10 +63,7 @@ class PurchaseOrderController extends Controller
             )
         );
 
-        return Inertia::render(
-            'PurchaseOrders/Index',
-            $data
-        );
+        return Inertia::render('PurchaseOrders/Index', $data);
     }
 
     /**
@@ -80,15 +73,9 @@ class PurchaseOrderController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            PurchaseOrder::class
-        );
+        $this->authorize('create', PurchaseOrder::class);
 
-        return Inertia::render(
-            'PurchaseOrders/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('PurchaseOrders/Create', $this->query->getFormData());
     }
 
     /**
@@ -109,14 +96,8 @@ class PurchaseOrderController extends Controller
         }
 
         return redirect()
-            ->route(
-                'purchase-orders.show',
-                $purchaseOrder->id
-            )
-            ->with(
-                'success',
-                'Purchase order created.'
-            );
+            ->route('purchase-orders.show', $purchaseOrder->id)
+            ->with('success', 'Purchase order created.');
     }
 
     /**
@@ -129,10 +110,7 @@ class PurchaseOrderController extends Controller
         Request $request,
         ActiveCheckerService $activeChecker
     ): Response {
-        $this->authorize(
-            'view',
-            $purchaseOrder
-        );
+        $this->authorize('view', $purchaseOrder);
 
         $user = $request->user();
 
@@ -154,10 +132,7 @@ class PurchaseOrderController extends Controller
             'can_cancel' => $user->can('cancel', $purchaseOrder) && $activeChecker->isCancellable($purchaseOrder),
         ];
 
-        return Inertia::render(
-            'PurchaseOrders/Show',
-            $data
-        );
+        return Inertia::render('PurchaseOrders/Show', $data);
     }
 
     /**
@@ -169,10 +144,7 @@ class PurchaseOrderController extends Controller
         PurchaseOrder $purchaseOrder,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $purchaseOrder
-        );
+        $this->authorize('update', $purchaseOrder);
 
         $this->management->assertEditable($purchaseOrder);
 
@@ -184,10 +156,7 @@ class PurchaseOrderController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'PurchaseOrders/Edit',
-            $data
-        );
+        return Inertia::render('PurchaseOrders/Edit', $data);
     }
 
     /**
@@ -200,10 +169,7 @@ class PurchaseOrderController extends Controller
         UpdatePurchaseOrderRequest $request,
         PurchaseOrder $purchaseOrder
     ): JsonResponse|RedirectResponse {
-        $purchaseOrder = $this->management->update(
-            $request,
-            $purchaseOrder
-        );
+        $purchaseOrder = $this->management->update($request, $purchaseOrder);
 
         if ($request->wantsJson()) {
             return response()->json(
@@ -212,14 +178,8 @@ class PurchaseOrderController extends Controller
         }
 
         return redirect()
-            ->route(
-                'purchase-orders.show',
-                $purchaseOrder->id
-            )
-            ->with(
-                'success',
-                'Purchase order updated.'
-            );
+            ->route('purchase-orders.show', $purchaseOrder->id)
+            ->with('success', 'Purchase order updated.');
     }
 
     /**
@@ -231,15 +191,9 @@ class PurchaseOrderController extends Controller
         Request $request,
         PurchaseOrder $purchaseOrder
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $purchaseOrder
-        );
+        $this->authorize('delete', $purchaseOrder);
 
-        $this->management->destroy(
-            $purchaseOrder,
-            $request->user()
-        );
+        $this->management->destroy($purchaseOrder, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -247,10 +201,7 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with(
-                'success',
-                'Purchase order deleted.'
-            );
+            ->with('success', 'Purchase order deleted.');
     }
 
     /**
@@ -265,15 +216,9 @@ class PurchaseOrderController extends Controller
     ): JsonResponse|RedirectResponse {
         $purchaseOrder = PurchaseOrder::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $purchaseOrder
-        );
+        $this->authorize('restore', $purchaseOrder);
 
-        $this->management->restore(
-            $purchaseOrder,
-            $request->user()
-        );
+        $this->management->restore($purchaseOrder, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -281,10 +226,7 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with(
-                'success',
-                'Purchase order restored.'
-            );
+            ->with('success', 'Purchase order restored.');
     }
 
     /**
@@ -298,15 +240,9 @@ class PurchaseOrderController extends Controller
     ): JsonResponse|RedirectResponse {
         $purchaseOrder = PurchaseOrder::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $purchaseOrder
-        );
+        $this->authorize('forceDelete', $purchaseOrder);
 
-        $this->management->forceDelete(
-            $purchaseOrder,
-            $request->user()
-        );
+        $this->management->forceDelete($purchaseOrder, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -314,10 +250,7 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with(
-                'success',
-                'Purchase order permanently deleted.'
-            );
+            ->with('success', 'Purchase order permanently deleted.');
     }
 
     /**
@@ -393,10 +326,7 @@ class PurchaseOrderController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            PurchaseOrder::class
-        );
+        $this->authorize('bulkDelete', PurchaseOrder::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -410,10 +340,7 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with(
-                'success',
-                count($result['deleted']).' purchase orders deleted.'
-            );
+            ->with('success', count($result['deleted']).' purchase orders deleted.');
     }
 
     /**
@@ -423,10 +350,7 @@ class PurchaseOrderController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            PurchaseOrder::class
-        );
+        $this->authorize('bulkRestore', PurchaseOrder::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -440,10 +364,7 @@ class PurchaseOrderController extends Controller
 
         return redirect()
             ->route('purchase-orders.index')
-            ->with(
-                'success',
-                count($result['restored']).' purchase orders restored.'
-            );
+            ->with('success', count($result['restored']).' purchase orders restored.');
     }
 
     /**
@@ -453,10 +374,7 @@ class PurchaseOrderController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize(
-            'export',
-            PurchaseOrder::class
-        );
+        $this->authorize('export', PurchaseOrder::class);
 
         return $this->management->export(
             $this->filters(
@@ -502,16 +420,10 @@ class PurchaseOrderController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            PurchaseOrder::class
-        );
+        $this->authorize('import', PurchaseOrder::class);
 
         $validated = $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -522,14 +434,13 @@ class PurchaseOrderController extends Controller
         } catch (QueryException $e) {
             // QueryException is a RuntimeException: never echo SQL to the client.
             throw $e;
-        } catch (RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 
     /**
