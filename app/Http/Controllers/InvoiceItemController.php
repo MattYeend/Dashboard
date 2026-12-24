@@ -41,10 +41,7 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         Request $request
     ): Response {
-        $this->authorize(
-            'viewAny',
-            InvoiceItem::class
-        );
+        $this->authorize('viewAny', InvoiceItem::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,10 +55,7 @@ class InvoiceItemController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'InvoiceItems/Index',
-            $data
-        );
+        return Inertia::render('InvoiceItems/Index', $data);
     }
 
     /**
@@ -71,15 +65,9 @@ class InvoiceItemController extends Controller
      */
     public function create(Invoice $invoice): Response
     {
-        $this->authorize(
-            'create',
-            InvoiceItem::class
-        );
+        $this->authorize('create', InvoiceItem::class);
 
-        return Inertia::render(
-            'InvoiceItems/Create',
-            $this->query->getFormData($invoice)
-        );
+        return Inertia::render('InvoiceItems/Create', $this->query->getFormData($invoice));
     }
 
     /**
@@ -92,24 +80,15 @@ class InvoiceItemController extends Controller
         StoreInvoiceItemRequest $request,
         Invoice $invoice
     ): JsonResponse|RedirectResponse {
-        $invoiceItem = $this->management->store(
-            $request,
-            $invoice
-        );
+        $invoiceItem = $this->management->store($request, $invoice);
 
         if ($request->wantsJson()) {
             return response()->json($invoiceItem, 201);
         }
 
         return redirect()
-            ->route(
-                'invoices.items.show',
-                [$invoice->id, $invoiceItem->id]
-            )
-            ->with(
-                'success',
-                'Invoice item created.'
-            );
+            ->route('invoices.items.show', [$invoice->id, $invoiceItem->id])
+            ->with('success', 'Invoice item created.');
     }
 
     /**
@@ -122,10 +101,9 @@ class InvoiceItemController extends Controller
         InvoiceItem $invoiceItem,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $invoiceItem
-        );
+        abort_unless($invoiceItem->invoice_id === $invoice->id, 404);
+
+        $this->authorize('view', $invoiceItem);
 
         return Inertia::render(
             'InvoiceItems/Show',
@@ -147,10 +125,9 @@ class InvoiceItemController extends Controller
         InvoiceItem $invoiceItem,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $invoiceItem
-        );
+        abort_unless($invoiceItem->invoice_id === $invoice->id, 404);
+
+        $this->authorize('update', $invoiceItem);
 
         $data = array_merge(
             $this->query->getById(
@@ -161,10 +138,7 @@ class InvoiceItemController extends Controller
             $this->query->getFormData($invoice),
         );
 
-        return Inertia::render(
-            'InvoiceItems/Edit',
-            $data
-        );
+        return Inertia::render('InvoiceItems/Edit', $data);
     }
 
     /**
@@ -178,24 +152,17 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         InvoiceItem $invoiceItem
     ): JsonResponse|RedirectResponse {
-        $invoiceItem = $this->management->update(
-            $request,
-            $invoiceItem
-        );
+        abort_unless($invoiceItem->invoice_id === $invoice->id, 404);
+
+        $invoiceItem = $this->management->update($request, $invoiceItem);
 
         if ($request->wantsJson()) {
             return response()->json($invoiceItem);
         }
 
         return redirect()
-            ->route(
-                'invoices.items.show',
-                [$invoice->id, $invoiceItem->id]
-            )
-            ->with(
-                'success',
-                'Invoice item updated.'
-            );
+            ->route('invoices.items.show', [$invoice->id, $invoiceItem->id])
+            ->with('success', 'Invoice item updated.');
     }
 
     /**
@@ -208,15 +175,11 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         InvoiceItem $invoiceItem
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $invoiceItem
-        );
+        abort_unless($invoiceItem->invoice_id === $invoice->id, 404);
 
-        $this->management->destroy(
-            $invoiceItem,
-            $request->user()
-        );
+        $this->authorize('delete', $invoiceItem);
+
+        $this->management->destroy($invoiceItem, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -224,10 +187,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'success',
-                'Invoice item deleted.'
-            );
+            ->with('success', 'Invoice item deleted.');
     }
 
     /**
@@ -243,16 +203,9 @@ class InvoiceItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceItem = $invoice->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $invoiceItem
-        );
+        $this->authorize('restore', $invoiceItem);
 
-        $this->management->restore(
-            $invoice,
-            $id,
-            $request->user()
-        );
+        $this->management->restore($invoice, $id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -260,10 +213,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'success',
-                'Invoice item restored.'
-            );
+            ->with('success', 'Invoice item restored.');
     }
 
     /**
@@ -279,16 +229,9 @@ class InvoiceItemController extends Controller
     ): JsonResponse|RedirectResponse {
         $invoiceItem = $invoice->items()->onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $invoiceItem
-        );
+        $this->authorize('forceDelete', $invoiceItem);
 
-        $this->management->forceDelete(
-            $invoice,
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($invoice, $id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -296,10 +239,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'success',
-                'Invoice item permanently deleted.'
-            );
+            ->with('success', 'Invoice item permanently deleted.');
     }
 
     /**
@@ -311,10 +251,7 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'bulkDelete',
-            InvoiceItem::class
-        );
+        $this->authorize('bulkDelete', InvoiceItem::class);
 
         $result = $this->management->bulkDelete(
             $invoice,
@@ -329,10 +266,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'success',
-                count($result['deleted']).' invoice items deleted.'
-            );
+            ->with('success', count($result['deleted']).' invoice items deleted.');
     }
 
     /**
@@ -344,10 +278,7 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         BulkIdsRequest $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'bulkRestore',
-            InvoiceItem::class
-        );
+        $this->authorize('bulkRestore', InvoiceItem::class);
 
         $result = $this->management->bulkRestore(
             $invoice,
@@ -362,10 +293,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'success',
-                count($result['restored']).' invoice items restored.'
-            );
+            ->with('success', count($result['restored']).' invoice items restored.');
     }
 
     /**
@@ -377,10 +305,7 @@ class InvoiceItemController extends Controller
         ImportInvoiceItemRequest $request,
         Invoice $invoice
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import(
-            $request,
-            $invoice
-        );
+        $result = $this->management->import($request, $invoice);
 
         if ($request->wantsJson()) {
             return response()->json($result);
@@ -388,10 +313,7 @@ class InvoiceItemController extends Controller
 
         return redirect()
             ->route('invoices.items.index', $invoice->id)
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -404,10 +326,7 @@ class InvoiceItemController extends Controller
         Invoice $invoice,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize(
-            'export',
-            InvoiceItem::class
-        );
+        $this->authorize('export', InvoiceItem::class);
 
         return $this->management->export(
             $invoice,
@@ -453,16 +372,10 @@ class InvoiceItemController extends Controller
         Request $request,
         Invoice $invoice
     ): JsonResponse {
-        $this->authorize(
-            'import',
-            InvoiceItem::class
-        );
+        $this->authorize('import', InvoiceItem::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -476,7 +389,6 @@ class InvoiceItemController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
