@@ -36,10 +36,7 @@ class PlanController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Plan::class
-        );
+        $this->authorize('viewAny', Plan::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,10 +50,7 @@ class PlanController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Plans/Index',
-            $data
-        );
+        return Inertia::render('Plans/Index', $data);
     }
 
     /**
@@ -66,15 +60,9 @@ class PlanController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Plan::class
-        );
+        $this->authorize('create', Plan::class);
 
-        return Inertia::render(
-            'Plans/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('Plans/Create', $this->query->getFormData());
     }
 
     /**
@@ -92,14 +80,8 @@ class PlanController extends Controller
         }
 
         return redirect()
-            ->route(
-                'plans.show',
-                $plan->id
-            )
-            ->with(
-                'success',
-                'Plan created.'
-            );
+            ->route('plans.show', $plan->id)
+            ->with('success', 'Plan created.');
     }
 
     /**
@@ -111,10 +93,7 @@ class PlanController extends Controller
         Plan $plan,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $plan
-        );
+        $this->authorize('view', $plan);
 
         return Inertia::render(
             'Plans/Show',
@@ -134,10 +113,7 @@ class PlanController extends Controller
         Plan $plan,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $plan
-        );
+        $this->authorize('update', $plan);
 
         $data = array_merge(
             $this->query->getById(
@@ -147,10 +123,7 @@ class PlanController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'Plans/Edit',
-            $data
-        );
+        return Inertia::render('Plans/Edit', $data);
     }
 
     /**
@@ -163,24 +136,15 @@ class PlanController extends Controller
         UpdatePlanRequest $request,
         Plan $plan
     ): JsonResponse|RedirectResponse {
-        $plan = $this->management->update(
-            $request,
-            $plan
-        );
+        $plan = $this->management->update($request, $plan);
 
         if ($request->wantsJson()) {
             return response()->json($plan);
         }
 
         return redirect()
-            ->route(
-                'plans.show',
-                $plan->id
-            )
-            ->with(
-                'success',
-                'Plan updated.'
-            );
+            ->route('plans.show', $plan->id)
+            ->with('success', 'Plan updated.');
     }
 
     /**
@@ -192,15 +156,9 @@ class PlanController extends Controller
         Request $request,
         Plan $plan
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $plan
-        );
+        $this->authorize('delete', $plan);
 
-        $this->management->destroy(
-            $plan,
-            $request->user()
-        );
+        $this->management->destroy($plan, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -208,10 +166,7 @@ class PlanController extends Controller
 
         return redirect()
             ->route('plans.index')
-            ->with(
-                'success',
-                'Plan deleted.'
-            );
+            ->with('success', 'Plan deleted.');
     }
 
     /**
@@ -226,15 +181,9 @@ class PlanController extends Controller
     ): JsonResponse|RedirectResponse {
         $plan = Plan::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $plan
-        );
+        $this->authorize('restore', $plan);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -242,10 +191,7 @@ class PlanController extends Controller
 
         return redirect()
             ->route('plans.index')
-            ->with(
-                'success',
-                'Plan restored.'
-            );
+            ->with('success', 'Plan restored.');
     }
 
     /**
@@ -259,15 +205,9 @@ class PlanController extends Controller
     ): JsonResponse|RedirectResponse {
         $plan = Plan::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $plan
-        );
+        $this->authorize('forceDelete', $plan);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -275,10 +215,7 @@ class PlanController extends Controller
 
         return redirect()
             ->route('plans.index')
-            ->with(
-                'success',
-                'Plan permanently deleted.'
-            );
+            ->with('success', 'Plan permanently deleted.');
     }
 
     /**
@@ -288,10 +225,7 @@ class PlanController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Plan::class
-        );
+        $this->authorize('bulkDelete', Plan::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -305,10 +239,7 @@ class PlanController extends Controller
 
         return redirect()
             ->route('plans.index')
-            ->with(
-                'success',
-                count($result['deleted']).' plans deleted.'
-            );
+            ->with('success', count($result['deleted']).' plans deleted.');
     }
 
     /**
@@ -318,10 +249,7 @@ class PlanController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Plan::class
-        );
+        $this->authorize('bulkRestore', Plan::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -335,9 +263,6 @@ class PlanController extends Controller
 
         return redirect()
             ->route('plans.index')
-            ->with(
-                'success',
-                count($result['restored']).' plans restored.'
-            );
+            ->with('success', count($result['restored']).' plans restored.');
     }
 }
