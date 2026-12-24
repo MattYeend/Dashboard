@@ -34,10 +34,7 @@ class OrganisationSwitchController extends Controller
         Request $request,
         Organisation $organisation
     ): RedirectResponse {
-        $this->authorize(
-            'switch',
-            $organisation
-        );
+        $this->authorize('switch', $organisation);
 
         $user = $request->user();
 
@@ -51,16 +48,10 @@ class OrganisationSwitchController extends Controller
             ]);
         }
 
-        $request->session()->put(
-            'current_organisation_id',
-            $organisation->id
-        );
+        $request->session()->put('current_organisation_id', $organisation->id);
 
         return redirect()
             ->route('dashboard')
-            ->with(
-                'success',
-                'Organisation switched.'
-            );
+            ->with('success', 'Organisation switched.');
     }
 }
