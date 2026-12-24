@@ -29,12 +29,9 @@ class NotificationController extends Controller
      */
     public function index(Request $request): Response
     {
-        return Inertia::render(
-            'Notifications/Index',
-            [
-                'notifications' => $this->query->paginated($request->user()),
-            ]
-        );
+        return Inertia::render('Notifications/Index', [
+            'notifications' => $this->query->paginated($request->user()),
+        ]);
     }
 
     /**
@@ -42,12 +39,9 @@ class NotificationController extends Controller
      */
     public function unread(Request $request): Response
     {
-        return Inertia::render(
-            'Notifications/Unread',
-            [
-                'notifications' => $this->query->unread($request->user()),
-            ]
-        );
+        return Inertia::render('Notifications/Unread', [
+            'notifications' => $this->query->unread($request->user()),
+        ]);
     }
 
     /**
@@ -60,10 +54,7 @@ class NotificationController extends Controller
         Request $request,
         string $id
     ): RedirectResponse {
-        $this->updater->markAsRead(
-            $request->user(),
-            $id
-        );
+        $this->updater->markAsRead($request->user(), $id);
 
         return back();
     }
@@ -75,10 +66,6 @@ class NotificationController extends Controller
     {
         $this->updater->markAllAsRead($request->user());
 
-        return back()
-            ->with(
-                'success',
-                'All notifications marked as read.'
-            );
+        return back()->with('success', 'All notifications marked as read.');
     }
 }
