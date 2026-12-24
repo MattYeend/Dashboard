@@ -49,10 +49,7 @@ class OrganisationController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Organisation::class
-        );
+        $this->authorize('viewAny', Organisation::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -65,10 +62,7 @@ class OrganisationController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Organisations/Index',
-            $data
-        );
+        return Inertia::render('Organisations/Index', $data);
     }
 
     /**
@@ -78,10 +72,7 @@ class OrganisationController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Organisation::class
-        );
+        $this->authorize('create', Organisation::class);
 
         return Inertia::render('Organisations/Create');
     }
@@ -101,14 +92,8 @@ class OrganisationController extends Controller
         }
 
         return redirect()
-            ->route(
-                'organisations.show',
-                $organisation->id
-            )
-            ->with(
-                'success',
-                'Organisation created.'
-            );
+            ->route('organisations.show', $organisation->id)
+            ->with('success', 'Organisation created.');
     }
 
     /**
@@ -120,10 +105,7 @@ class OrganisationController extends Controller
         Organisation $organisation,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $organisation
-        );
+        $this->authorize('view', $organisation);
 
         return Inertia::render(
             'Organisations/Show',
@@ -143,20 +125,14 @@ class OrganisationController extends Controller
         Organisation $organisation,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $organisation
-        );
+        $this->authorize('update', $organisation);
 
         $data = $this->query->getById(
             $request->user(),
             $organisation
         );
 
-        return Inertia::render(
-            'Organisations/Edit',
-            $data
-        );
+        return Inertia::render('Organisations/Edit', $data);
     }
 
     /**
@@ -169,24 +145,15 @@ class OrganisationController extends Controller
         UpdateOrganisationRequest $request,
         Organisation $organisation
     ): JsonResponse|RedirectResponse {
-        $organisation = $this->management->update(
-            $request,
-            $organisation
-        );
+        $organisation = $this->management->update($request, $organisation);
 
         if ($request->wantsJson()) {
             return response()->json($organisation);
         }
 
         return redirect()
-            ->route(
-                'organisations.show',
-                $organisation->id
-            )
-            ->with(
-                'success',
-                'Organisation updated.'
-            );
+            ->route('organisations.show', $organisation->id)
+            ->with('success', 'Organisation updated.');
     }
 
     /**
@@ -196,20 +163,14 @@ class OrganisationController extends Controller
      */
     public function settings(Organisation $organisation): Response
     {
-        $this->authorize(
-            'manageSettings',
-            $organisation
-        );
+        $this->authorize('manageSettings', $organisation);
 
         $logo = $organisation->logoAttachment();
 
-        return Inertia::render(
-            'Organisations/Settings',
-            [
-                'organisation' => $organisation,
-                'logo_download_url' => $logo ? route('attachments.download', $logo) : null,
-            ]
-        );
+        return Inertia::render('Organisations/Settings', [
+            'organisation' => $organisation,
+            'logo_download_url' => $logo ? route('attachments.download', $logo) : null,
+        ]);
     }
 
     /**
@@ -222,24 +183,15 @@ class OrganisationController extends Controller
         UpdateOrganisationSettingsRequest $request,
         Organisation $organisation
     ): JsonResponse|RedirectResponse {
-        $organisation = $this->management->updateSettings(
-            $request,
-            $organisation
-        );
+        $organisation = $this->management->updateSettings($request, $organisation);
 
         if ($request->wantsJson()) {
             return response()->json($organisation);
         }
 
         return redirect()
-            ->route(
-                'organisations.settings',
-                $organisation->id
-            )
-            ->with(
-                'success',
-                'Settings updated.'
-            );
+            ->route('organisations.settings', $organisation->id)
+            ->with('success', 'Settings updated.');
     }
 
     /**
@@ -250,24 +202,18 @@ class OrganisationController extends Controller
      */
     public function billing(Organisation $organisation): Response
     {
-        $this->authorize(
-            'viewBilling',
-            $organisation
-        );
+        $this->authorize('viewBilling', $organisation);
 
         $subscription = $organisation->subscriptions()->active()->first();
         $plan = $subscription?->plan;
         $seats = $this->seatCalculator->currentSeatCount($organisation);
 
-        return Inertia::render(
-            'Organisations/Billing',
-            [
-                'organisation' => $organisation,
-                'plan' => $plan ? $this->formatter->format($plan) : null,
-                'seats' => $seats,
-                'total' => $plan ? $this->seatCalculator->calculateTotal($plan, $seats) : null,
-            ]
-        );
+        return Inertia::render('Organisations/Billing', [
+            'organisation' => $organisation,
+            'plan' => $plan ? $this->formatter->format($plan) : null,
+            'seats' => $seats,
+            'total' => $plan ? $this->seatCalculator->calculateTotal($plan, $seats) : null,
+        ]);
     }
 
     /**
@@ -279,15 +225,9 @@ class OrganisationController extends Controller
         Request $request,
         Organisation $organisation
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $organisation
-        );
+        $this->authorize('delete', $organisation);
 
-        $this->management->destroy(
-            $organisation,
-            $request->user()
-        );
+        $this->management->destroy($organisation, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -295,10 +235,7 @@ class OrganisationController extends Controller
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                'Organisation deleted.'
-            );
+            ->with('success', 'Organisation deleted.');
     }
 
     /**
@@ -313,15 +250,9 @@ class OrganisationController extends Controller
     ): JsonResponse|RedirectResponse {
         $organisation = Organisation::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $organisation
-        );
+        $this->authorize('restore', $organisation);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -329,10 +260,7 @@ class OrganisationController extends Controller
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                'Organisation restored.'
-            );
+            ->with('success', 'Organisation restored.');
     }
 
     /**
@@ -346,15 +274,9 @@ class OrganisationController extends Controller
     ): JsonResponse|RedirectResponse {
         $organisation = Organisation::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $organisation
-        );
+        $this->authorize('forceDelete', $organisation);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -362,10 +284,7 @@ class OrganisationController extends Controller
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                'Organisation permanently deleted.'
-            );
+            ->with('success', 'Organisation permanently deleted.');
     }
 
     /**
@@ -375,10 +294,7 @@ class OrganisationController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Organisation::class
-        );
+        $this->authorize('bulkDelete', Organisation::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -392,10 +308,7 @@ class OrganisationController extends Controller
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                count($result['deleted']).' organisations deleted.'
-            );
+            ->with('success', count($result['deleted']).' organisations deleted.');
     }
 
     /**
@@ -405,10 +318,7 @@ class OrganisationController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Organisation::class
-        );
+        $this->authorize('bulkRestore', Organisation::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -422,10 +332,7 @@ class OrganisationController extends Controller
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                count($result['restored']).' organisations restored.'
-            );
+            ->with('success', count($result['restored']).' organisations restored.');
     }
 
     /**
@@ -437,10 +344,7 @@ class OrganisationController extends Controller
         InviteOrganisationMemberRequest $request,
         Organisation $organisation
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'inviteWithRole',
-            [$organisation, $request->validated('invited_role')]
-        );
+        $this->authorize('inviteWithRole', [$organisation, $request->validated('invited_role')]);
 
         $this->invitations->invite(
             $organisation,
@@ -455,12 +359,7 @@ class OrganisationController extends Controller
             ]);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Invitation sent.'
-            );
+        return back()->with('success', 'Invitation sent.');
     }
 
     /**
@@ -473,20 +372,11 @@ class OrganisationController extends Controller
         Request $request,
         string $token
     ): RedirectResponse {
-        $membership = $this->invitations->accept(
-            $token,
-            $request->user()
-        );
+        $membership = $this->invitations->accept($token, $request->user());
 
         return redirect()
-            ->route(
-                'organisations.show',
-                $membership->organisation_id
-            )
-            ->with(
-                'success',
-                'You have joined the organisation.'
-            );
+            ->route('organisations.show', $membership->organisation_id)
+            ->with('success', 'You have joined the organisation.');
     }
 
     /**
@@ -499,16 +389,9 @@ class OrganisationController extends Controller
         User $user,
         Request $request
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'removeMember',
-            $organisation
-        );
+        $this->authorize('removeMember', $organisation);
 
-        $this->invitations->removeMember(
-            $organisation,
-            $user,
-            $request->user()
-        );
+        $this->invitations->removeMember($organisation, $user, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -516,12 +399,7 @@ class OrganisationController extends Controller
             ]);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Member removed.'
-            );
+        return back()->with('success', 'Member removed.');
     }
 
     /**
@@ -535,10 +413,7 @@ class OrganisationController extends Controller
         BulkInviteOrganisationMembersRequest $request,
         Organisation $organisation
     ): JsonResponse {
-        $this->authorize(
-            'inviteWithRole',
-            [$organisation, $request->validated('invited_role')]
-        );
+        $this->authorize('inviteWithRole', [$organisation, $request->validated('invited_role')]);
 
         $result = $this->invitations->previewBulk(
             $organisation,
@@ -563,10 +438,7 @@ class OrganisationController extends Controller
         BulkInviteOrganisationMembersRequest $request,
         Organisation $organisation
     ): JsonResponse {
-        $this->authorize(
-            'inviteWithRole',
-            [$organisation, $request->validated('invited_role')]
-        );
+        $this->authorize('inviteWithRole', [$organisation, $request->validated('invited_role')]);
 
         $result = $this->invitations->inviteBulk(
             $organisation,
@@ -588,24 +460,18 @@ class OrganisationController extends Controller
         Organisation $organisation,
         Request $request
     ): Response {
-        $this->authorize(
-            'exportData',
-            $organisation
-        );
+        $this->authorize('exportData', $organisation);
 
-        return Inertia::render(
-            'Organisations/DataPrivacy',
-            [
-                'organisation' => [
-                    'id' => $organisation->id,
-                    'name' => $organisation->name,
-                ],
-                'permissions' => [
-                    'can_export' => $request->user()->can('exportData', $organisation),
-                    'can_delete' => $request->user()->can('requestDeletion', $organisation),
-                ],
-            ]
-        );
+        return Inertia::render('Organisations/DataPrivacy', [
+            'organisation' => [
+                'id' => $organisation->id,
+                'name' => $organisation->name,
+            ],
+            'permissions' => [
+                'can_export' => $request->user()->can('exportData', $organisation),
+                'can_delete' => $request->user()->can('requestDeletion', $organisation),
+            ],
+        ]);
     }
 
     /**
@@ -617,21 +483,11 @@ class OrganisationController extends Controller
         Request $request,
         Organisation $organisation
     ): RedirectResponse {
-        $this->authorize(
-            'exportData',
-            $organisation
-        );
+        $this->authorize('exportData', $organisation);
 
-        $this->management->requestDataExport(
-            $organisation,
-            $request->user()
-        );
+        $this->management->requestDataExport($organisation, $request->user());
 
-        return back()
-            ->with(
-                'success',
-                'Your data export has been requested. You will be notified when it is ready to download.'
-            );
+        return back()->with('success', 'Your data export has been requested. You will be notified when it is ready to download.');
     }
 
     /**
@@ -645,17 +501,11 @@ class OrganisationController extends Controller
         RequestOrganisationDeletionRequest $request,
         Organisation $organisation
     ): RedirectResponse {
-        $this->management->requestDeletion(
-            $organisation,
-            $request->user()
-        );
+        $this->management->requestDeletion($organisation, $request->user());
 
         return redirect()
             ->route('organisations.index')
-            ->with(
-                'success',
-                "{$organisation->name} has been scheduled for deletion."
-            );
+            ->with('success', "{$organisation->name} has been scheduled for deletion.");
     }
 
     /**
@@ -668,20 +518,14 @@ class OrganisationController extends Controller
         Organisation $organisation,
         OrganisationDataExport $export
     ): StreamedResponse {
-        $this->authorize(
-            'exportData',
-            $organisation
-        );
+        $this->authorize('exportData', $organisation);
 
         abort_unless(
             $export->organisation_id === $organisation->id,
             404
         );
 
-        return $this->management->downloadExport(
-            $organisation,
-            $export
-        );
+        return $this->management->downloadExport($organisation, $export);
     }
 
     /**
