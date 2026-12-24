@@ -42,11 +42,8 @@ class PlatformReportingController extends Controller
             ],
         );
 
-        return Inertia::render(
-            'Platform/Reporting',
-            [
-                'metrics' => $metrics,
-            ]
-        );
+        return Inertia::render('Platform/Reporting', [
+            'metrics' => $metrics,
+        ]);
     }
 }
