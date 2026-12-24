@@ -32,15 +32,9 @@ class PermissionMatrixController extends Controller
      */
     public function index(): Response
     {
-        $this->authorize(
-            'viewAny',
-            Permission::class
-        );
+        $this->authorize('viewAny', Permission::class);
 
-        return Inertia::render(
-            'Permissions/Matrix',
-            $this->query->getMatrixData()
-        );
+        return Inertia::render('Permissions/Matrix', $this->query->getMatrixData());
     }
 
     /**
@@ -86,10 +80,7 @@ class PermissionMatrixController extends Controller
 
             abort_if($permission === null, 404);
 
-            $this->authorize(
-                'assign',
-                $permission
-            );
+            $this->authorize('assign', $permission);
         }
 
         $this->management->syncMatrix(
@@ -97,11 +88,6 @@ class PermissionMatrixController extends Controller
             $request->user()
         );
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Permissions updated.'
-            );
+        return back()->with('success', 'Permissions updated.');
     }
 }
