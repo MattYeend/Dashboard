@@ -41,10 +41,7 @@ class PostController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Post::class
-        );
+        $this->authorize('viewAny', Post::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -59,10 +56,7 @@ class PostController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Posts/Index',
-            $data
-        );
+        return Inertia::render('Posts/Index', $data);
     }
 
     /**
@@ -72,10 +66,7 @@ class PostController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Post::class
-        );
+        $this->authorize('create', Post::class);
 
         return Inertia::render(
             'Posts/Create',
@@ -111,14 +102,8 @@ class PostController extends Controller
         }
 
         return redirect()
-            ->route(
-                'posts.show',
-                $post->id
-            )
-            ->with(
-                'success',
-                'Post created.'
-            );
+            ->route('posts.show', $post->id)
+            ->with('success', 'Post created.');
     }
 
     /**
@@ -130,10 +115,7 @@ class PostController extends Controller
         Post $post,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $post
-        );
+        $this->authorize('view', $post);
 
         return Inertia::render(
             'Posts/Show',
@@ -153,10 +135,7 @@ class PostController extends Controller
         Post $post,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $post
-        );
+        $this->authorize('update', $post);
 
         $data = array_merge(
             $this->query->getById(
@@ -166,10 +145,7 @@ class PostController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'Posts/Edit',
-            $data
-        );
+        return Inertia::render('Posts/Edit', $data);
     }
 
     /**
@@ -183,10 +159,7 @@ class PostController extends Controller
         Post $post,
         ApplyPostVisibility $applyVisibility
     ): JsonResponse|RedirectResponse {
-        $post = $this->management->update(
-            $request,
-            $post
-        );
+        $post = $this->management->update($request, $post);
 
         $applyVisibility(
             $post,
@@ -199,14 +172,8 @@ class PostController extends Controller
         }
 
         return redirect()
-            ->route(
-                'posts.show',
-                $post->id
-            )
-            ->with(
-                'success',
-                'Post updated.'
-            );
+            ->route('posts.show', $post->id)
+            ->with('success', 'Post updated.');
     }
 
     /**
@@ -218,15 +185,9 @@ class PostController extends Controller
         Request $request,
         Post $post
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $post
-        );
+        $this->authorize('delete', $post);
 
-        $this->management->destroy(
-            $post,
-            $request->user()
-        );
+        $this->management->destroy($post, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -234,10 +195,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'success',
-                'Post deleted.'
-            );
+            ->with('success', 'Post deleted.');
     }
 
     /**
@@ -252,15 +210,9 @@ class PostController extends Controller
     ): JsonResponse|RedirectResponse {
         $post = Post::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $post
-        );
+        $this->authorize('restore', $post);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -268,10 +220,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'success',
-                'Post restored.'
-            );
+            ->with('success', 'Post restored.');
     }
 
     /**
@@ -285,15 +234,9 @@ class PostController extends Controller
     ): JsonResponse|RedirectResponse {
         $post = Post::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $post
-        );
+        $this->authorize('forceDelete', $post);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -301,10 +244,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'success',
-                'Post permanently deleted.'
-            );
+            ->with('success', 'Post permanently deleted.');
     }
 
     /**
@@ -314,10 +254,7 @@ class PostController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Post::class
-        );
+        $this->authorize('bulkDelete', Post::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -331,10 +268,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'success',
-                count($result['deleted']).' posts deleted.'
-            );
+            ->with('success', count($result['deleted']).' posts deleted.');
     }
 
     /**
@@ -344,10 +278,7 @@ class PostController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Post::class
-        );
+        $this->authorize('bulkRestore', Post::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -361,10 +292,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'success',
-                count($result['restored']).' posts restored.'
-            );
+            ->with('success', count($result['restored']).' posts restored.');
     }
 
     /**
@@ -377,15 +305,9 @@ class PostController extends Controller
         Post $post,
         Request $request
     ): RedirectResponse {
-        $this->authorize(
-            'view',
-            $post
-        );
+        $this->authorize('view', $post);
 
-        $this->management->like(
-            $post,
-            $request->user()
-        );
+        $this->management->like($post, $request->user());
 
         return back();
     }
@@ -400,15 +322,9 @@ class PostController extends Controller
         Post $post,
         Request $request
     ): RedirectResponse {
-        $this->authorize(
-            'view',
-            $post
-        );
+        $this->authorize('view', $post);
 
-        $this->management->unlike(
-            $post,
-            $request->user()
-        );
+        $this->management->unlike($post, $request->user());
 
         return back();
     }
@@ -428,10 +344,7 @@ class PostController extends Controller
 
         return redirect()
             ->route('posts.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -441,10 +354,7 @@ class PostController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Post::class
-        );
+        $this->authorize('export', Post::class);
 
         return $this->management->export(
             $request->only([
@@ -486,16 +396,10 @@ class PostController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Post::class
-        );
+        $this->authorize('import', Post::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -509,8 +413,7 @@ class PostController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 
     /**
@@ -523,21 +426,11 @@ class PostController extends Controller
         Post $post,
         PublishPost $action
     ): RedirectResponse {
-        $this->authorize(
-            'publish',
-            $post
-        );
+        $this->authorize('publish', $post);
 
-        $action(
-            $post,
-            $request->user()
-        );
+        $action($post, $request->user());
 
-        return back()
-            ->with(
-                'success',
-                'Article published.'
-            );
+        return back()->with('success', 'Article published.');
     }
 
     /**
@@ -550,20 +443,10 @@ class PostController extends Controller
         Post $post,
         UnpublishPost $action
     ): RedirectResponse {
-        $this->authorize(
-            'publish',
-            $post
-        );
+        $this->authorize('publish', $post);
 
-        $action(
-            $post,
-            $request->user()
-        );
+        $action($post, $request->user());
 
-        return back()
-            ->with(
-                'success',
-                'Article unpublished.'
-            );
+        return back()->with('success', 'Article unpublished.');
     }
 }
