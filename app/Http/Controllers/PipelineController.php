@@ -38,10 +38,7 @@ class PipelineController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Pipeline::class
-        );
+        $this->authorize('viewAny', Pipeline::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -55,10 +52,7 @@ class PipelineController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Pipelines/Index',
-            $data
-        );
+        return Inertia::render('Pipelines/Index', $data);
     }
 
     /**
@@ -68,15 +62,9 @@ class PipelineController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Pipeline::class
-        );
+        $this->authorize('create', Pipeline::class);
 
-        return Inertia::render(
-            'Pipelines/Create',
-            $this->query->getCreateData($request->user())
-        );
+        return Inertia::render('Pipelines/Create', $this->query->getCreateData($request->user()));
     }
 
     /**
@@ -94,14 +82,8 @@ class PipelineController extends Controller
         }
 
         return redirect()
-            ->route(
-                'pipelines.show',
-                $pipeline->id
-            )
-            ->with(
-                'success',
-                'Pipeline created.'
-            );
+            ->route('pipelines.show', $pipeline->id)
+            ->with('success', 'Pipeline created.');
     }
 
     /**
@@ -113,10 +95,7 @@ class PipelineController extends Controller
         Pipeline $pipeline,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $pipeline
-        );
+        $this->authorize('view', $pipeline);
 
         return Inertia::render(
             'Pipelines/Show',
@@ -136,20 +115,14 @@ class PipelineController extends Controller
         Pipeline $pipeline,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $pipeline
-        );
+        $this->authorize('update', $pipeline);
 
         $data = $this->query->getById(
             $request->user(),
             $pipeline
         );
 
-        return Inertia::render(
-            'Pipelines/Edit',
-            $data
-        );
+        return Inertia::render('Pipelines/Edit', $data);
     }
 
     /**
@@ -162,24 +135,15 @@ class PipelineController extends Controller
         UpdatePipelineRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $pipeline = $this->management->update(
-            $request,
-            $pipeline
-        );
+        $pipeline = $this->management->update($request, $pipeline);
 
         if ($request->wantsJson()) {
             return response()->json($pipeline);
         }
 
         return redirect()
-            ->route(
-                'pipelines.show',
-                $pipeline->id
-            )
-            ->with(
-                'success',
-                'Pipeline updated.'
-            );
+            ->route('pipelines.show', $pipeline->id)
+            ->with('success', 'Pipeline updated.');
     }
 
     /**
@@ -191,15 +155,9 @@ class PipelineController extends Controller
         Request $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $pipeline
-        );
+        $this->authorize('delete', $pipeline);
 
-        $this->management->destroy(
-            $pipeline,
-            $request->user()
-        );
+        $this->management->destroy($pipeline, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -207,10 +165,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'success',
-                'Pipeline deleted.'
-            );
+            ->with('success', 'Pipeline deleted.');
     }
 
     /**
@@ -225,15 +180,9 @@ class PipelineController extends Controller
     ): JsonResponse|RedirectResponse {
         $pipeline = Pipeline::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $pipeline
-        );
+        $this->authorize('restore', $pipeline);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -241,10 +190,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'success',
-                'Pipeline restored.'
-            );
+            ->with('success', 'Pipeline restored.');
     }
 
     /**
@@ -258,15 +204,9 @@ class PipelineController extends Controller
     ): JsonResponse|RedirectResponse {
         $pipeline = Pipeline::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $pipeline
-        );
+        $this->authorize('forceDelete', $pipeline);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -274,10 +214,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'success',
-                'Pipeline permanently deleted.'
-            );
+            ->with('success', 'Pipeline permanently deleted.');
     }
 
     /**
@@ -287,10 +224,7 @@ class PipelineController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Pipeline::class
-        );
+        $this->authorize('bulkDelete', Pipeline::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -304,10 +238,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'success',
-                count($result['deleted']).' pipelines deleted.'
-            );
+            ->with('success', count($result['deleted']).' pipelines deleted.');
     }
 
     /**
@@ -317,10 +248,7 @@ class PipelineController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Pipeline::class
-        );
+        $this->authorize('bulkRestore', Pipeline::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -334,10 +262,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'success',
-                count($result['restored']).' pipelines restored.'
-            );
+            ->with('success', count($result['restored']).' pipelines restored.');
     }
 
     /**
@@ -355,10 +280,7 @@ class PipelineController extends Controller
 
         return redirect()
             ->route('pipelines.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -368,10 +290,7 @@ class PipelineController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Pipeline::class
-        );
+        $this->authorize('export', Pipeline::class);
 
         return $this->management->export(
             $request->only([
@@ -411,16 +330,10 @@ class PipelineController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Pipeline::class
-        );
+        $this->authorize('import', Pipeline::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -434,7 +347,6 @@ class PipelineController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
