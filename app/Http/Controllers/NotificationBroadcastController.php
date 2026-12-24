@@ -36,10 +36,7 @@ class NotificationBroadcastController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            NotificationBroadcast::class
-        );
+        $this->authorize('viewAny', NotificationBroadcast::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -53,10 +50,7 @@ class NotificationBroadcastController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'NotificationBroadcasts/Index',
-            $data
-        );
+        return Inertia::render('NotificationBroadcasts/Index', $data);
     }
 
     /**
@@ -66,10 +60,7 @@ class NotificationBroadcastController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            NotificationBroadcast::class
-        );
+        $this->authorize('create', NotificationBroadcast::class);
 
         return Inertia::render('NotificationBroadcasts/Create');
     }
@@ -89,14 +80,8 @@ class NotificationBroadcastController extends Controller
         }
 
         return redirect()
-            ->route(
-                'notification-broadcasts.show',
-                $notificationBroadcast->id
-            )
-            ->with(
-                'success',
-                'Notification broadcast created.'
-            );
+            ->route('notification-broadcasts.show', $notificationBroadcast->id)
+            ->with('success', 'Notification broadcast created.');
     }
 
     /**
@@ -108,10 +93,7 @@ class NotificationBroadcastController extends Controller
         NotificationBroadcast $notificationBroadcast,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $notificationBroadcast
-        );
+        $this->authorize('view', $notificationBroadcast);
 
         return Inertia::render(
             'NotificationBroadcasts/Show',
@@ -131,20 +113,14 @@ class NotificationBroadcastController extends Controller
         NotificationBroadcast $notificationBroadcast,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $notificationBroadcast
-        );
+        $this->authorize('update', $notificationBroadcast);
 
         $data = $this->query->getById(
             $request->user(),
             $notificationBroadcast
         );
 
-        return Inertia::render(
-            'NotificationBroadcasts/Edit',
-            $data
-        );
+        return Inertia::render('NotificationBroadcasts/Edit', $data);
     }
 
     /**
@@ -157,24 +133,15 @@ class NotificationBroadcastController extends Controller
         UpdateNotificationBroadcastRequest $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $notificationBroadcast = $this->management->update(
-            $request,
-            $notificationBroadcast
-        );
+        $notificationBroadcast = $this->management->update($request, $notificationBroadcast);
 
         if ($request->wantsJson()) {
             return response()->json($notificationBroadcast);
         }
 
         return redirect()
-            ->route(
-                'notification-broadcasts.show',
-                $notificationBroadcast->id
-            )
-            ->with(
-                'success',
-                'Notification broadcast updated.'
-            );
+            ->route('notification-broadcasts.show', $notificationBroadcast->id)
+            ->with('success', 'Notification broadcast updated.');
     }
 
     /**
@@ -186,15 +153,9 @@ class NotificationBroadcastController extends Controller
         Request $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $notificationBroadcast
-        );
+        $this->authorize('delete', $notificationBroadcast);
 
-        $this->management->destroy(
-            $notificationBroadcast,
-            $request->user()
-        );
+        $this->management->destroy($notificationBroadcast, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -202,10 +163,7 @@ class NotificationBroadcastController extends Controller
 
         return redirect()
             ->route('notification-broadcasts.index')
-            ->with(
-                'success',
-                'Notification broadcast deleted.'
-            );
+            ->with('success', 'Notification broadcast deleted.');
     }
 
     /**
@@ -220,15 +178,9 @@ class NotificationBroadcastController extends Controller
     ): JsonResponse|RedirectResponse {
         $notificationBroadcast = NotificationBroadcast::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $notificationBroadcast
-        );
+        $this->authorize('restore', $notificationBroadcast);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -236,10 +188,7 @@ class NotificationBroadcastController extends Controller
 
         return redirect()
             ->route('notification-broadcasts.index')
-            ->with(
-                'success',
-                'Notification broadcast restored.'
-            );
+            ->with('success', 'Notification broadcast restored.');
     }
 
     /**
@@ -253,15 +202,9 @@ class NotificationBroadcastController extends Controller
     ): JsonResponse|RedirectResponse {
         $notificationBroadcast = NotificationBroadcast::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $notificationBroadcast
-        );
+        $this->authorize('forceDelete', $notificationBroadcast);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -269,10 +212,7 @@ class NotificationBroadcastController extends Controller
 
         return redirect()
             ->route('notification-broadcasts.index')
-            ->with(
-                'success',
-                'Notification broadcast permanently deleted.'
-            );
+            ->with('success', 'Notification broadcast permanently deleted.');
     }
 
     /**
@@ -283,10 +223,7 @@ class NotificationBroadcastController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            NotificationBroadcast::class
-        );
+        $this->authorize('bulkDelete', NotificationBroadcast::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -300,10 +237,7 @@ class NotificationBroadcastController extends Controller
 
         return redirect()
             ->route('notification-broadcasts.index')
-            ->with(
-                'success',
-                count($result['deleted']).' notification broadcasts deleted.'
-            );
+            ->with('success', count($result['deleted']).' notification broadcasts deleted.');
     }
 
     /**
@@ -314,10 +248,7 @@ class NotificationBroadcastController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            NotificationBroadcast::class
-        );
+        $this->authorize('bulkRestore', NotificationBroadcast::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -331,10 +262,7 @@ class NotificationBroadcastController extends Controller
 
         return redirect()
             ->route('notification-broadcasts.index')
-            ->with(
-                'success',
-                count($result['restored']).' notification broadcasts restored.'
-            );
+            ->with('success', count($result['restored']).' notification broadcasts restored.');
     }
 
     /**
@@ -347,28 +275,16 @@ class NotificationBroadcastController extends Controller
         Request $request,
         NotificationBroadcast $notificationBroadcast
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'send',
-            $notificationBroadcast
-        );
+        $this->authorize('send', $notificationBroadcast);
 
-        $notificationBroadcast = $this->management->send(
-            $notificationBroadcast,
-            $request->user()
-        );
+        $notificationBroadcast = $this->management->send($notificationBroadcast, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json($notificationBroadcast);
         }
 
         return redirect()
-            ->route(
-                'notification-broadcasts.show',
-                $notificationBroadcast->id
-            )
-            ->with(
-                'success',
-                'Notification broadcast sent.'
-            );
+            ->route('notification-broadcasts.show', $notificationBroadcast->id)
+            ->with('success', 'Notification broadcast sent.');
     }
 }
