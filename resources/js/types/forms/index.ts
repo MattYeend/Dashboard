@@ -16,6 +16,7 @@ export * from './deal-status-form-data';
 export * from './deal-value-form-data';
 export * from './email-suppression-form-data';
 export * from './email-template-form-data';
+export * from './expense-status-form-data';
 export * from './general-settings-form-data';
 export * from './industry-form-data';
 export * from './invoice-form-data';
