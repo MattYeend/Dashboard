@@ -41,10 +41,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Project::class
-        );
+        $this->authorize('viewAny', Project::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -60,10 +57,7 @@ class ProjectController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Projects/Index',
-            $data
-        );
+        return Inertia::render('Projects/Index', $data);
     }
 
     /**
@@ -73,15 +67,9 @@ class ProjectController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Project::class
-        );
+        $this->authorize('create', Project::class);
 
-        return Inertia::render(
-            'Projects/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('Projects/Create', $this->query->getFormData());
     }
 
     /**
@@ -99,14 +87,8 @@ class ProjectController extends Controller
         }
 
         return redirect()
-            ->route(
-                'projects.show',
-                $project->id
-            )
-            ->with(
-                'success',
-                'Project created.'
-            );
+            ->route('projects.show', $project->id)
+            ->with('success', 'Project created.');
     }
 
     /**
@@ -121,10 +103,7 @@ class ProjectController extends Controller
         Project $project,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $project
-        );
+        $this->authorize('view', $project);
 
         $data = array_merge(
             $this->query->getById(
@@ -153,10 +132,7 @@ class ProjectController extends Controller
             ],
         );
 
-        return Inertia::render(
-            'Projects/Show',
-            $data
-        );
+        return Inertia::render('Projects/Show', $data);
     }
 
     /**
@@ -170,10 +146,7 @@ class ProjectController extends Controller
         Project $project,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $project
-        );
+        $this->authorize('update', $project);
 
         $data = array_merge(
             $this->query->getById(
@@ -183,10 +156,7 @@ class ProjectController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'Projects/Edit',
-            $data
-        );
+        return Inertia::render('Projects/Edit', $data);
     }
 
     /**
@@ -199,24 +169,15 @@ class ProjectController extends Controller
         UpdateProjectRequest $request,
         Project $project
     ): JsonResponse|RedirectResponse {
-        $project = $this->management->update(
-            $request,
-            $project
-        );
+        $project = $this->management->update($request, $project);
 
         if ($request->wantsJson()) {
             return response()->json($project);
         }
 
         return redirect()
-            ->route(
-                'projects.show',
-                $project->id
-            )
-            ->with(
-                'success',
-                'Project updated.'
-            );
+            ->route('projects.show', $project->id)
+            ->with('success', 'Project updated.');
     }
 
     /**
@@ -230,15 +191,9 @@ class ProjectController extends Controller
         Request $request,
         Project $project
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $project
-        );
+        $this->authorize('delete', $project);
 
-        $this->management->destroy(
-            $project,
-            $request->user()
-        );
+        $this->management->destroy($project, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -246,10 +201,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'success',
-                'Project deleted.'
-            );
+            ->with('success', 'Project deleted.');
     }
 
     /**
@@ -264,15 +216,9 @@ class ProjectController extends Controller
     ): JsonResponse|RedirectResponse {
         $project = Project::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $project
-        );
+        $this->authorize('restore', $project);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -280,10 +226,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'success',
-                'Project restored.'
-            );
+            ->with('success', 'Project restored.');
     }
 
     /**
@@ -297,15 +240,9 @@ class ProjectController extends Controller
     ): JsonResponse|RedirectResponse {
         $project = Project::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $project
-        );
+        $this->authorize('forceDelete', $project);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -313,10 +250,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'success',
-                'Project permanently deleted.'
-            );
+            ->with('success', 'Project permanently deleted.');
     }
 
     /**
@@ -326,10 +260,7 @@ class ProjectController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Project::class
-        );
+        $this->authorize('bulkDelete', Project::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -343,10 +274,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'success',
-                count($result['deleted']).' projects deleted.'
-            );
+            ->with('success', count($result['deleted']).' projects deleted.');
     }
 
     /**
@@ -356,10 +284,7 @@ class ProjectController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Project::class
-        );
+        $this->authorize('bulkRestore', Project::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -373,10 +298,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'success',
-                count($result['restored']).' projects restored.'
-            );
+            ->with('success', count($result['restored']).' projects restored.');
     }
 
     /**
@@ -394,10 +316,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -407,10 +326,7 @@ class ProjectController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Project::class
-        );
+        $this->authorize('export', Project::class);
 
         return $this->management->export(
             $request->only([
@@ -450,16 +366,10 @@ class ProjectController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Project::class
-        );
+        $this->authorize('import', Project::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -473,7 +383,6 @@ class ProjectController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
