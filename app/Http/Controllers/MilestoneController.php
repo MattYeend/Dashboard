@@ -44,10 +44,7 @@ class MilestoneController extends Controller
     ): Response {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'viewAny',
-            Milestone::class
-        );
+        $this->authorize('viewAny', Milestone::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -62,10 +59,7 @@ class MilestoneController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Milestones/Index',
-            $data
-        );
+        return Inertia::render('Milestones/Index', $data);
     }
 
     /**
@@ -77,15 +71,9 @@ class MilestoneController extends Controller
     {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'create',
-            Milestone::class
-        );
+        $this->authorize('create', Milestone::class);
 
-        return Inertia::render(
-            'Milestones/Create',
-            $this->query->getFormData($project)
-        );
+        return Inertia::render('Milestones/Create', $this->query->getFormData($project));
     }
 
     /**
@@ -98,24 +86,15 @@ class MilestoneController extends Controller
         StoreMilestoneRequest $request,
         Project $project
     ): JsonResponse|RedirectResponse {
-        $milestone = $this->management->store(
-            $project,
-            $request
-        );
+        $milestone = $this->management->store($project, $request);
 
         if ($request->wantsJson()) {
             return response()->json($milestone, 201);
         }
 
         return redirect()
-            ->route(
-                'projects.milestones.show',
-                [$project, $milestone]
-            )
-            ->with(
-                'success',
-                'Milestone created.'
-            );
+            ->route('projects.milestones.show', [$project, $milestone])
+            ->with('success', 'Milestone created.');
     }
 
     /**
@@ -130,10 +109,7 @@ class MilestoneController extends Controller
     ): Response {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'view',
-            $milestone
-        );
+        $this->authorize('view', $milestone);
 
         return Inertia::render(
             'Milestones/Show',
@@ -157,10 +133,7 @@ class MilestoneController extends Controller
     ): Response {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'update',
-            $milestone
-        );
+        $this->authorize('update', $milestone);
 
         $data = array_merge(
             $this->query->getById(
@@ -171,10 +144,7 @@ class MilestoneController extends Controller
             $this->query->getFormData($project),
         );
 
-        return Inertia::render(
-            'Milestones/Edit',
-            $data
-        );
+        return Inertia::render('Milestones/Edit', $data);
     }
 
     /**
@@ -188,24 +158,15 @@ class MilestoneController extends Controller
         Project $project,
         Milestone $milestone
     ): JsonResponse|RedirectResponse {
-        $milestone = $this->management->update(
-            $request,
-            $milestone
-        );
+        $milestone = $this->management->update($request, $milestone);
 
         if ($request->wantsJson()) {
             return response()->json($milestone);
         }
 
         return redirect()
-            ->route(
-                'projects.milestones.show',
-                [$project, $milestone]
-            )
-            ->with(
-                'success',
-                'Milestone updated.'
-            );
+            ->route('projects.milestones.show', [$project, $milestone])
+            ->with('success', 'Milestone updated.');
     }
 
     /**
@@ -220,15 +181,9 @@ class MilestoneController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'delete',
-            $milestone
-        );
+        $this->authorize('delete', $milestone);
 
-        $this->management->destroy(
-            $milestone,
-            $request->user()
-        );
+        $this->management->destroy($milestone, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -236,10 +191,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'success',
-                'Milestone deleted.'
-            );
+            ->with('success', 'Milestone deleted.');
     }
 
     /**
@@ -259,16 +211,9 @@ class MilestoneController extends Controller
             ->where('project_id', $project->id)
             ->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $milestone
-        );
+        $this->authorize('restore', $milestone);
 
-        $this->management->restore(
-            $project,
-            $id,
-            $request->user()
-        );
+        $this->management->restore($project, $id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -276,10 +221,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'success',
-                'Milestone restored.'
-            );
+            ->with('success', 'Milestone restored.');
     }
 
     /**
@@ -299,16 +241,9 @@ class MilestoneController extends Controller
             ->where('project_id', $project->id)
             ->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $milestone
-        );
+        $this->authorize('forceDelete', $milestone);
 
-        $this->management->forceDelete(
-            $project,
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($project, $id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -316,10 +251,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'success',
-                'Milestone permanently deleted.'
-            );
+            ->with('success', 'Milestone permanently deleted.');
     }
 
     /**
@@ -333,10 +265,7 @@ class MilestoneController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'bulkDelete',
-            Milestone::class
-        );
+        $this->authorize('bulkDelete', Milestone::class);
 
         $result = $this->management->bulkDelete(
             $project,
@@ -351,10 +280,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'success',
-                count($result['deleted']).' milestones deleted.'
-            );
+            ->with('success', count($result['deleted']).' milestones deleted.');
     }
 
     /**
@@ -368,10 +294,7 @@ class MilestoneController extends Controller
     ): JsonResponse|RedirectResponse {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'bulkRestore',
-            Milestone::class
-        );
+        $this->authorize('bulkRestore', Milestone::class);
 
         $result = $this->management->bulkRestore(
             $project,
@@ -386,10 +309,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'success',
-                count($result['restored']).' milestones restored.'
-            );
+            ->with('success', count($result['restored']).' milestones restored.');
     }
 
     /**
@@ -401,10 +321,7 @@ class MilestoneController extends Controller
         Project $project,
         ImportMilestoneRequest $request
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import(
-            $project,
-            $request
-        );
+        $result = $this->management->import($project, $request);
 
         if ($request->wantsJson()) {
             return response()->json($result);
@@ -412,10 +329,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.milestones.index', $project)
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -430,10 +344,7 @@ class MilestoneController extends Controller
     ): StreamedResponse {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'export',
-            Milestone::class
-        );
+        $this->authorize('export', Milestone::class);
 
         return $this->management->export(
             $project,
@@ -481,16 +392,10 @@ class MilestoneController extends Controller
     ): JsonResponse {
         $this->authoriseProject($project);
 
-        $this->authorize(
-            'import',
-            Milestone::class
-        );
+        $this->authorize('import', Milestone::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -504,8 +409,7 @@ class MilestoneController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 
     /**
@@ -520,15 +424,11 @@ class MilestoneController extends Controller
         Request $request,
         CompleteMilestone $action
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'update',
-            $milestone
-        );
+        $this->authoriseProject($project);
 
-        $milestone = $action(
-            $milestone,
-            $request->user()
-        );
+        $this->authorize('update', $milestone);
+
+        $milestone = $action($milestone, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json($milestone);
@@ -536,10 +436,7 @@ class MilestoneController extends Controller
 
         return redirect()
             ->route('projects.show', $project)
-            ->with(
-                'success',
-                'Milestone completed.'
-            );
+            ->with('success', 'Milestone completed.');
     }
 
     /**
@@ -547,9 +444,6 @@ class MilestoneController extends Controller
      */
     private function authoriseProject(Project $project): void
     {
-        $this->authorize(
-            'view',
-            $project
-        );
+        $this->authorize('view', $project);
     }
 }
