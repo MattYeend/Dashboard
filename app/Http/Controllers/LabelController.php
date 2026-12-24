@@ -38,10 +38,7 @@ class LabelController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Label::class
-        );
+        $this->authorize('viewAny', Label::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -54,10 +51,7 @@ class LabelController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Labels/Index',
-            $data
-        );
+        return Inertia::render('Labels/Index', $data);
     }
 
     /**
@@ -67,10 +61,7 @@ class LabelController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Label::class
-        );
+        $this->authorize('create', Label::class);
 
         return Inertia::render('Labels/Create');
     }
@@ -90,14 +81,8 @@ class LabelController extends Controller
         }
 
         return redirect()
-            ->route(
-                'labels.show',
-                $label->id
-            )
-            ->with(
-                'success',
-                'Label created.'
-            );
+            ->route('labels.show', $label->id)
+            ->with('success', 'Label created.');
     }
 
     /**
@@ -109,10 +94,7 @@ class LabelController extends Controller
         Label $label,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $label
-        );
+        $this->authorize('view', $label);
 
         return Inertia::render(
             'Labels/Show',
@@ -132,20 +114,14 @@ class LabelController extends Controller
         Label $label,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $label
-        );
+        $this->authorize('update', $label);
 
         $data = $this->query->getById(
             $request->user(),
             $label
         );
 
-        return Inertia::render(
-            'Labels/Edit',
-            $data
-        );
+        return Inertia::render('Labels/Edit', $data);
     }
 
     /**
@@ -158,24 +134,15 @@ class LabelController extends Controller
         UpdateLabelRequest $request,
         Label $label
     ): JsonResponse|RedirectResponse {
-        $label = $this->management->update(
-            $request,
-            $label
-        );
+        $label = $this->management->update($request, $label);
 
         if ($request->wantsJson()) {
             return response()->json($label);
         }
 
         return redirect()
-            ->route(
-                'labels.show',
-                $label->id
-            )
-            ->with(
-                'success',
-                'Label updated.'
-            );
+            ->route('labels.show', $label->id)
+            ->with('success', 'Label updated.');
     }
 
     /**
@@ -187,15 +154,9 @@ class LabelController extends Controller
         Request $request,
         Label $label
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $label
-        );
+        $this->authorize('delete', $label);
 
-        $this->management->destroy(
-            $label,
-            $request->user()
-        );
+        $this->management->destroy($label, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -203,10 +164,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'success',
-                'Label deleted.'
-            );
+            ->with('success', 'Label deleted.');
     }
 
     /**
@@ -221,15 +179,9 @@ class LabelController extends Controller
     ): JsonResponse|RedirectResponse {
         $label = Label::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $label
-        );
+        $this->authorize('restore', $label);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -237,10 +189,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'success',
-                'Label restored.'
-            );
+            ->with('success', 'Label restored.');
     }
 
     /**
@@ -254,15 +203,9 @@ class LabelController extends Controller
     ): JsonResponse|RedirectResponse {
         $label = Label::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $label
-        );
+        $this->authorize('forceDelete', $label);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -270,10 +213,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'success',
-                'Label permanently deleted.'
-            );
+            ->with('success', 'Label permanently deleted.');
     }
 
     /**
@@ -283,10 +223,7 @@ class LabelController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Label::class
-        );
+        $this->authorize('bulkDelete', Label::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -300,10 +237,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'success',
-                count($result['deleted']).' labels deleted.'
-            );
+            ->with('success', count($result['deleted']).' labels deleted.');
     }
 
     /**
@@ -313,10 +247,7 @@ class LabelController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Label::class
-        );
+        $this->authorize('bulkRestore', Label::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -330,10 +261,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'success',
-                count($result['restored']).' labels restored.'
-            );
+            ->with('success', count($result['restored']).' labels restored.');
     }
 
     /**
@@ -351,10 +279,7 @@ class LabelController extends Controller
 
         return redirect()
             ->route('labels.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -364,10 +289,7 @@ class LabelController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Label::class
-        );
+        $this->authorize('export', Label::class);
 
         return $this->management->export(
             $request->only([
@@ -407,16 +329,10 @@ class LabelController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Label::class
-        );
+        $this->authorize('import', Label::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -430,7 +346,6 @@ class LabelController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
