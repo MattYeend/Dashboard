@@ -38,10 +38,7 @@ class IndustryController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Industry::class
-        );
+        $this->authorize('viewAny', Industry::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -54,10 +51,7 @@ class IndustryController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Industries/Index',
-            $data
-        );
+        return Inertia::render('Industries/Index', $data);
     }
 
     /**
@@ -67,15 +61,9 @@ class IndustryController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            Industry::class
-        );
+        $this->authorize('create', Industry::class);
 
-        return Inertia::render(
-            'Industries/Create',
-            $this->query->getFormData()
-        );
+        return Inertia::render('Industries/Create', $this->query->getFormData());
     }
 
     /**
@@ -93,14 +81,8 @@ class IndustryController extends Controller
         }
 
         return redirect()
-            ->route(
-                'industries.show',
-                $industry->id
-            )
-            ->with(
-                'success',
-                'Industry created.'
-            );
+            ->route('industries.show', $industry->id)
+            ->with('success', 'Industry created.');
     }
 
     /**
@@ -112,10 +94,7 @@ class IndustryController extends Controller
         Industry $industry,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $industry
-        );
+        $this->authorize('view', $industry);
 
         return Inertia::render(
             'Industries/Show',
@@ -135,10 +114,7 @@ class IndustryController extends Controller
         Industry $industry,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $industry
-        );
+        $this->authorize('update', $industry);
 
         $data = array_merge(
             $this->query->getById(
@@ -148,10 +124,7 @@ class IndustryController extends Controller
             $this->query->getFormData(),
         );
 
-        return Inertia::render(
-            'Industries/Edit',
-            $data
-        );
+        return Inertia::render('Industries/Edit', $data);
     }
 
     /**
@@ -164,24 +137,15 @@ class IndustryController extends Controller
         UpdateIndustryRequest $request,
         Industry $industry
     ): JsonResponse|RedirectResponse {
-        $industry = $this->management->update(
-            $request,
-            $industry
-        );
+        $industry = $this->management->update($request, $industry);
 
         if ($request->wantsJson()) {
             return response()->json($industry);
         }
 
         return redirect()
-            ->route(
-                'industries.show',
-                $industry->id
-            )
-            ->with(
-                'success',
-                'Industry updated.'
-            );
+            ->route('industries.show', $industry->id)
+            ->with('success', 'Industry updated.');
     }
 
     /**
@@ -193,15 +157,9 @@ class IndustryController extends Controller
         Request $request,
         Industry $industry
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $industry
-        );
+        $this->authorize('delete', $industry);
 
-        $this->management->destroy(
-            $industry,
-            $request->user()
-        );
+        $this->management->destroy($industry, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -209,10 +167,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'success',
-                'Industry deleted.'
-            );
+            ->with('success', 'Industry deleted.');
     }
 
     /**
@@ -227,15 +182,9 @@ class IndustryController extends Controller
     ): JsonResponse|RedirectResponse {
         $industry = Industry::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $industry
-        );
+        $this->authorize('restore', $industry);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -243,10 +192,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'success',
-                'Industry restored.'
-            );
+            ->with('success', 'Industry restored.');
     }
 
     /**
@@ -260,15 +206,9 @@ class IndustryController extends Controller
     ): JsonResponse|RedirectResponse {
         $industry = Industry::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $industry
-        );
+        $this->authorize('forceDelete', $industry);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -276,10 +216,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'success',
-                'Industry permanently deleted.'
-            );
+            ->with('success', 'Industry permanently deleted.');
     }
 
     /**
@@ -289,10 +226,7 @@ class IndustryController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Industry::class
-        );
+        $this->authorize('bulkDelete', Industry::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -306,10 +240,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'success',
-                count($result['deleted']).' industries deleted.'
-            );
+            ->with('success', count($result['deleted']).' industries deleted.');
     }
 
     /**
@@ -319,10 +250,7 @@ class IndustryController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Industry::class
-        );
+        $this->authorize('bulkRestore', Industry::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -336,10 +264,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'success',
-                count($result['restored']).' industries restored.'
-            );
+            ->with('success', count($result['restored']).' industries restored.');
     }
 
     /**
@@ -357,10 +282,7 @@ class IndustryController extends Controller
 
         return redirect()
             ->route('industries.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -370,10 +292,7 @@ class IndustryController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Industry::class
-        );
+        $this->authorize('export', Industry::class);
 
         return $this->management->export(
             $request->only([
@@ -413,16 +332,10 @@ class IndustryController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Industry::class
-        );
+        $this->authorize('import', Industry::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -436,7 +349,6 @@ class IndustryController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
