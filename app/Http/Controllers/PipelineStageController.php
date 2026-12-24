@@ -41,10 +41,7 @@ class PipelineStageController extends Controller
         Request $request,
         Pipeline $pipeline
     ): Response {
-        $this->authorize(
-            'viewAny',
-            PipelineStage::class
-        );
+        $this->authorize('viewAny', PipelineStage::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -58,16 +55,13 @@ class PipelineStageController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'PipelineStages/Index',
-            [
-                ...$data,
-                'pipeline' => [
-                    'id' => $pipeline->id,
-                    'title' => $pipeline->title,
-                ],
-            ]
-        );
+        return Inertia::render('PipelineStages/Index', [
+            ...$data,
+            'pipeline' => [
+                'id' => $pipeline->id,
+                'title' => $pipeline->title,
+            ],
+        ]);
     }
 
     /**
@@ -77,20 +71,14 @@ class PipelineStageController extends Controller
      */
     public function create(Pipeline $pipeline): Response
     {
-        $this->authorize(
-            'create',
-            PipelineStage::class
-        );
+        $this->authorize('create', PipelineStage::class);
 
-        return Inertia::render(
-            'PipelineStages/Create',
-            [
-                'pipeline' => [
-                    'id' => $pipeline->id,
-                    'title' => $pipeline->title,
-                ],
-            ]
-        );
+        return Inertia::render('PipelineStages/Create', [
+            'pipeline' => [
+                'id' => $pipeline->id,
+                'title' => $pipeline->title,
+            ],
+        ]);
     }
 
     /**
@@ -103,24 +91,15 @@ class PipelineStageController extends Controller
         StorePipelineStageRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $pipelineStage = $this->management->store(
-            $request,
-            $pipeline
-        );
+        $pipelineStage = $this->management->store($request, $pipeline);
 
         if ($request->wantsJson()) {
             return response()->json($pipelineStage, 201);
         }
 
         return redirect()
-            ->route(
-                'pipelines.stages.show',
-                [$pipeline, $pipelineStage]
-            )
-            ->with(
-                'success',
-                'Pipeline stage created.'
-            );
+            ->route('pipelines.stages.show', [$pipeline, $pipelineStage])
+            ->with('success', 'Pipeline stage created.');
     }
 
     /**
@@ -133,10 +112,9 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): Response {
-        $this->authorize(
-            'view',
-            $stage
-        );
+        abort_unless($stage->pipeline_id === $pipeline->id, 404);
+
+        $this->authorize('view', $stage);
 
         return Inertia::render(
             'PipelineStages/Show',
@@ -158,10 +136,9 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): Response {
-        $this->authorize(
-            'update',
-            $stage
-        );
+        abort_unless($stage->pipeline_id === $pipeline->id, 404);
+
+        $this->authorize('update', $stage);
 
         $data = $this->query->getById(
             $request->user(),
@@ -169,10 +146,7 @@ class PipelineStageController extends Controller
             $stage
         );
 
-        return Inertia::render(
-            'PipelineStages/Edit',
-            $data
-        );
+        return Inertia::render('PipelineStages/Edit', $data);
     }
 
     /**
@@ -186,24 +160,17 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): JsonResponse|RedirectResponse {
-        $pipelineStage = $this->management->update(
-            $request,
-            $stage
-        );
+        abort_unless($stage->pipeline_id === $pipeline->id, 404);
+
+        $pipelineStage = $this->management->update($request, $stage);
 
         if ($request->wantsJson()) {
             return response()->json($pipelineStage);
         }
 
         return redirect()
-            ->route(
-                'pipelines.stages.show',
-                [$pipeline, $pipelineStage]
-            )
-            ->with(
-                'success',
-                'Pipeline stage updated.'
-            );
+            ->route('pipelines.stages.show', [$pipeline, $pipelineStage])
+            ->with('success', 'Pipeline stage updated.');
     }
 
     /**
@@ -216,15 +183,11 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         PipelineStage $stage
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $stage
-        );
+        abort_unless($stage->pipeline_id === $pipeline->id, 404);
 
-        $this->management->destroy(
-            $stage,
-            $request->user()
-        );
+        $this->authorize('delete', $stage);
+
+        $this->management->destroy($stage, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -232,10 +195,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline)
-            ->with(
-                'success',
-                'Pipeline stage deleted.'
-            );
+            ->with('success', 'Pipeline stage deleted.');
     }
 
     /**
@@ -253,15 +213,9 @@ class PipelineStageController extends Controller
             ->where('pipeline_id', $pipeline->id)
             ->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $stage
-        );
+        $this->authorize('restore', $stage);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -269,10 +223,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline)
-            ->with(
-                'success',
-                'Pipeline stage restored.'
-            );
+            ->with('success', 'Pipeline stage restored.');
     }
 
     /**
@@ -290,15 +241,9 @@ class PipelineStageController extends Controller
             ->where('pipeline_id', $pipeline->id)
             ->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $stage
-        );
+        $this->authorize('forceDelete', $stage);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -306,10 +251,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline)
-            ->with(
-                'success',
-                'Pipeline stage permanently deleted.'
-            );
+            ->with('success', 'Pipeline stage permanently deleted.');
     }
 
     /**
@@ -322,10 +264,7 @@ class PipelineStageController extends Controller
         BulkPipelineStageIdsRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'bulkDelete',
-            PipelineStage::class
-        );
+        $this->authorize('bulkDelete', PipelineStage::class);
 
         $result = $this->management->bulkDelete(
             $pipeline,
@@ -340,10 +279,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline)
-            ->with(
-                'success',
-                count($result['deleted']).' pipeline stages deleted.'
-            );
+            ->with('success', count($result['deleted']).' pipeline stages deleted.');
     }
 
     /**
@@ -356,10 +292,7 @@ class PipelineStageController extends Controller
         BulkPipelineStageIdsRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'bulkRestore',
-            PipelineStage::class
-        );
+        $this->authorize('bulkRestore', PipelineStage::class);
 
         $result = $this->management->bulkRestore(
             $pipeline,
@@ -374,10 +307,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline)
-            ->with(
-                'success',
-                count($result['restored']).' pipeline stages restored.'
-            );
+            ->with('success', count($result['restored']).' pipeline stages restored.');
     }
 
     /**
@@ -390,10 +320,7 @@ class PipelineStageController extends Controller
         ImportPipelineStageRequest $request,
         Pipeline $pipeline
     ): JsonResponse|RedirectResponse {
-        $result = $this->management->import(
-            $request,
-            $pipeline
-        );
+        $result = $this->management->import($request, $pipeline);
 
         if ($request->wantsJson()) {
             return response()->json($result);
@@ -401,10 +328,7 @@ class PipelineStageController extends Controller
 
         return redirect()
             ->route('pipelines.stages.index', $pipeline->id)
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -417,10 +341,7 @@ class PipelineStageController extends Controller
         Pipeline $pipeline,
         Request $request
     ): JsonResponse|RedirectResponse|StreamedResponse {
-        $this->authorize(
-            'export',
-            PipelineStage::class
-        );
+        $this->authorize('export', PipelineStage::class);
 
         return $this->management->export(
             $pipeline,
@@ -466,16 +387,10 @@ class PipelineStageController extends Controller
         Request $request,
         Pipeline $pipeline
     ): JsonResponse {
-        $this->authorize(
-            'import',
-            PipelineStage::class
-        );
+        $this->authorize('import', PipelineStage::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -489,7 +404,6 @@ class PipelineStageController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
