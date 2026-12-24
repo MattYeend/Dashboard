@@ -39,10 +39,7 @@ class PaymentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            Payment::class
-        );
+        $this->authorize('viewAny', Payment::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -61,10 +58,7 @@ class PaymentController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'Payments/Index',
-            $data
-        );
+        return Inertia::render('Payments/Index', $data);
     }
 
     /**
@@ -74,10 +68,7 @@ class PaymentController extends Controller
      */
     public function create(Request $request): Response
     {
-        $this->authorize(
-            'create',
-            Payment::class
-        );
+        $this->authorize('create', Payment::class);
 
         return Inertia::render(
             'Payments/Create',
@@ -100,14 +91,8 @@ class PaymentController extends Controller
         }
 
         return redirect()
-            ->route(
-                'invoices.show',
-                $payment->invoice_id
-            )
-            ->with(
-                'success',
-                'Payment recorded.'
-            );
+            ->route('invoices.show', $payment->invoice_id)
+            ->with('success', 'Payment recorded.');
     }
 
     /**
@@ -119,10 +104,7 @@ class PaymentController extends Controller
         Payment $payment,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $payment
-        );
+        $this->authorize('view', $payment);
 
         return Inertia::render(
             'Payments/Show',
@@ -144,20 +126,14 @@ class PaymentController extends Controller
         Payment $payment,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $payment
-        );
+        $this->authorize('update', $payment);
 
         $data = $this->query->getById(
             $request->user(),
             $payment
         );
 
-        return Inertia::render(
-            'Payments/Edit',
-            $data
-        );
+        return Inertia::render('Payments/Edit', $data);
     }
 
     /**
@@ -170,24 +146,15 @@ class PaymentController extends Controller
         UpdatePaymentRequest $request,
         Payment $payment
     ): JsonResponse|RedirectResponse {
-        $payment = $this->management->update(
-            $request,
-            $payment
-        );
+        $payment = $this->management->update($request, $payment);
 
         if ($request->wantsJson()) {
             return response()->json($payment);
         }
 
         return redirect()
-            ->route(
-                'payments.show',
-                $payment->id
-            )
-            ->with(
-                'success',
-                'Payment updated.'
-            );
+            ->route('payments.show', $payment->id)
+            ->with('success', 'Payment updated.');
     }
 
     /**
@@ -199,15 +166,9 @@ class PaymentController extends Controller
         Request $request,
         Payment $payment
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $payment
-        );
+        $this->authorize('delete', $payment);
 
-        $this->management->destroy(
-            $payment,
-            $request->user()
-        );
+        $this->management->destroy($payment, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -215,10 +176,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'success',
-                'Payment deleted.'
-            );
+            ->with('success', 'Payment deleted.');
     }
 
     /**
@@ -233,15 +191,9 @@ class PaymentController extends Controller
     ): JsonResponse|RedirectResponse {
         $payment = Payment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $payment
-        );
+        $this->authorize('restore', $payment);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -249,10 +201,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'success',
-                'Payment restored.'
-            );
+            ->with('success', 'Payment restored.');
     }
 
     /**
@@ -266,15 +215,9 @@ class PaymentController extends Controller
     ): JsonResponse|RedirectResponse {
         $payment = Payment::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $payment
-        );
+        $this->authorize('forceDelete', $payment);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -282,10 +225,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'success',
-                'Payment permanently deleted.'
-            );
+            ->with('success', 'Payment permanently deleted.');
     }
 
     /**
@@ -295,10 +235,7 @@ class PaymentController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            Payment::class
-        );
+        $this->authorize('bulkDelete', Payment::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -312,10 +249,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'success',
-                count($result['deleted']).' payments deleted.'
-            );
+            ->with('success', count($result['deleted']).' payments deleted.');
     }
 
     /**
@@ -325,10 +259,7 @@ class PaymentController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            Payment::class
-        );
+        $this->authorize('bulkRestore', Payment::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -342,10 +273,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'success',
-                count($result['restored']).' payments restored.'
-            );
+            ->with('success', count($result['restored']).' payments restored.');
     }
 
     /**
@@ -358,24 +286,15 @@ class PaymentController extends Controller
         RefundPaymentRequest $request,
         Payment $payment
     ): JsonResponse|RedirectResponse {
-        $refund = $this->management->refund(
-            $request,
-            $payment
-        );
+        $refund = $this->management->refund($request, $payment);
 
         if ($request->wantsJson()) {
             return response()->json(['id' => $refund->id], 201);
         }
 
         return redirect()
-            ->route(
-                'invoices.show',
-                $payment->invoice_id
-            )
-            ->with(
-                'success',
-                'Refund recorded.'
-            );
+            ->route('invoices.show', $payment->invoice_id)
+            ->with('success', 'Refund recorded.');
     }
 
     /**
@@ -393,10 +312,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -406,10 +322,7 @@ class PaymentController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            Payment::class
-        );
+        $this->authorize('export', Payment::class);
 
         return $this->management->export(
             $request->only([
@@ -449,16 +362,10 @@ class PaymentController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            Payment::class
-        );
+        $this->authorize('import', Payment::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -472,7 +379,6 @@ class PaymentController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
