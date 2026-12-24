@@ -32,11 +32,8 @@ class OrganisationSelectController extends Controller
                 'organisations.name',
             ]);
 
-        return Inertia::render(
-            'Organisations/Select',
-            [
-                'organisations' => $organisations,
-            ]
-        );
+        return Inertia::render('Organisations/Select', [
+            'organisations' => $organisations,
+        ]);
     }
 }
