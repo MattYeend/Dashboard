@@ -20,6 +20,7 @@ export * from './deal';
 export * from './deal-status';
 export * from './email-suppression';
 export * from './email-template';
+export * from './expense-status';
 export * from './help';
 export * from './import';
 export * from './industry';
