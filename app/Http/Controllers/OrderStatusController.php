@@ -38,10 +38,7 @@ class OrderStatusController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->authorize(
-            'viewAny',
-            OrderStatus::class
-        );
+        $this->authorize('viewAny', OrderStatus::class);
 
         $data = $this->query->getPaginated(
             $request->user(),
@@ -54,10 +51,7 @@ class OrderStatusController extends Controller
             ])
         );
 
-        return Inertia::render(
-            'OrderStatuses/Index',
-            $data
-        );
+        return Inertia::render('OrderStatuses/Index', $data);
     }
 
     /**
@@ -67,10 +61,7 @@ class OrderStatusController extends Controller
      */
     public function create(): Response
     {
-        $this->authorize(
-            'create',
-            OrderStatus::class
-        );
+        $this->authorize('create', OrderStatus::class);
 
         return Inertia::render('OrderStatuses/Create');
     }
@@ -90,14 +81,8 @@ class OrderStatusController extends Controller
         }
 
         return redirect()
-            ->route(
-                'order-statuses.show',
-                $orderStatus->id
-            )
-            ->with(
-                'success',
-                'Order status created.'
-            );
+            ->route('order-statuses.show', $orderStatus->id)
+            ->with('success', 'Order status created.');
     }
 
     /**
@@ -109,10 +94,7 @@ class OrderStatusController extends Controller
         OrderStatus $orderStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'view',
-            $orderStatus
-        );
+        $this->authorize('view', $orderStatus);
 
         return Inertia::render(
             'OrderStatuses/Show',
@@ -132,20 +114,14 @@ class OrderStatusController extends Controller
         OrderStatus $orderStatus,
         Request $request
     ): Response {
-        $this->authorize(
-            'update',
-            $orderStatus
-        );
+        $this->authorize('update', $orderStatus);
 
         $data = $this->query->getById(
             $request->user(),
             $orderStatus
         );
 
-        return Inertia::render(
-            'OrderStatuses/Edit',
-            $data
-        );
+        return Inertia::render('OrderStatuses/Edit', $data);
     }
 
     /**
@@ -158,24 +134,15 @@ class OrderStatusController extends Controller
         UpdateOrderStatusRequest $request,
         OrderStatus $orderStatus
     ): JsonResponse|RedirectResponse {
-        $orderStatus = $this->management->update(
-            $request,
-            $orderStatus
-        );
+        $orderStatus = $this->management->update($request, $orderStatus);
 
         if ($request->wantsJson()) {
             return response()->json($orderStatus);
         }
 
         return redirect()
-            ->route(
-                'order-statuses.show',
-                $orderStatus->id
-            )
-            ->with(
-                'success',
-                'Order status updated.'
-            );
+            ->route('order-statuses.show', $orderStatus->id)
+            ->with('success', 'Order status updated.');
     }
 
     /**
@@ -187,15 +154,9 @@ class OrderStatusController extends Controller
         Request $request,
         OrderStatus $orderStatus
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $orderStatus
-        );
+        $this->authorize('delete', $orderStatus);
 
-        $this->management->destroy(
-            $orderStatus,
-            $request->user()
-        );
+        $this->management->destroy($orderStatus, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -203,10 +164,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'success',
-                'Order status deleted.'
-            );
+            ->with('success', 'Order status deleted.');
     }
 
     /**
@@ -221,15 +179,9 @@ class OrderStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $orderStatus = OrderStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'restore',
-            $orderStatus
-        );
+        $this->authorize('restore', $orderStatus);
 
-        $this->management->restore(
-            $id,
-            $request->user()
-        );
+        $this->management->restore($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -237,10 +189,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'success',
-                'Order status restored.'
-            );
+            ->with('success', 'Order status restored.');
     }
 
     /**
@@ -254,15 +203,9 @@ class OrderStatusController extends Controller
     ): JsonResponse|RedirectResponse {
         $orderStatus = OrderStatus::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $orderStatus
-        );
+        $this->authorize('forceDelete', $orderStatus);
 
-        $this->management->forceDelete(
-            $id,
-            $request->user()
-        );
+        $this->management->forceDelete($id, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json(null, 204);
@@ -270,10 +213,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'success',
-                'Order status permanently deleted.'
-            );
+            ->with('success', 'Order status permanently deleted.');
     }
 
     /**
@@ -283,10 +223,7 @@ class OrderStatusController extends Controller
      */
     public function bulkDelete(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkDelete',
-            OrderStatus::class
-        );
+        $this->authorize('bulkDelete', OrderStatus::class);
 
         $result = $this->management->bulkDelete(
             $request->validated('ids'),
@@ -300,10 +237,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'success',
-                count($result['deleted']).' order statuses deleted.'
-            );
+            ->with('success', count($result['deleted']).' order statuses deleted.');
     }
 
     /**
@@ -313,10 +247,7 @@ class OrderStatusController extends Controller
      */
     public function bulkRestore(BulkIdsRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorize(
-            'bulkRestore',
-            OrderStatus::class
-        );
+        $this->authorize('bulkRestore', OrderStatus::class);
 
         $result = $this->management->bulkRestore(
             $request->validated('ids'),
@@ -330,10 +261,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'success',
-                count($result['restored']).' order statuses restored.'
-            );
+            ->with('success', count($result['restored']).' order statuses restored.');
     }
 
     /**
@@ -351,10 +279,7 @@ class OrderStatusController extends Controller
 
         return redirect()
             ->route('order-statuses.index')
-            ->with(
-                'import_result',
-                $result
-            );
+            ->with('import_result', $result);
     }
 
     /**
@@ -364,10 +289,7 @@ class OrderStatusController extends Controller
      */
     public function export(Request $request): JsonResponse|RedirectResponse|StreamedResponse
     {
-        $this->authorize(
-            'export',
-            OrderStatus::class
-        );
+        $this->authorize('export', OrderStatus::class);
 
         return $this->management->export(
             $request->only([
@@ -407,16 +329,10 @@ class OrderStatusController extends Controller
      */
     public function importCommit(Request $request): JsonResponse
     {
-        $this->authorize(
-            'import',
-            OrderStatus::class
-        );
+        $this->authorize('import', OrderStatus::class);
 
         $request->validate([
-            'token' => [
-                'required',
-                'uuid',
-            ],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
@@ -430,7 +346,6 @@ class OrderStatusController extends Controller
             ], 422);
         }
 
-        return response()
-            ->json($result);
+        return response()->json($result);
     }
 }
