@@ -30,9 +30,8 @@ class InteractionLogController extends Controller
      * Validation and authorisation are handled upstream by
      * StoreInteractionLogRequest.
      */
-    public function store(
-        StoreInteractionLogRequest $request
-    ): JsonResponse|RedirectResponse {
+    public function store(StoreInteractionLogRequest $request): JsonResponse|RedirectResponse
+    {
         $formattedLog = $this->management->store($request);
 
         if ($request->wantsJson()) {
@@ -42,12 +41,7 @@ class InteractionLogController extends Controller
             ], 201);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Interaction logged successfully.'
-            );
+        return back()->with('success', 'Interaction logged successfully.');
     }
 
     /**
@@ -60,10 +54,7 @@ class InteractionLogController extends Controller
         UpdateInteractionLogRequest $request,
         InteractionLog $interactionLog
     ): JsonResponse|RedirectResponse {
-        $formattedLog = $this->management->update(
-            $request,
-            $interactionLog
-        );
+        $formattedLog = $this->management->update($request, $interactionLog);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -72,12 +63,7 @@ class InteractionLogController extends Controller
             ]);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Interaction log updated successfully.'
-            );
+        return back()->with('success', 'Interaction log updated successfully.');
     }
 
     /**
@@ -89,15 +75,9 @@ class InteractionLogController extends Controller
         Request $request,
         InteractionLog $interactionLog
     ): JsonResponse|RedirectResponse {
-        $this->authorize(
-            'delete',
-            $interactionLog
-        );
+        $this->authorize('delete', $interactionLog);
 
-        $this->management->delete(
-            $interactionLog,
-            $request->user()
-        );
+        $this->management->delete($interactionLog, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -105,12 +85,7 @@ class InteractionLogController extends Controller
             ]);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Interaction log deleted successfully.'
-            );
+        return back()->with('success', 'Interaction log deleted successfully.');
     }
 
     /**
@@ -125,15 +100,9 @@ class InteractionLogController extends Controller
     ): JsonResponse|RedirectResponse {
         $interactionLog = InteractionLog::onlyTrashed()->findOrFail($id);
 
-        $this->authorize(
-            'forceDelete',
-            $interactionLog
-        );
+        $this->authorize('forceDelete', $interactionLog);
 
-        $this->management->forceDelete(
-            $interactionLog,
-            $request->user()
-        );
+        $this->management->forceDelete($interactionLog, $request->user());
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -141,11 +110,6 @@ class InteractionLogController extends Controller
             ]);
         }
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Interaction log permanently deleted.'
-            );
+        return back()->with('success', 'Interaction log permanently deleted.');
     }
 }
