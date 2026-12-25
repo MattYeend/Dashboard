@@ -47,6 +47,8 @@ class QueryService
      */
     public function getPaginated(User $actor, array $filters = []): array
     {
+        $filters = $this->scalarFilters($filters);
+
         return array_merge(
             $this->paginate(
                 $this->buildQuery($filters),
@@ -103,6 +105,8 @@ class QueryService
      */
     protected function buildQuery(array $filters): Builder
     {
+        $filters = $this->scalarFilters($filters);
+
         $query = $this->filterService->applyAll(
             Expense::query()->with(self::RELATIONS),
             $filters
