@@ -1949,10 +1949,6 @@ class RolePermissionSeeder extends Seeder
             'complete milestone',
             'create timesheet statuses',
             'edit timesheet statuses',
-            'create supplier',
-            'edit supplier',
-            'import supplier',
-            'export supplier',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2867,14 +2863,6 @@ class RolePermissionSeeder extends Seeder
             'restore email suppression',
             'import email suppression',
             'export email suppression',
-            'view any supplier',
-            'create supplier',
-            'view supplier',
-            'edit supplier',
-            'delete supplier',
-            'restore supplier',
-            'import supplier',
-            'export supplier',
             'view purchase order statuses',
             'create purchase order statuses',
             'edit purchase order statuses',
@@ -2884,33 +2872,6 @@ class RolePermissionSeeder extends Seeder
             'export purchase order statuses',
             'assign purchase order statuses',
             'change purchase order statuses',
-            'view any purchase order',
-            'create purchase order',
-            'view purchase order',
-            'edit purchase order',
-            'delete purchase order',
-            'restore purchase order',
-            'import purchase order',
-            'export purchase order',
-            'view any purchase order item',
-            'create purchase order item',
-            'view purchase order item',
-            'edit purchase order item',
-            'delete purchase order item',
-            'restore purchase order item',
-            'import purchase order item',
-            'export purchase order item',
-            'send purchase order',
-            'receive purchase order',
-            'cancel purchase order',
-            'view any expense',
-            'create expense',
-            'view expense',
-            'edit expense',
-            'delete expense',
-            'restore expense',
-            'import expense',
-            'export expense',
             'view any quote',
             'create quote',
             'view quote',
@@ -3104,9 +3065,6 @@ class RolePermissionSeeder extends Seeder
             'view any product',
             'view product',
             'export product',
-            'view any supplier',
-            'view supplier',
-            'export supplier',
             'view any campaign',
             'view campaign',
             'export campaign',
@@ -3269,6 +3227,55 @@ class RolePermissionSeeder extends Seeder
         ];
         $guest->givePermissionTo($guestPermissions);
 
+        $this->revokeWithdrawnPermissions($manager, [
+            'create supplier',
+            'edit supplier',
+            'import supplier',
+            'export supplier',
+        ]);
+        $this->revokeWithdrawnPermissions($support, [
+            'view any supplier',
+            'create supplier',
+            'view supplier',
+            'edit supplier',
+            'delete supplier',
+            'restore supplier',
+            'import supplier',
+            'export supplier',
+            'view any purchase order',
+            'create purchase order',
+            'view purchase order',
+            'edit purchase order',
+            'delete purchase order',
+            'restore purchase order',
+            'import purchase order',
+            'export purchase order',
+            'view any purchase order item',
+            'create purchase order item',
+            'view purchase order item',
+            'edit purchase order item',
+            'delete purchase order item',
+            'restore purchase order item',
+            'import purchase order item',
+            'export purchase order item',
+            'send purchase order',
+            'receive purchase order',
+            'cancel purchase order',
+            'view any expense',
+            'create expense',
+            'view expense',
+            'edit expense',
+            'delete expense',
+            'restore expense',
+            'import expense',
+            'export expense',
+        ]);
+        $this->revokeWithdrawnPermissions($analyst, [
+            'view any supplier',
+            'view supplier',
+            'export supplier',
+        ]);
+
         $this->command->info('Roles and permissions created successfully!');
         $this->command->info('');
         $this->command->info('Roles created:');
@@ -3356,5 +3363,20 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Purchase Order Workflow');
         $this->command->info('- Expense Statuses');
         $this->command->info('- Expenses');
+    }
+
+    /**
+     * Revoke permissions that earlier seeds granted to a role, as
+     * givePermissionTo() never removes anything.
+     *
+     * @param  array<int, string>  $permissions
+     */
+    private function revokeWithdrawnPermissions(Role $role, array $permissions): void
+    {
+        foreach ($permissions as $permission) {
+            if ($role->hasPermissionTo($permission)) {
+                $role->revokePermissionTo($permission);
+            }
+        }
     }
 }

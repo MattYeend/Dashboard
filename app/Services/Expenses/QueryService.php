@@ -168,4 +168,19 @@ class QueryService
             'trash_filters' => $this->trashFilterService->getFilterOptions(),
         ];
     }
+
+    /**
+     * Replace any non-scalar query value with null, so that crafted input
+     * such as sort_by[]=x never reaches a typed argument.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function scalarFilters(array $filters): array
+    {
+        return array_map(
+            static fn (mixed $value): mixed => is_scalar($value) ? $value : null,
+            $filters
+        );
+    }
 }
