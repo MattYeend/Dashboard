@@ -810,7 +810,7 @@ class RolePermissionSeeder extends Seeder
             'export expense statuses',
             'assign expense statuses',
             'change expense statuses',
-            
+
             // Expence management
             'view any expense',
             'view expenses',

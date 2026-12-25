@@ -323,7 +323,7 @@ class ExpenseController extends Controller
         $this->authorize('import', Expense::class);
 
         $request->validate([
-            'token' => ['required', 'uuid',],
+            'token' => ['required', 'uuid'],
         ]);
 
         try {
