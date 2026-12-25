@@ -26,6 +26,7 @@ use App\Http\Controllers\DealController;
 use App\Http\Controllers\DealStatusController;
 use App\Http\Controllers\EmailSuppressionController;
 use App\Http\Controllers\EmailTemplateController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseStatusController;
 use App\Http\Controllers\IndustryController;
 use App\Http\Controllers\InteractionLogController;
@@ -1700,6 +1701,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::match(['put', 'patch'], '/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'update'])->name('update');
                 Route::delete('/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'destroy'])->name('destroy');
             });
+        });
+
+        Route::prefix('expenses')->name('expenses.')->group(function () {
+            Route::post('/bulk/delete', [ExpenseController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [ExpenseController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [ExpenseController::class, 'restore'])->whereNumber('id')->name('restore');
+            Route::delete('/{id}/force', [ExpenseController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+
+            Route::post('/import/preview', [ExpenseController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [ExpenseController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [ExpenseController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [ExpenseController::class, 'index'])->name('index');
+            Route::get('/create', [ExpenseController::class, 'create'])->name('create');
+            Route::post('/', [ExpenseController::class, 'store'])->name('store');
+            Route::get('/{expense}', [ExpenseController::class, 'show'])->name('show');
+            Route::get('/{expense}/edit', [ExpenseController::class, 'edit'])->name('edit');
+            Route::put('/{expense}', [ExpenseController::class, 'update'])->name('update');
+            Route::patch('/{expense}', [ExpenseController::class, 'update'])->name('patch');
+            Route::delete('/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('expense-statuses')->name('expense-statuses.')->group(function () {
