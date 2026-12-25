@@ -1348,6 +1348,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EXPENSE_STATUS = 615;
 
+    // Expense Management
+    public const ACTION_CREATE_EXPENSE = 616;
+
+    public const ACTION_UPDATE_EXPENSE = 617;
+
+    public const ACTION_DELETE_EXPENSE = 618;
+
+    public const ACTION_RESTORE_EXPENSE = 619;
+
+    public const ACTION_FORCE_DELETE_EXPENSE = 620;
+
+    public const ACTION_IMPORT_EXPENSE = 621;
+
+    public const ACTION_EXPORT_EXPENSE = 622;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
