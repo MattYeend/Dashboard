@@ -8,6 +8,7 @@ use App\Http\Requests\Expenses\StoreExpenseRequest;
 use App\Http\Requests\Expenses\UpdateExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,6 +24,7 @@ class ManagementService
         protected readonly RestorerService $restorer,
         protected readonly ImporterService $importer,
         protected readonly ExporterService $exporter,
+        protected readonly ActiveCheckerService $activeChecker,
     ) {}
 
     /**
@@ -34,6 +36,21 @@ class ManagementService
             $request->validated(),
             $request->user()->id
         );
+    }
+
+    /**
+     * Refuse the edit form for an expense that is no longer editable.
+     *
+     * A Super Admin gate bypass skips the policy, so the workflow rule is
+     * enforced here as well.
+     *
+     * @throws AuthorizationException
+     */
+    public function assertEditable(Expense $expense): void
+    {
+        if (! $this->activeChecker->isEditable($expense)) {
+            throw new AuthorizationException('Only draft or rejected expenses can be edited.');
+        }
     }
 
     /**
