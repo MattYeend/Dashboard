@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Expense;
 use App\Models\ExpenseStatus;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -59,10 +60,13 @@ class ExpenseFactory extends Factory
     }
 
     /**
-     * Indicate that the expense is soft deleted.
+     * Mark the expense as soft deleted.
      */
-    public function deleted(): static
+    public function deleted(?User $deletedBy = null): static
     {
-        return $this->state(['deleted_at' => now()]);
+        return $this->state(fn (array $attributes) => [
+            'deleted_at' => now(),
+            'deleted_by' => $deletedBy?->id,
+        ]);
     }
 }
