@@ -9,6 +9,7 @@ use App\Http\Requests\Expenses\ImportExpenseRequest;
 use App\Http\Requests\Expenses\StoreExpenseRequest;
 use App\Http\Requests\Expenses\UpdateExpenseRequest;
 use App\Models\Expense;
+use App\Models\ExpenseStatus;
 use App\Services\Expenses\ManagementService;
 use App\Services\Expenses\QueryService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -122,6 +123,8 @@ class ExpenseController extends Controller
         Request $request
     ): Response {
         $this->authorize('update', $expense);
+
+        abort_unless($expense->isStatus(ExpenseStatus::KEY_DRAFT), 403);
 
         $data = $this->query->getById($request->user(), $expense);
 
