@@ -111,7 +111,10 @@ class ManagementService
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
             /** @var Collection<int, PurchaseOrder> $purchaseOrders */
-            $purchaseOrders = PurchaseOrder::onlyTrashed()->whereIn('id', $requestedIds)->get();
+            $purchaseOrders = PurchaseOrder::onlyTrashed()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get();
 
             foreach ($purchaseOrders as $purchaseOrder) {
                 $authoriseCallback($purchaseOrder);
@@ -137,7 +140,10 @@ class ManagementService
             $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
             /** @var Collection<int, PurchaseOrder> $purchaseOrders */
-            $purchaseOrders = PurchaseOrder::query()->whereIn('id', $requestedIds)->get();
+            $purchaseOrders = PurchaseOrder::query()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get();
 
             foreach ($purchaseOrders as $purchaseOrder) {
                 $authoriseCallback($purchaseOrder);
