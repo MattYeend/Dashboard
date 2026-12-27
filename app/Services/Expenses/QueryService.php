@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Expenses;
 
+use App\Models\Attachment;
 use App\Models\Expense;
 use App\Models\ExpenseStatus;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\Attachments\FormatterService as AttachmentFormatterService;
 use App\Services\TrashFilterService;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -37,6 +39,7 @@ class QueryService
         protected readonly TrashFilterService $trashFilterService,
         protected readonly FilterService $filterService,
         protected readonly FormatterService $formatterService,
+        protected readonly AttachmentFormatterService $attachmentFormatter,
     ) {}
 
     /**
@@ -61,19 +64,31 @@ class QueryService
     }
 
     /**
-     * Get a single expense, with the abilities the page needs.
+     * Get a single expense, with its receipts and the abilities the page needs.
      *
      * @return array<string, mixed>
      */
     public function getById(User $user, Expense $expense): array
     {
-        $expense->loadMissing(self::RELATIONS);
+        $expense->loadMissing([
+            ...self::RELATIONS,
+            'attachments.creator',
+            'attachments.deleter',
+        ]);
+
+        $canUpdate = $user->can('update', $expense);
 
         return array_merge(
             ['expense' => $this->formatterService->format($expense)],
+            ['attachments' => $expense->attachments
+                ->map(fn (Attachment $attachment) => $this->attachmentFormatter->format($attachment))
+                ->values()
+                ->all()],
             ['abilities' => [
-                'update' => $user->can('update', $expense),
+                'update' => $canUpdate,
                 'delete' => $user->can('delete', $expense),
+                'uploadReceipt' => $canUpdate && $user->can('create', Attachment::class),
+                'deleteReceipt' => $canUpdate && $user->can('delete attachments'),
             ]],
             $this->getFormData(),
             $this->getPermissions($user),
@@ -158,6 +173,7 @@ class QueryService
                 'can_create' => $user->can('create', Expense::class),
                 'can_view_any' => $user->can('viewAny', Expense::class),
                 'can_export' => $user->can('export', Expense::class),
+                'can_bulk_delete' => $user->can('bulkDelete', Expense::class),
             ],
         ];
     }
