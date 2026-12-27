@@ -54,6 +54,7 @@ class FormatterService
                 ? [
                     'id' => $expense->status->id,
                     'title' => $expense->status->title,
+                    'system_key' => $expense->status->system_key,
                     'background_colour' => $expense->status->background_colour,
                     'text_colour' => $expense->status->text_colour,
                 ]
