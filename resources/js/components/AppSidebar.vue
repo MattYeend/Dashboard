@@ -30,6 +30,7 @@ import {
     Package,
     PackageCheck,
     Receipt,
+    ReceiptText,
     Send,
     Settings,
     ShieldCheck,
@@ -181,6 +182,15 @@ const navGroups: NavGroup[] = [
                         title: 'Purchase Order Statuses',
                         href: '/purchase-order-statuses',
                     },
+                ],
+            },
+            {
+                title: 'Expenses',
+                href: '/expenses',
+                icon: ReceiptText,
+                children: [
+                    { title: 'All Expenses', href: '/expenses' },
+                    { title: 'Expense Statuses', href: '/expense-statuses' },
                 ],
             },
             {
