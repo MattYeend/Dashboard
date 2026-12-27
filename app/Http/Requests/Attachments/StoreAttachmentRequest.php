@@ -70,10 +70,10 @@ class StoreAttachmentRequest extends FormRequest
     protected function attachableIdRules(): array
     {
         return [
-            'required', 
-            'integer', 
-            'min:1'
-            ];
+            'required',
+            'integer',
+            'min:1',
+        ];
     }
 
     /**

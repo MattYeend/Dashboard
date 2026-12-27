@@ -1014,7 +1014,7 @@ describe('soft delete scoping', function () {
             ->get('/expenses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index',)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 2)
             );
 
