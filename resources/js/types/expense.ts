@@ -1,0 +1,47 @@
+export interface Expense {
+    id: number;
+    reference: string;
+    user_id: number | null;
+    description: string;
+    category: string;
+    supplier_id: number | null;
+    purchase_order_id: number | null;
+    incurred_on: string;
+    amount: string;
+    tax_amount: string | null;
+    total_amount: string | null;
+    currency: string | null;
+    payment_method: string | null;
+    is_reimbursable: boolean;
+    submitted_at: string | null;
+    approved_at: string | null;
+    approved_by: number | null;
+    rejected_at: string | null;
+    rejection_reason: string | null;
+    reimbursed_at: string | null;
+    status_id: number | null;
+    meta: Record<string, unknown> | null;
+    created_by: number | null;
+    updated_by: number | null;
+    deleted_by: number | null;
+    restored_by: number | null;
+    restored_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    claimant?: { id: number; name: string } | null;
+    supplier?: { id: number; name: string } | null;
+    purchaseOrder?: { id: number; po_number: string } | null;
+    approver?: { id: number; name: string } | null;
+    status?: {
+        id: number;
+        title: string;
+        system_key: string | null;
+        background_colour: string;
+        text_colour: string;
+    } | null;
+    creator?: { name: string } | null;
+    updater?: { name: string } | null;
+    deleter?: { name: string } | null;
+    restorer?: { name: string } | null;
+}
