@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Attachments;
 
 use App\Models\Attachment;
+use App\Models\Expense;
 use App\Models\Organisation;
 use App\Services\Attachments\AttachableTypeRegistryService;
+use App\Services\Expenses\ActiveCheckerService as ExpenseActiveCheckerService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -67,7 +69,11 @@ class StoreAttachmentRequest extends FormRequest
      */
     protected function attachableIdRules(): array
     {
-        return ['required', 'integer', 'min:1'];
+        return [
+            'required', 
+            'integer', 
+            'min:1'
+            ];
     }
 
     /**
@@ -110,6 +116,16 @@ class StoreAttachmentRequest extends FormRequest
 
                 if (! $attachable) {
                     $validator->errors()->add('attachable_id', 'The selected record does not exist.');
+
+                    return;
+                }
+
+                // Receipts may only be added by someone who can edit the
+                // expense, while it is still a draft or rejected.
+                if ($attachable instanceof Expense
+                    && (! $this->user()->can('update', $attachable)
+                        || ! app(ExpenseActiveCheckerService::class)->isEditable($attachable))) {
+                    $validator->errors()->add('file', 'Receipts cannot be added to this expense.');
 
                     return;
                 }
