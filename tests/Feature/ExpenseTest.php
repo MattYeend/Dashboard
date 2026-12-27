@@ -56,7 +56,7 @@ describe('index', function () {
             ->get('/expenses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 3)
                 ->has('permissions_meta')
                 ->has('sort_fields')
@@ -82,7 +82,7 @@ describe('index', function () {
             ->get('/expenses?search=toner')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 1)
             );
     });
@@ -94,7 +94,7 @@ describe('index', function () {
             ->get('/expenses?search=%25')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 0)
             );
     });
@@ -107,7 +107,7 @@ describe('index', function () {
             ->get('/expenses?search=Foreign')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 0)
             );
     });
@@ -120,7 +120,7 @@ describe('index', function () {
             ->get('/expenses?category=software')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 1)
             );
     });
@@ -135,7 +135,7 @@ describe('index', function () {
             ->get("/expenses?status_id={$draftId}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 1)
             );
     });
@@ -201,7 +201,7 @@ describe('create', function () {
             ->get('/expenses/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Create', false)
+                ->component('Expenses/Create')
                 ->has('supplierOptions')
                 ->has('purchaseOrderOptions')
                 ->has('categories')
@@ -229,7 +229,7 @@ describe('create', function () {
             ->get('/expenses/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Create', false)
+                ->component('Expenses/Create')
                 ->has('supplierOptions', 1)
             );
     });
@@ -390,7 +390,7 @@ describe('show', function () {
             ->get("/expenses/{$expense->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Show', false)
+                ->component('Expenses/Show')
                 ->has('expense')
                 ->has('abilities')
             );
@@ -434,7 +434,7 @@ describe('edit', function () {
             ->get("/expenses/{$expense->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Edit', false)
+                ->component('Expenses/Edit')
                 ->has('expense')
                 ->has('supplierOptions')
             );
@@ -1014,7 +1014,7 @@ describe('soft delete scoping', function () {
             ->get('/expenses')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index',)
                 ->has('expenses.data', 2)
             );
 
@@ -1029,7 +1029,7 @@ describe('soft delete scoping', function () {
             ->get('/expenses?trashed=with')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Expenses/Index', false)
+                ->component('Expenses/Index')
                 ->has('expenses.data', 3)
             );
     });
