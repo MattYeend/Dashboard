@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Attachments;
 
 use App\Models\Attachment;
+use App\Models\Expense;
 use App\Models\User;
 use App\Services\Concerns\ChecksOrganisationBoundary;
 use App\Services\UserRoleCheckerService;
@@ -40,7 +41,8 @@ class PolicyAuthorisationService
     {
         return $this->belongsToCurrentOrganisation($target)
             && $actor->can('download attachments')
-            && $this->activeChecker->isActive($target);
+            && $this->activeChecker->isActive($target)
+            && $this->expenseAllows($actor, $target, 'view');
     }
 
     /**
@@ -50,7 +52,8 @@ class PolicyAuthorisationService
     {
         return $this->belongsToCurrentOrganisation($target)
             && $actor->can('delete attachments')
-            && $this->activeChecker->canBeModified($target);
+            && $this->activeChecker->canBeModified($target)
+            && $this->expenseAllows($actor, $target, 'update');
     }
 
     /**
@@ -75,5 +78,21 @@ class PolicyAuthorisationService
                 'restoreOrForceDelete',
                 $target
             );
+    }
+
+    /**
+     * Receipts inherit the access rules of their expense. Other attachable
+     * types are unaffected.
+     */
+    private function expenseAllows(User $actor, Attachment $target, string $ability): bool
+    {
+        if ($target->attachable_type !== Expense::class) {
+            return true;
+        }
+
+        $target->loadMissing('attachable');
+
+        return $target->attachable instanceof Expense
+            && $actor->can($ability, $target->attachable);
     }
 }
