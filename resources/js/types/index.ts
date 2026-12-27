@@ -20,6 +20,7 @@ export * from './deal';
 export * from './deal-status';
 export * from './email-suppression';
 export * from './email-template';
+export * from './expense';
 export * from './expense-status';
 export * from './help';
 export * from './import';
@@ -333,4 +334,8 @@ export interface MilestoneOption {
     id: number;
     label: string;
     project_id: number;
+}
+
+export interface ExpensePermissionsMeta extends PermissionsMeta {
+    can_bulk_delete: boolean;
 }
