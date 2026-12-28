@@ -595,6 +595,7 @@ describe('update', function () {
     test('logs expense updates with actor id', function () {
         $actor = $this->adminUser();
         $expense = Expense::factory()->create();
+        $expense->forceFill(['user_id' => $actor->id])->save();
 
         $this->actingAs($actor)
             ->patchJson("/expenses/{$expense->id}", ['description' => 'New description'])
