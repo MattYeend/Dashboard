@@ -1727,6 +1727,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/{expense}', [ExpenseController::class, 'update'])->name('update');
             Route::patch('/{expense}', [ExpenseController::class, 'update'])->name('patch');
             Route::delete('/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+
+            Route::middleware('throttle:30,1')->group(function () {
+                Route::post('/{expense}/submit', [ExpenseController::class, 'submit'])->name('submit');
+                Route::post('/{expense}/approve', [ExpenseController::class, 'approve'])->name('approve');
+                Route::post('/{expense}/reject', [ExpenseController::class, 'reject'])->name('reject');
+                Route::post('/{expense}/reimburse', [ExpenseController::class, 'reimburse'])->name('reimburse');
+            });
         });
 
         Route::prefix('expense-statuses')->name('expense-statuses.')->group(function () {

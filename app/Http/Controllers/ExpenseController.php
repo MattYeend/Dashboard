@@ -6,11 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkIdsRequest;
 use App\Http\Requests\Expenses\ImportExpenseRequest;
+use App\Http\Requests\Expenses\RejectExpenseRequest;
 use App\Http\Requests\Expenses\StoreExpenseRequest;
 use App\Http\Requests\Expenses\UpdateExpenseRequest;
 use App\Models\Expense;
 use App\Services\Expenses\ManagementService;
 use App\Services\Expenses\QueryService;
+use App\Services\Expenses\TransitionService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +31,7 @@ class ExpenseController extends Controller
     public function __construct(
         protected readonly ManagementService $management,
         protected readonly QueryService $query,
+        protected readonly TransitionService $transitions,
     ) {}
 
     /**
@@ -340,5 +343,92 @@ class ExpenseController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    /**
+     * Submit an expense for approval.
+     */
+    public function submit(
+        Request $request, 
+        Expense $expense
+        ): JsonResponse|RedirectResponse
+    {
+        $this->authorize('submit', $expense);
+
+        return $this->transitioned(
+            $request,
+            $this->transitions->submit($expense, $request->user()),
+            'Expense submitted.'
+        );
+    }
+
+    /**
+     * Approve a submitted expense.
+     */
+    public function approve(
+        Request $request, 
+        Expense $expense
+        ): JsonResponse|RedirectResponse
+    {
+        $this->authorize('approve', $expense);
+
+        return $this->transitioned(
+            $request,
+            $this->transitions->approve($expense, $request->user()),
+            'Expense approved.'
+        );
+    }
+
+    /**
+     * Reject a submitted expense.
+     *
+     * Validation and authorisation are handled upstream by
+     * RejectExpenseRequest.
+     */
+    public function reject(
+        RejectExpenseRequest $request, 
+        Expense $expense
+        ): JsonResponse|RedirectResponse
+    {
+        return $this->transitioned(
+            $request,
+            $this->transitions->reject($expense, $request->user(), $request->validated('reason')),
+            'Expense rejected.'
+        );
+    }
+
+    /**
+     * Mark an approved expense as reimbursed.
+     */
+    public function reimburse(
+        Request $request, 
+        Expense $expense
+        ): JsonResponse|RedirectResponse
+    {
+        $this->authorize('reimburse', $expense);
+
+        return $this->transitioned(
+            $request,
+            $this->transitions->reimburse($expense, $request->user()),
+            'Expense reimbursed.'
+        );
+    }
+
+    /**
+     * Build the response shared by the workflow actions.
+     */
+    private function transitioned(
+        Request $request,
+        Expense $expense,
+        string $message
+    ): JsonResponse|RedirectResponse {
+        if ($request->wantsJson()) {
+            return response()->json([
+                'id' => $expense->id,
+                'status_id' => $expense->status_id,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

@@ -40,6 +40,7 @@ class QueryService
         protected readonly FilterService $filterService,
         protected readonly FormatterService $formatterService,
         protected readonly AttachmentFormatterService $attachmentFormatter,
+        protected readonly TransitionService $transitions,
     ) {}
 
     /**
@@ -89,6 +90,7 @@ class QueryService
                 'delete' => $user->can('delete', $expense),
                 'uploadReceipt' => $canUpdate && $user->can('create', Attachment::class),
                 'deleteReceipt' => $canUpdate && $user->can('delete attachments'),
+                ...$this->transitions->availableActions($expense, $user),
             ]],
             $this->getFormData(),
             $this->getPermissions($user),
@@ -174,6 +176,10 @@ class QueryService
                 'can_view_any' => $user->can('viewAny', Expense::class),
                 'can_export' => $user->can('export', Expense::class),
                 'can_bulk_delete' => $user->can('bulkDelete', Expense::class),
+                'can_approve' => $user->can('approve expense'),
+                'submitted_status_id' => ExpenseStatus::query()
+                    ->where('system_key', ExpenseStatus::KEY_SUBMITTED)
+                    ->value('id'),
             ],
         ];
     }
