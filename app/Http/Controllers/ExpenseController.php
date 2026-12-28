@@ -349,10 +349,9 @@ class ExpenseController extends Controller
      * Submit an expense for approval.
      */
     public function submit(
-        Request $request, 
+        Request $request,
         Expense $expense
-        ): JsonResponse|RedirectResponse
-    {
+    ): JsonResponse|RedirectResponse {
         $this->authorize('submit', $expense);
 
         return $this->transitioned(
@@ -366,10 +365,9 @@ class ExpenseController extends Controller
      * Approve a submitted expense.
      */
     public function approve(
-        Request $request, 
+        Request $request,
         Expense $expense
-        ): JsonResponse|RedirectResponse
-    {
+    ): JsonResponse|RedirectResponse {
         $this->authorize('approve', $expense);
 
         return $this->transitioned(
@@ -386,10 +384,9 @@ class ExpenseController extends Controller
      * RejectExpenseRequest.
      */
     public function reject(
-        RejectExpenseRequest $request, 
+        RejectExpenseRequest $request,
         Expense $expense
-        ): JsonResponse|RedirectResponse
-    {
+    ): JsonResponse|RedirectResponse {
         return $this->transitioned(
             $request,
             $this->transitions->reject($expense, $request->user(), $request->validated('reason')),
@@ -401,10 +398,9 @@ class ExpenseController extends Controller
      * Mark an approved expense as reimbursed.
      */
     public function reimburse(
-        Request $request, 
+        Request $request,
         Expense $expense
-        ): JsonResponse|RedirectResponse
-    {
+    ): JsonResponse|RedirectResponse {
         $this->authorize('reimburse', $expense);
 
         return $this->transitioned(
