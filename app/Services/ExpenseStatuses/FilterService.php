@@ -18,8 +18,10 @@ class FilterService
      * @param  Builder<ExpenseStatus>  $query
      * @return Builder<ExpenseStatus>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
-    {
+    public function applySearch(
+        Builder $query,
+        ?string $search
+    ): Builder {
         if ($search === null || $search === '') {
             return $query;
         }
@@ -39,8 +41,10 @@ class FilterService
      * @param  array<string,mixed>  $filters
      * @return Builder<ExpenseStatus>
      */
-    public function applyAll(Builder $query, array $filters): Builder
-    {
+    public function applyAll(
+        Builder $query,
+        array $filters
+    ): Builder {
         return $this->applySearch($query, $filters['search'] ?? null);
     }
 }

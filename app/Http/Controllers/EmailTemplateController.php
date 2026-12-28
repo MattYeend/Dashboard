@@ -63,7 +63,7 @@ class EmailTemplateController extends Controller
     {
         $this->authorize('create', EmailTemplate::class);
 
-        return Inertia::render('EmailTemplates/Create', $this->query->getFormData());
+        return Inertia::render('EmailTemplates/Create');
     }
 
     /**
@@ -121,7 +121,6 @@ class EmailTemplateController extends Controller
                 $request->user(),
                 $emailTemplate
             ),
-            $this->query->getFormData(),
         );
 
         return Inertia::render('EmailTemplates/Edit', $data);

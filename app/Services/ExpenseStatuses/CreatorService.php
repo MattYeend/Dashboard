@@ -29,8 +29,10 @@ class CreatorService
      *
      * @throws ModelNotFoundException
      */
-    public function create(array $data, int $createdBy): ExpenseStatus
-    {
+    public function create(
+        array $data,
+        int $createdBy
+    ): ExpenseStatus {
         $actor = User::findOrFail($createdBy);
 
         return $this->createResource->handle(

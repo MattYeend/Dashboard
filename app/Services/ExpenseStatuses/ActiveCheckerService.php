@@ -20,18 +20,16 @@ class ActiveCheckerService
     /**
      * Check if expense status is active (not soft-deleted).
      */
-    public function isActive(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function isActive(ExpenseStatus $expenseStatus): bool
+    {
         return ! $expenseStatus->trashed();
     }
 
     /**
      * Check if expense status is soft-deleted.
      */
-    public function isTrashed(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function isTrashed(ExpenseStatus $expenseStatus): bool
+    {
         return $expenseStatus->trashed();
     }
 
@@ -39,27 +37,24 @@ class ActiveCheckerService
      * Check if expense status is active (not soft-deleted) and can be
      * updated/deleted.
      */
-    public function canBeModified(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function canBeModified(ExpenseStatus $expenseStatus): bool
+    {
         return $this->isActive($expenseStatus);
     }
 
     /**
      * Check if the status is a protected system status.
      */
-    public function isSystem(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function isSystem(ExpenseStatus $expenseStatus): bool
+    {
         return $expenseStatus->isSystem();
     }
 
     /**
      * Check if the status can be deleted: active and not a system status.
      */
-    public function canBeDeleted(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function canBeDeleted(ExpenseStatus $expenseStatus): bool
+    {
         return $this->canBeModified(
             $expenseStatus) &&
             ! $this->isSystem($expenseStatus);
@@ -68,9 +63,8 @@ class ActiveCheckerService
     /**
      * Check if expense status is soft-deleted and can be restored/force-deleted.
      */
-    public function canBeRestoredOrForceDeleted(
-        ExpenseStatus $expenseStatus
-    ): bool {
+    public function canBeRestoredOrForceDeleted(ExpenseStatus $expenseStatus): bool
+    {
         return $this->isTrashed($expenseStatus);
     }
 

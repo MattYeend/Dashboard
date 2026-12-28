@@ -58,8 +58,10 @@ class ExporterService
      *
      * @param  array<string, mixed>  $filters
      */
-    public function export(array $filters, User $actor): StreamedResponse
-    {
+    public function export(
+        array $filters,
+        User $actor
+    ): StreamedResponse {
         $query = $this->filterService->applyAll(Expense::query(), $filters);
         $query = $this->trashFilterService->applyFilter($query, $filters['trashed'] ?? null);
 

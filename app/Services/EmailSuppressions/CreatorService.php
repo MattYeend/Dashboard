@@ -29,8 +29,10 @@ class CreatorService
      *
      * @throws ModelNotFoundException
      */
-    public function create(array $data, int $createdBy): EmailSuppression
-    {
+    public function create(
+        array $data,
+        int $createdBy
+    ): EmailSuppression {
         $actor = User::findOrFail($createdBy);
 
         return $this->createResource->handle(

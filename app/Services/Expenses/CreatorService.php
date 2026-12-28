@@ -26,8 +26,10 @@ class CreatorService
      *
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data, int $createdBy): Expense
-    {
+    public function create(
+        array $data,
+        int $createdBy
+    ): Expense {
         $actor = User::findOrFail($createdBy);
 
         return $this->createResource->handle(
@@ -52,8 +54,10 @@ class CreatorService
      *
      * @param  array<string, mixed>  $data
      */
-    public function persist(array $data, int $actorId): Expense
-    {
+    public function persist(
+        array $data,
+        int $actorId
+    ): Expense {
         $expense = new Expense;
 
         $expense->forceFill([

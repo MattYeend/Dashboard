@@ -72,8 +72,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can view the email template.
      */
-    public function canView(User $actor, EmailTemplate $target): bool
-    {
+    public function canView(
+        User $actor,
+        EmailTemplate $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -85,8 +87,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can update the email template.
      */
-    public function canUpdate(User $actor, EmailTemplate $target): bool
-    {
+    public function canUpdate(
+        User $actor,
+        EmailTemplate $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -98,8 +102,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can delete the email template.
      */
-    public function canDelete(User $actor, EmailTemplate $target): bool
-    {
+    public function canDelete(
+        User $actor,
+        EmailTemplate $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -111,8 +117,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can restore the email template.
      */
-    public function canRestore(User $actor, EmailTemplate $target): bool
-    {
+    public function canRestore(
+        User $actor,
+        EmailTemplate $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -124,8 +132,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can permanently delete the email template.
      */
-    public function canForceDelete(User $actor, EmailTemplate $target): bool
-    {
+    public function canForceDelete(
+        User $actor,
+        EmailTemplate $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }

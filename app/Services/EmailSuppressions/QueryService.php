@@ -65,8 +65,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, EmailSuppression $emailSuppression): array
-    {
+    public function getById(
+        User $user,
+        EmailSuppression $emailSuppression
+    ): array {
         $emailSuppression->loadMissing(self::RELATIONS);
 
         return array_merge(

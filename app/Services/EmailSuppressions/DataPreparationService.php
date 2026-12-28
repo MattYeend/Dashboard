@@ -64,8 +64,10 @@ class DataPreparationService
     /**
      * Normalise a single field value.
      */
-    private function normalise(string $field, mixed $value): mixed
-    {
+    private function normalise(
+        string $field,
+        mixed $value
+    ): mixed {
         return match ($field) {
             'email' => $this->email($value) ?? '',
             'reason' => $this->reason($value),

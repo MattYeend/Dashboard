@@ -31,8 +31,11 @@ class UpdaterService
      *
      * @throws AuthorizationException
      */
-    public function update(Expense $expense, array $data, int $updatedBy): Expense
-    {
+    public function update(
+        Expense $expense,
+        array $data,
+        int $updatedBy
+    ): Expense {
         // Locked so that an edit cannot slip in while the expense is being
         // submitted. Super Admin bypasses the policy through Gate::before.
         return DB::transaction(function () use ($expense, $data, $updatedBy): Expense {

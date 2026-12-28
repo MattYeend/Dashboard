@@ -49,8 +49,10 @@ class QueryService
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    public function getPaginated(User $actor, array $filters = []): array
-    {
+    public function getPaginated(
+        User $actor,
+        array $filters = []
+    ): array {
         $filters = $this->scalarFilters($filters);
 
         return array_merge(
@@ -69,8 +71,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, Expense $expense): array
-    {
+    public function getById(
+        User $user,
+        Expense $expense
+    ): array {
         $expense->loadMissing([
             ...self::RELATIONS,
             'attachments.creator',
@@ -142,8 +146,10 @@ class QueryService
      * @param  Builder<Expense>  $query
      * @return array<string, mixed>
      */
-    protected function paginate(Builder $query, int $perPage): array
-    {
+    protected function paginate(
+        Builder $query,
+        int $perPage
+    ): array {
         $paginator = $query->paginate($perPage)->withQueryString();
 
         return [

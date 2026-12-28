@@ -56,8 +56,10 @@ class ManagementService
     /**
      * Update an existing expense.
      */
-    public function update(UpdateExpenseRequest $request, Expense $expense): Expense
-    {
+    public function update(
+        UpdateExpenseRequest $request,
+        Expense $expense
+    ): Expense {
         return $this->updater->update(
             $expense,
             $request->validated(),
@@ -68,16 +70,20 @@ class ManagementService
     /**
      * Soft delete an expense.
      */
-    public function destroy(Expense $expense, User $actor): void
-    {
+    public function destroy(
+        Expense $expense,
+        User $actor
+    ): void {
         $this->destructor->delete($expense, $actor->id);
     }
 
     /**
      * Restore a soft-deleted expense.
      */
-    public function restore(int $id, User $actor): Expense
-    {
+    public function restore(
+        int $id,
+        User $actor
+    ): Expense {
         $expense = Expense::onlyTrashed()->findOrFail($id);
 
         return $this->restorer->restore($expense, $actor->id);
@@ -86,8 +92,10 @@ class ManagementService
     /**
      * Force delete an expense, permanently removing it from the database.
      */
-    public function forceDelete(int $id, User $actor): void
-    {
+    public function forceDelete(
+        int $id,
+        User $actor
+    ): void {
         $expense = Expense::onlyTrashed()->findOrFail($id);
 
         $this->destructor->forceDelete($expense, $actor->id);
@@ -187,8 +195,10 @@ class ManagementService
      *
      * @param  array<string, mixed>  $filters
      */
-    public function export(array $filters, User $actor): StreamedResponse
-    {
+    public function export(
+        array $filters,
+        User $actor
+    ): StreamedResponse {
         return $this->exporter->export($filters, $actor);
     }
 

@@ -22,7 +22,12 @@ class ImporterService
      *
      * @var array<int, string>
      */
-    public const REQUIRED_COLUMNS = ['description', 'category', 'incurred_on', 'amount'];
+    public const REQUIRED_COLUMNS = [
+        'description',
+        'category',
+        'incurred_on',
+        'amount',
+    ];
 
     /**
      * Column headers that are read when present. Anything else is ignored, so a
@@ -87,8 +92,11 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
-    protected function persistRow(array $data, int $actorId, array $context = []): void
-    {
+    protected function persistRow(
+        array $data,
+        int $actorId,
+        array $context = []
+    ): void {
         $this->creator->persist($this->attributesFromRow($data), $actorId);
     }
 

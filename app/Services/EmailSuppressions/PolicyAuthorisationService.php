@@ -72,8 +72,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can view the email suppression.
      */
-    public function canView(User $actor, EmailSuppression $target): bool
-    {
+    public function canView(
+        User $actor,
+        EmailSuppression $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -85,8 +87,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can update the email suppression.
      */
-    public function canUpdate(User $actor, EmailSuppression $target): bool
-    {
+    public function canUpdate(
+        User $actor,
+        EmailSuppression $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -100,8 +104,10 @@ class PolicyAuthorisationService
      *
      * Deleting re-subscribes the address, so this is an Admin only action.
      */
-    public function canDelete(User $actor, EmailSuppression $target): bool
-    {
+    public function canDelete(
+        User $actor,
+        EmailSuppression $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -114,8 +120,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can restore the email suppression.
      */
-    public function canRestore(User $actor, EmailSuppression $target): bool
-    {
+    public function canRestore(
+        User $actor,
+        EmailSuppression $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }
@@ -127,8 +135,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can permanently delete the email suppression.
      */
-    public function canForceDelete(User $actor, EmailSuppression $target): bool
-    {
+    public function canForceDelete(
+        User $actor,
+        EmailSuppression $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
         }

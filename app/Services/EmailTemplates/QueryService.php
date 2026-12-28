@@ -62,8 +62,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, EmailTemplate $emailTemplate): array
-    {
+    public function getById(
+        User $user,
+        EmailTemplate $emailTemplate
+    ): array {
         $emailTemplate->loadMissing(self::RELATIONS);
 
         return array_merge(
@@ -74,18 +76,6 @@ class QueryService
             $this->getPermissions($user),
             $this->baseData(),
         );
-    }
-
-    /**
-     * Get the data needed to render the create/edit form.
-     *
-     * @return array<string, mixed>
-     */
-    public function getFormData(): array
-    {
-        return [
-            // no select options for this model
-        ];
     }
 
     /**

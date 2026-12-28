@@ -58,8 +58,11 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
-    protected function persistRow(array $data, int $actorId, array $context = []): void
-    {
+    protected function persistRow(
+        array $data,
+        int $actorId,
+        array $context = []
+    ): void {
         ExpenseStatus::create($this->attributesFromRow($data, $actorId));
     }
 
@@ -129,7 +132,9 @@ class ImporterService
                     Log::ACTION_IMPORT_EXPENSE_STATUS,
                     $actor,
                     $expenseStatus,
-                    ['after' => $this->auditLogService->snapshot($expenseStatus)],
+                    [
+                        'after' => $this->auditLogService->snapshot($expenseStatus),
+                    ],
                 );
 
                 $imported++;
@@ -183,8 +188,10 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function attributesFromRow(array $data, int $actorId): array
-    {
+    private function attributesFromRow(
+        array $data,
+        int $actorId
+    ): array {
         $background = trim((string) ($data['background_colour'] ?? ''));
         $text = trim((string) ($data['text_colour'] ?? ''));
         $description = trim((string) ($data['description'] ?? ''));

@@ -58,32 +58,41 @@ class TransitionService
     /**
      * Send the actor's own expense for approval.
      */
-    public function submit(Expense $expense, User $actor): Expense
-    {
+    public function submit(
+        Expense $expense,
+        User $actor
+    ): Expense {
         return $this->apply('submit', $expense, $actor);
     }
 
     /**
      * Approve another user's submitted expense.
      */
-    public function approve(Expense $expense, User $actor): Expense
-    {
+    public function approve(
+        Expense $expense,
+        User $actor
+    ): Expense {
         return $this->apply('approve', $expense, $actor);
     }
 
     /**
      * Return another user's submitted expense with a reason.
      */
-    public function reject(Expense $expense, User $actor, string $reason): Expense
-    {
+    public function reject(
+        Expense $expense,
+        User $actor,
+        string $reason
+    ): Expense {
         return $this->apply('reject', $expense, $actor, $reason);
     }
 
     /**
      * Mark an approved expense as paid back to the claimant.
      */
-    public function reimburse(Expense $expense, User $actor): Expense
-    {
+    public function reimburse(
+        Expense $expense,
+        User $actor
+    ): Expense {
         return $this->apply('reimburse', $expense, $actor);
     }
 
@@ -92,8 +101,10 @@ class TransitionService
      *
      * @return array{submit: bool, approve: bool, reject: bool, reimburse: bool}
      */
-    public function availableActions(Expense $expense, User $actor): array
-    {
+    public function availableActions(
+        Expense $expense,
+        User $actor
+    ): array {
         $expense->loadMissing('status');
 
         $allowed = fn (string $transition): bool => $actor->can($transition, $expense)
@@ -113,8 +124,12 @@ class TransitionService
      *
      * @throws ValidationException
      */
-    private function apply(string $transition, Expense $expense, User $actor, ?string $reason = null): Expense
-    {
+    private function apply(
+        string $transition,
+        Expense $expense,
+        User $actor,
+        ?string $reason = null
+    ): Expense {
         $config = self::TRANSITIONS[$transition];
 
         $result = DB::transaction(function () use ($config, $transition, $expense, $actor, $reason): Expense {
@@ -169,8 +184,11 @@ class TransitionService
      *
      * Returns the reason the transition is refused, or null when allowed.
      */
-    private function violation(string $transition, Expense $expense, User $actor): ?string
-    {
+    private function violation(
+        string $transition,
+        Expense $expense,
+        User $actor
+    ): ?string {
         if (! in_array($expense->status?->system_key, self::TRANSITIONS[$transition]['from'], true)) {
             return "You cannot {$transition} an expense in its current status.";
         }
@@ -208,8 +226,11 @@ class TransitionService
      *
      * @return array<string, mixed>
      */
-    private function attributes(string $transition, User $actor, ?string $reason): array
-    {
+    private function attributes(
+        string $transition,
+        User $actor,
+        ?string $reason
+    ): array {
         return match ($transition) {
             'submit' => [
                 'submitted_at' => now(),
@@ -233,8 +254,11 @@ class TransitionService
     /**
      * Tell the claimant about a decision. Runs after the transaction commits.
      */
-    private function notifyClaimant(Expense $expense, string $decision, ?string $reason): void
-    {
+    private function notifyClaimant(
+        Expense $expense,
+        string $decision,
+        ?string $reason
+    ): void {
         $expense->loadMissing('claimant');
 
         $expense->claimant?->notify(new ExpenseDecisionNotification(

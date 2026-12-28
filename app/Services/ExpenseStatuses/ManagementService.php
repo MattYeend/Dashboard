@@ -39,8 +39,10 @@ class ManagementService
     /**
      * Update an existing expense status.
      */
-    public function update(UpdateExpenseStatusRequest $request, ExpenseStatus $expenseStatus): ExpenseStatus
-    {
+    public function update(
+        UpdateExpenseStatusRequest $request,
+        ExpenseStatus $expenseStatus
+    ): ExpenseStatus {
         return $this->updater->update(
             $expenseStatus,
             $request->validated(),
@@ -51,16 +53,20 @@ class ManagementService
     /**
      * Soft delete an expense status.
      */
-    public function destroy(ExpenseStatus $expenseStatus, User $actor): void
-    {
+    public function destroy(
+        ExpenseStatus $expenseStatus,
+        User $actor
+    ): void {
         $this->destructor->delete($expenseStatus, $actor->id);
     }
 
     /**
      * Restore a soft-deleted expense status.
      */
-    public function restore(int $id, User $actor): ExpenseStatus
-    {
+    public function restore(
+        int $id,
+        User $actor
+    ): ExpenseStatus {
         $expenseStatus = ExpenseStatus::onlyTrashed()->findOrFail($id);
 
         return $this->restorer->restore($expenseStatus, $actor->id);
@@ -69,8 +75,10 @@ class ManagementService
     /**
      * Force delete an expense status, permanently removing it from the database.
      */
-    public function forceDelete(int $id, User $actor): void
-    {
+    public function forceDelete(
+        int $id,
+        User $actor
+    ): void {
         $expenseStatus = ExpenseStatus::onlyTrashed()->findOrFail($id);
 
         $this->destructor->forceDelete($expenseStatus, $actor->id);

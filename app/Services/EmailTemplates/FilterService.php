@@ -18,8 +18,10 @@ class FilterService
      * @param  Builder<EmailTemplate>  $query
      * @return Builder<EmailTemplate>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
-    {
+    public function applySearch(
+        Builder $query,
+        ?string $search
+    ): Builder {
         if ($search === null || trim($search) === '') {
             return $query;
         }
@@ -39,8 +41,10 @@ class FilterService
      * @param  array<string, mixed>  $filters
      * @return Builder<EmailTemplate>
      */
-    public function applyAll(Builder $query, array $filters): Builder
-    {
+    public function applyAll(
+        Builder $query,
+        array $filters
+    ): Builder {
         return $this->applySearch($query, $filters['search'] ?? null);
     }
 }

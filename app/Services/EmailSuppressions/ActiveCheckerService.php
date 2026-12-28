@@ -60,9 +60,8 @@ class ActiveCheckerService
     /**
      * Check if email suppression is soft-deleted and can be restored/force-deleted.
      */
-    public function canBeRestoredOrForceDeleted(
-        EmailSuppression $emailSuppression
-    ): bool {
+    public function canBeRestoredOrForceDeleted(EmailSuppression $emailSuppression): bool
+    {
         return $this->isTrashed($emailSuppression);
     }
 

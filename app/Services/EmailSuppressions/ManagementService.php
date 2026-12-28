@@ -166,9 +166,8 @@ class ManagementService
      *
      * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
      */
-    public function import(
-        ImportEmailSuppressionRequest $request
-    ): array {
+    public function import(ImportEmailSuppressionRequest $request): array
+    {
         return $this->importer->import(
             $request->file('file'),
             $request->user()->id

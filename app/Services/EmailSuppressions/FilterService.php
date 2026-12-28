@@ -18,8 +18,10 @@ class FilterService
      * @param  Builder<EmailSuppression>  $query
      * @return Builder<EmailSuppression>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
-    {
+    public function applySearch(
+        Builder $query,
+        ?string $search
+    ): Builder {
         if ($search === null || trim($search) === '') {
             return $query;
         }
@@ -37,8 +39,10 @@ class FilterService
      * @param  Builder<EmailSuppression>  $query
      * @return Builder<EmailSuppression>
      */
-    public function applyReason(Builder $query, mixed $value): Builder
-    {
+    public function applyReason(
+        Builder $query,
+        mixed $value
+    ): Builder {
         if (! is_string($value) || ! in_array($value, EmailSuppression::REASONS, true)) {
             return $query;
         }
@@ -53,8 +57,10 @@ class FilterService
      * @param  array<string, mixed>  $filters
      * @return Builder<EmailSuppression>
      */
-    public function applyAll(Builder $query, array $filters): Builder
-    {
+    public function applyAll(
+        Builder $query,
+        array $filters
+    ): Builder {
         $query = $this->applySearch($query, $filters['search'] ?? null);
 
         return $this->applyReason($query, $filters['reason'] ?? null);

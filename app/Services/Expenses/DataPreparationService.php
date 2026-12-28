@@ -58,8 +58,10 @@ class DataPreparationService
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public function prepareForUpdate(array $data, Expense $expense): array
-    {
+    public function prepareForUpdate(
+        array $data,
+        Expense $expense
+    ): array {
         $payload = [];
 
         foreach (array_intersect(self::UPDATABLE, array_keys($data)) as $field) {
@@ -74,8 +76,10 @@ class DataPreparationService
         return $payload;
     }
 
-    private function normalise(string $field, mixed $value): mixed
-    {
+    private function normalise(
+        string $field,
+        mixed $value
+    ): mixed {
         return match ($field) {
             'description' => trim((string) $value),
             'supplier_id', 'purchase_order_id' => $value === null || $value === '' ? null : (int) $value,
@@ -87,8 +91,10 @@ class DataPreparationService
         };
     }
 
-    private function total(mixed $amount, mixed $tax): string
-    {
+    private function total(
+        mixed $amount,
+        mixed $tax
+    ): string {
         return bcadd((string) $amount, (string) ($tax ?? '0'), 2);
     }
 }

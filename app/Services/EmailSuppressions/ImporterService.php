@@ -83,8 +83,11 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
-    protected function persistRow(array $data, int $actorId, array $context = []): void
-    {
+    protected function persistRow(
+        array $data,
+        int $actorId,
+        array $context = []
+    ): void {
         $this->createFromRow($data, $actorId);
     }
 
@@ -265,8 +268,10 @@ class ImporterService
      *
      * @param  array<string, mixed>  $data
      */
-    protected function createFromRow(array $data, int $actorId): EmailSuppression
-    {
+    protected function createFromRow(
+        array $data,
+        int $actorId
+    ): EmailSuppression {
         $attributes = $this->dataPreparation->prepareForCreation(
             $this->attributesFromRow($data)
         );

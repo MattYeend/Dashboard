@@ -52,9 +52,8 @@ class ActiveCheckerService
     /**
      * Check if email template is soft-deleted and can be restored/force-deleted.
      */
-    public function canBeRestoredOrForceDeleted(
-        EmailTemplate $emailTemplate
-    ): bool {
+    public function canBeRestoredOrForceDeleted(EmailTemplate $emailTemplate): bool
+    {
         return $this->isTrashed($emailTemplate);
     }
 

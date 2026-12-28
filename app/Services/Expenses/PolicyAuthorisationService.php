@@ -39,15 +39,19 @@ class PolicyAuthorisationService
         return $actor->can('create expense');
     }
 
-    public function canView(User $actor, Expense $target): bool
-    {
+    public function canView(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $actor->can('view expense')
             && $this->activeChecker->isActive($target);
     }
 
-    public function canUpdate(User $actor, Expense $target): bool
-    {
+    public function canUpdate(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $actor->can('edit expense')
             && $target->user_id === $actor->id
@@ -59,29 +63,38 @@ class PolicyAuthorisationService
      * status rules live in TransitionService, which reports them as
      * validation errors.
      */
-    public function canTransition(User $actor, Expense $target, string $permission): bool
-    {
+    public function canTransition(
+        User $actor,
+        Expense $target,
+        string $permission
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $actor->can($permission)
             && $this->activeChecker->isActive($target);
     }
 
-    public function canDelete(User $actor, Expense $target): bool
-    {
+    public function canDelete(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $actor->can('delete expense')
             && $this->activeChecker->canBeDeleted($target);
     }
 
-    public function canRestore(User $actor, Expense $target): bool
-    {
+    public function canRestore(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $actor->can('restore expense')
             && $this->activeChecker->canBeRestoredOrForceDeleted($target);
     }
 
-    public function canForceDelete(User $actor, Expense $target): bool
-    {
+    public function canForceDelete(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->withinBoundary($actor, $target)
             && $this->roleChecker->isAdmin($actor)
             && $actor->can('force delete expense')
@@ -101,8 +114,10 @@ class PolicyAuthorisationService
     /**
      * Tenant boundary plus the Super Admin outranking rule.
      */
-    private function withinBoundary(User $actor, Expense $target): bool
-    {
+    private function withinBoundary(
+        User $actor,
+        Expense $target
+    ): bool {
         return $this->belongsToCurrentOrganisation($target)
             && ! $this->targetOutranksActor($actor, $target);
     }
@@ -111,8 +126,10 @@ class PolicyAuthorisationService
      * An expense claimed or created by a Super Admin can only be managed by a
      * Super Admin.
      */
-    private function targetOutranksActor(User $actor, Expense $target): bool
-    {
+    private function targetOutranksActor(
+        User $actor,
+        Expense $target
+    ): bool {
         if ($this->roleChecker->isSuperAdmin($actor)) {
             return false;
         }

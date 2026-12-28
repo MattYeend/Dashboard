@@ -48,8 +48,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can view the expense status.
      */
-    public function canView(User $actor, ExpenseStatus $target): bool
-    {
+    public function canView(
+        User $actor,
+        ExpenseStatus $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target)) {
             return false;
         }
@@ -61,8 +63,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can update the expense status.
      */
-    public function canUpdate(User $actor, ExpenseStatus $target): bool
-    {
+    public function canUpdate(
+        User $actor,
+        ExpenseStatus $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target)) {
             return false;
         }
@@ -74,8 +78,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can delete the expense status.
      */
-    public function canDelete(User $actor, ExpenseStatus $target): bool
-    {
+    public function canDelete(
+        User $actor,
+        ExpenseStatus $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target)) {
             return false;
         }
@@ -87,8 +93,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can restore the expense status.
      */
-    public function canRestore(User $actor, ExpenseStatus $target): bool
-    {
+    public function canRestore(
+        User $actor,
+        ExpenseStatus $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target)) {
             return false;
         }
@@ -100,8 +108,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can permanently delete the expense status.
      */
-    public function canForceDelete(User $actor, ExpenseStatus $target): bool
-    {
+    public function canForceDelete(
+        User $actor,
+        ExpenseStatus $target
+    ): bool {
         if (! $this->belongsToCurrentOrganisation($target)) {
             return false;
         }

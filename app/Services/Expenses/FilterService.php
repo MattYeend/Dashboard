@@ -18,8 +18,10 @@ class FilterService
      * @param  Builder<Expense>  $query
      * @return Builder<Expense>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
-    {
+    public function applySearch(
+        Builder $query,
+        ?string $search
+    ): Builder {
         if ($search === null || trim($search) === '') {
             return $query;
         }
@@ -38,8 +40,10 @@ class FilterService
      * @param  Builder<Expense>  $query
      * @return Builder<Expense>
      */
-    public function applyCategory(Builder $query, mixed $value): Builder
-    {
+    public function applyCategory(
+        Builder $query,
+        mixed $value
+    ): Builder {
         if (! is_string($value) || ! array_key_exists($value, config('expenses.categories'))) {
             return $query;
         }
@@ -53,8 +57,11 @@ class FilterService
      * @param  Builder<Expense>  $query
      * @return Builder<Expense>
      */
-    public function applyForeignKey(Builder $query, string $column, mixed $value): Builder
-    {
+    public function applyForeignKey(
+        Builder $query,
+        string $column,
+        mixed $value
+    ): Builder {
         if (! is_scalar($value) || ! ctype_digit((string) $value)) {
             return $query;
         }
@@ -69,8 +76,10 @@ class FilterService
      * @param  array<string, mixed>  $filters
      * @return Builder<Expense>
      */
-    public function applyAll(Builder $query, array $filters): Builder
-    {
+    public function applyAll(
+        Builder $query,
+        array $filters
+    ): Builder {
         $search = $filters['search'] ?? null;
 
         $query = $this->applySearch($query, is_string($search) ? $search : null);
