@@ -336,6 +336,19 @@ export interface MilestoneOption {
     project_id: number;
 }
 
+export interface ExpenseAbilities {
+    update: boolean;
+    delete: boolean;
+    uploadReceipt: boolean;
+    deleteReceipt: boolean;
+    submit: boolean;
+    approve: boolean;
+    reject: boolean;
+    reimburse: boolean;
+}
+
 export interface ExpensePermissionsMeta extends PermissionsMeta {
+    can_approve: boolean;
+    submitted_status_id: number | null;
     can_bulk_delete: boolean;
 }

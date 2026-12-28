@@ -21,6 +21,7 @@ import type {
     PaginationLink,
 } from '@/types';
 import type { ExpenseFormOptions } from '@/types/forms';
+import ExpenseApprovalFilter from './components/ExpenseApprovalFilter.vue';
 import ExpenseTable from './components/ExpenseTable.vue';
 
 interface Props {
@@ -95,6 +96,23 @@ const { filters, filterFields, applyFilters } = useIndexFilters({
     defaultSortDirection: 'desc',
 });
 
+const isAwaitingApproval = computed(
+    () =>
+        filters.value.status_id ===
+        String(props.permissions_meta.submitted_status_id),
+);
+
+function toggleAwaitingApproval(): void {
+    filters.value = {
+        ...filters.value,
+        status_id: isAwaitingApproval.value
+            ? ''
+            : String(props.permissions_meta.submitted_status_id),
+    };
+
+    applyFilters();
+}
+
 const exportHref = computed(() =>
     expensesExport.url({
         query: Object.fromEntries(
@@ -129,6 +147,15 @@ const bulkDeleteAction = useBulkAction(
                 :can-create="permissions_meta.can_create"
                 :export-href="exportHref"
                 :can-export="permissions_meta.can_export"
+            />
+
+            <ExpenseApprovalFilter
+                v-if="
+                    permissions_meta.can_approve &&
+                    permissions_meta.submitted_status_id
+                "
+                :active="isAwaitingApproval"
+                @toggle="toggleAwaitingApproval"
             />
 
             <FilterBar

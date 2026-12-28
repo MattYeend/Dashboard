@@ -9,7 +9,8 @@ import {
     edit as expensesEdit,
     index as expensesIndex,
 } from '@/routes/expenses';
-import type { Attachment, Expense } from '@/types';
+import type { Attachment, Expense, ExpenseAbilities } from '@/types';
+import ExpenseActions from './components/ExpenseActions.vue';
 import ExpenseAmountsDetails from './components/ExpenseAmountsDetails.vue';
 import ExpenseAuditDetails from './components/ExpenseAuditDetails.vue';
 import ExpenseBasicDetails from './components/ExpenseBasicDetails.vue';
@@ -21,12 +22,7 @@ const props = defineProps<{
     categories: Record<string, string>;
     paymentMethods: Record<string, string>;
     attachments: Attachment[];
-    abilities: {
-        update: boolean;
-        delete: boolean;
-        uploadReceipt: boolean;
-        deleteReceipt: boolean;
-    };
+    abilities: ExpenseAbilities;
 }>();
 
 /** Only draft and rejected expenses may be edited or deleted. */
@@ -84,6 +80,10 @@ function destroy(): void {
             </div>
 
             <div class="space-y-6">
+                <ExpenseActions
+                    :expense-id="expense.id"
+                    :abilities="abilities"
+                />
                 <ExpenseBasicDetails
                     :expense="expense"
                     :categories="categories"
