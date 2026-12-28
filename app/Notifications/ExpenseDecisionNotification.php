@@ -1,54 +1,88 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Models\Expense;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class ExpenseDecisionNotification extends Notification
+/**
+ * Tells a claimant that their expense was approved, rejected or reimbursed.
+ * Carries only the reference, the decision and the reason.
+ */
+class ExpenseDecisionNotification extends BaseNotification
 {
-    use Queueable;
-
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
-    {
-        //
+    public function __construct(
+        private readonly int $expenseId,
+        private readonly string $reference,
+        private readonly string $decision,
+        private readonly ?string $reason = null,
+    ) {
+        $this->afterCommit();
     }
 
     /**
-     * Get the notification's delivery channels.
-     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+        $message = (new MailMessage)
+            ->subject($this->title())
+            ->line("Your expense {$this->reference} has been {$this->decision}.");
+
+        if ($this->reason !== null) {
+            $message->line('Reason: '.$this->escapeMarkdown($this->reason));
+        }
+
+        return $message->action('View expense', $this->actionUrl());
+    }
+
+    protected function type(): string
+    {
+        return 'expense_decision';
+    }
+
+    protected function title(): string
+    {
+        return "Expense {$this->reference} {$this->decision}";
+    }
+
+    protected function body(): string
+    {
+        $body = "Your expense {$this->reference} has been {$this->decision}.";
+
+        return $this->reason === null ? $body : "{$body} Reason: {$this->reason}";
+    }
+
+    protected function actionUrl(): string
+    {
+        return route('expenses.show', $this->expenseId);
+    }
+
+    protected function subjectType(): string
+    {
+        return Expense::class;
+    }
+
+    protected function subjectId(): int
+    {
+        return $this->expenseId;
     }
 
     /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
+     * Mail lines are rendered as Markdown, so user text is escaped to stop it
+     * producing links or formatting.
      */
-    public function toArray(object $notifiable): array
+    private function escapeMarkdown(string $text): string
     {
-        return [
-            //
-        ];
+        $singleLine = (string) preg_replace('/\s+/', ' ', $text);
+
+        return (string) preg_replace('/([\\\\`*_{}\[\]()<>#+\-.!|~])/', '\\\\$1', $singleLine);
     }
 }

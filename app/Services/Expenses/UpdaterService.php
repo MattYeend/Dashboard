@@ -10,6 +10,7 @@ use App\Models\Log;
 use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 
 class UpdaterService
 {
@@ -32,37 +33,45 @@ class UpdaterService
      */
     public function update(Expense $expense, array $data, int $updatedBy): Expense
     {
-        // Second layer: Super Admin bypasses the policy through Gate::before.
-        if (! $this->activeChecker->isEditable($expense)) {
-            throw new AuthorizationException('Only draft or rejected expenses can be edited.');
-        }
+        // Locked so that an edit cannot slip in while the expense is being
+        // submitted. Super Admin bypasses the policy through Gate::before.
+        return DB::transaction(function () use ($expense, $data, $updatedBy): Expense {
+            $locked = Expense::query()
+                ->whereKey($expense->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $actor = User::findOrFail($updatedBy);
-        $before = $this->auditLogService->snapshot($expense);
-        $payload = $this->dataPreparation->prepareForUpdate($data, $expense);
+            if (! $this->activeChecker->isEditable($locked)) {
+                throw new AuthorizationException('Only draft or rejected expenses can be edited.');
+            }
 
-        // total_amount is not mass assignable, so set it separately.
-        $expense->forceFill([
-            'total_amount' => $payload['total_amount'],
-            'updated_by' => $updatedBy,
-        ]);
-        unset($payload['total_amount']);
+            $actor = User::findOrFail($updatedBy);
+            $before = $this->auditLogService->snapshot($locked);
+            $payload = $this->dataPreparation->prepareForUpdate($data, $locked);
 
-        return $this->updateResource->handle(
-            $expense,
-            $payload,
-            function (Expense $expense) use ($actor, $before): void {
-                $fresh = $expense->fresh();
+            // total_amount is not mass assignable, so set it separately.
+            $locked->forceFill([
+                'total_amount' => $payload['total_amount'],
+                'updated_by' => $updatedBy,
+            ]);
+            unset($payload['total_amount']);
 
-                $this->auditLogService->record(
-                    Log::ACTION_UPDATE_EXPENSE,
-                    $actor,
-                    $fresh,
-                    [
-                        'before' => $before,
-                        'after' => $this->auditLogService->snapshot($fresh),
-                    ],
-                );
-            });
+            return $this->updateResource->handle(
+                $locked,
+                $payload,
+                function (Expense $expense) use ($actor, $before): void {
+                    $fresh = $expense->fresh();
+
+                    $this->auditLogService->record(
+                        Log::ACTION_UPDATE_EXPENSE,
+                        $actor,
+                        $fresh,
+                        [
+                            'before' => $before,
+                            'after' => $this->auditLogService->snapshot($fresh),
+                        ],
+                    );
+                });
+        });
     }
 }

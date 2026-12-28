@@ -6,7 +6,11 @@ namespace App\Services\Attachments;
 
 use App\Http\Requests\Attachments\StoreAttachmentRequest;
 use App\Models\Attachment;
+use App\Models\Expense;
 use App\Models\User;
+use App\Services\Expenses\ActiveCheckerService as ExpenseActiveCheckerService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 
 class ManagementService
 {
@@ -18,6 +22,7 @@ class ManagementService
         protected readonly DeleterService $destructor,
         protected readonly RestorerService $restorer,
         protected readonly AttachableTypeRegistryService $registry,
+        protected readonly ExpenseActiveCheckerService $expenseChecker,
     ) {}
 
     /**
@@ -40,7 +45,11 @@ class ManagementService
      */
     public function destroy(Attachment $attachment, User $actor): void
     {
-        $this->destructor->delete($attachment, $actor->id);
+        DB::transaction(function () use ($attachment, $actor): void {
+            $this->assertReceiptRemovable($attachment);
+
+            $this->destructor->delete($attachment, $actor->id);
+        });
     }
 
     /**
@@ -61,5 +70,28 @@ class ManagementService
     {
         $attachment = Attachment::withTrashed()->findOrFail($id);
         $this->destructor->forceDelete($attachment, $actor->id);
+    }
+
+    /**
+     * Receipts are evidence once an expense is submitted. Enforced here
+     * because super admins bypass the policy. The expense row is locked so
+     * that it cannot be submitted while its receipt is being removed.
+     *
+     * @throws AuthorizationException
+     */
+    private function assertReceiptRemovable(Attachment $attachment): void
+    {
+        if ($attachment->attachable_type !== Expense::class) {
+            return;
+        }
+
+        $expense = Expense::query()
+            ->whereKey($attachment->attachable_id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($expense !== null && ! $this->expenseChecker->isEditable($expense)) {
+            throw new AuthorizationException('Receipts cannot be removed from this expense.');
+        }
     }
 }

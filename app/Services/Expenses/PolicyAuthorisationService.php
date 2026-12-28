@@ -50,7 +50,20 @@ class PolicyAuthorisationService
     {
         return $this->withinBoundary($actor, $target)
             && $actor->can('edit expense')
+            && $target->user_id === $actor->id
             && $this->activeChecker->isEditable($target);
+    }
+
+    /**
+     * Permission and boundary checks for a workflow transition. Ownership and
+     * status rules live in TransitionService, which reports them as
+     * validation errors.
+     */
+    public function canTransition(User $actor, Expense $target, string $permission): bool
+    {
+        return $this->withinBoundary($actor, $target)
+            && $actor->can($permission)
+            && $this->activeChecker->isActive($target);
     }
 
     public function canDelete(User $actor, Expense $target): bool

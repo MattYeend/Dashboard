@@ -50,6 +50,38 @@ class ExpensePolicy
     }
 
     /**
+     * Determine whether the user can submit the model for approval.
+     */
+    public function submit(User $user, Expense $expense): bool
+    {
+        return $this->authorisationService->canTransition($user, $expense, 'submit expense');
+    }
+
+    /**
+     * Determine whether the user can approve the model.
+     */
+    public function approve(User $user, Expense $expense): bool
+    {
+        return $this->authorisationService->canTransition($user, $expense, 'approve expense');
+    }
+
+    /**
+     * Determine whether the user can reject the model.
+     */
+    public function reject(User $user, Expense $expense): bool
+    {
+        return $this->authorisationService->canTransition($user, $expense, 'reject expense');
+    }
+
+    /**
+     * Determine whether the user can reimburse the model.
+     */
+    public function reimburse(User $user, Expense $expense): bool
+    {
+        return $this->authorisationService->canTransition($user, $expense, 'reimburse expense');
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Expense $expense): bool

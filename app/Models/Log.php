@@ -1363,6 +1363,15 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EXPENSE = 622;
 
+    // Expense workflow
+    public const ACTION_SUBMIT_EXPENSE = 623;
+
+    public const ACTION_APPROVE_EXPENSE = 624;
+
+    public const ACTION_REJECT_EXPENSE = 625;
+
+    public const ACTION_REIMBURSE_EXPENSE = 626;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
