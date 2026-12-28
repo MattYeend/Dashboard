@@ -26,4 +26,10 @@ return [
         'other' => 'Other',
     ],
 
+    /*
+     * An expense whose total is above this figure needs at least one receipt
+     * before it can be submitted. The figure is not currency converted.
+     */
+    'receipt_required_above' => (float) env('EXPENSE_RECEIPT_REQUIRED_ABOVE', 25.00),
+
 ];
