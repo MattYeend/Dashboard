@@ -44,10 +44,9 @@ class ExporterService
      * @param  array<string, mixed>  $filters
      */
     public function export(
-        array $filters, 
+        array $filters,
         User $actor
-        ): StreamedResponse
-    {
+    ): StreamedResponse {
         $query = ContractStatus::query();
 
         $trashed = $filters['trashed'] ?? null;

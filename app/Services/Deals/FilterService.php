@@ -19,10 +19,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applySearch(
-        Builder $query, 
+        Builder $query,
         ?string $search
-        ): Builder
-    {
+    ): Builder {
         if ($search === null) {
             return $query;
         }
@@ -42,10 +41,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyPipelineFilter(
-        Builder $query, 
+        Builder $query,
         ?int $pipelineId
-        ): Builder
-    {
+    ): Builder {
         if ($pipelineId === null) {
             return $query;
         }
@@ -60,10 +58,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyStageFilter(
-        Builder $query, 
+        Builder $query,
         ?int $stageId
-        ): Builder
-    {
+    ): Builder {
         if ($stageId === null) {
             return $query;
         }
@@ -78,10 +75,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyStatusFilter(
-        Builder $query, 
+        Builder $query,
         ?int $statusId
-        ): Builder
-    {
+    ): Builder {
         if ($statusId === null) {
             return $query;
         }
@@ -96,10 +92,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyCompanyFilter(
-        Builder $query, 
+        Builder $query,
         ?int $companyId
-        ): Builder
-    {
+    ): Builder {
         if ($companyId === null) {
             return $query;
         }
@@ -114,10 +109,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyCurrencyFilter(
-        Builder $query, 
+        Builder $query,
         ?string $currency
-        ): Builder
-    {
+    ): Builder {
         if ($currency === null) {
             return $query;
         }
@@ -132,11 +126,10 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyValueRange(
-        Builder $query, 
-        ?int $minValue, 
+        Builder $query,
+        ?int $minValue,
         ?int $maxValue
-        ): Builder
-    {
+    ): Builder {
         if ($minValue !== null) {
             $query->where('value', '>=', $minValue);
         }
@@ -155,11 +148,10 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyProbabilityRange(
-        Builder $query, 
-        ?int $minProbability, 
+        Builder $query,
+        ?int $minProbability,
         ?int $maxProbability
-        ): Builder
-    {
+    ): Builder {
         if ($minProbability !== null) {
             $query->where('probability', '>=', $minProbability);
         }
@@ -178,11 +170,10 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyExpectedCloseDateRange(
-        Builder $query, 
-        ?string $from, 
+        Builder $query,
+        ?string $from,
         ?string $to
-        ): Builder
-    {
+    ): Builder {
         if ($from !== null) {
             $query->whereDate('expected_close_date', '>=', $from);
         }
@@ -201,9 +192,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyClosedAtRange(
-        Builder $query, 
-    ?string $from, 
-    ?string $to): Builder
+        Builder $query,
+        ?string $from,
+        ?string $to): Builder
     {
         if ($from !== null) {
             $query->whereDate('closed_at', '>=', $from);
@@ -223,10 +214,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyTag(
-        Builder $query, 
-    int|string|null $tagId
-    ): Builder
-    {
+        Builder $query,
+        int|string|null $tagId
+    ): Builder {
         if ($tagId === null || $tagId === '') {
             return $query;
         }
@@ -244,10 +234,9 @@ class FilterService
      * @return Builder<Deal>
      */
     public function applyAll(
-        Builder $query, 
+        Builder $query,
         array $filters
-        ): Builder
-    {
+    ): Builder {
         $query = $this->applySearch($query, $filters['search'] ?? null);
         $query = $this->applyPipelineFilter($query, $filters['pipeline_id'] ?? null);
         $query = $this->applyStageFilter($query, $filters['stage_id'] ?? null);

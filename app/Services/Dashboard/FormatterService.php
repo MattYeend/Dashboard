@@ -44,10 +44,9 @@ class FormatterService
      * skipping gaps.
      */
     public function formatRevenueChart(
-        Collection $ordersByMonth, 
+        Collection $ordersByMonth,
         int $months = 12
-        ): array
-    {
+    ): array {
         $totals = $ordersByMonth->pluck('total', 'period');
         $points = [];
 

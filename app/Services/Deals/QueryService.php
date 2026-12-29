@@ -195,10 +195,9 @@ class QueryService
      * @return array<string, mixed>
      */
     protected function getActivityMeta(
-        User $user, 
+        User $user,
         Deal $deal
-        ): array
-    {
+    ): array {
         return [
             'activity_permissions_meta' => [
                 'can_create' => $user->can('create', Activity::class),

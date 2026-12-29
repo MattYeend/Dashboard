@@ -31,11 +31,10 @@ class PipelineStageUpdaterService
      * Non-closing stages leave status_id/closed_at untouched.
      */
     public function move(
-        Deal $deal, 
-        int $stageId, 
+        Deal $deal,
+        int $stageId,
         int $actorId
-        ): Deal
-    {
+    ): Deal {
         $actor = User::findOrFail($actorId);
         $stage = PipelineStage::with('dealStatus')->findOrFail($stageId);
         $before = $deal->auditSnapshot();

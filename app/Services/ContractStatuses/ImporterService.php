@@ -29,10 +29,10 @@ class ImporterService
      * @var array<int, string>
      */
     public const OPTIONAL_COLUMNS = [
-        'description', 
-        'background_colour', 
-        'text_colour'
-        ];
+        'description',
+        'background_colour',
+        'text_colour',
+    ];
 
     /**
      * The private-disk directory this module's uploads are stored under.
@@ -92,11 +92,10 @@ class ImporterService
      * @param  array<string, mixed>  $context
      */
     protected function persistRow(
-        array $data, 
-        int $actorId, 
+        array $data,
+        int $actorId,
         array $context = []
-        ): void
-    {
+    ): void {
         (new ContractStatus)->forceFill([
             ...$this->attributesFromRow($data),
             'created_by' => $actorId,

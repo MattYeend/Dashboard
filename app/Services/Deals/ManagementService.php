@@ -153,7 +153,8 @@ class ManagementService
      *
      * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
      */
-    public function import(ImportDealRequest $request): array {
+    public function import(ImportDealRequest $request): array
+    {
         return $this->importer->import(
             $request->file('file'),
             $request->user()->id

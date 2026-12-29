@@ -190,10 +190,9 @@ class QueryService
      * @param  array<string, mixed>  $filters
      */
     private function stringFilter(
-        array $filters, 
+        array $filters,
         string $key
-        ): ?string
-    {
+    ): ?string {
         $value = $filters[$key] ?? null;
 
         return is_string($value) ? $value : null;

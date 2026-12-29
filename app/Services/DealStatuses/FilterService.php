@@ -19,10 +19,9 @@ class FilterService
      * @return Builder<DealStatus>
      */
     public function applySearch(
-        Builder $query, 
+        Builder $query,
         ?string $search
-        ): Builder
-    {
+    ): Builder {
         if ($search === null) {
             return $query;
         }
@@ -43,10 +42,9 @@ class FilterService
      * @return Builder<DealStatus>
      */
     public function applyAll(
-        Builder $query, 
+        Builder $query,
         array $filters
-        ): Builder
-    {
+    ): Builder {
         return $this->applySearch($query, $filters['search'] ?? null);
     }
 }

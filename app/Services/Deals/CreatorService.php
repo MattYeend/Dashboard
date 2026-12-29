@@ -30,10 +30,9 @@ class CreatorService
      * @throws ModelNotFoundException
      */
     public function create(
-        array $data, 
+        array $data,
         int $createdBy
-        ): Deal
-    {
+    ): Deal {
         $actor = User::findOrFail($createdBy);
 
         return $this->createResource->handle(

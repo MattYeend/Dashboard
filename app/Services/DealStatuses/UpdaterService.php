@@ -74,10 +74,9 @@ class UpdaterService
      * @throws \DomainException
      */
     protected function ensureNotRenamed(
-        DealStatus $dealStatus, 
+        DealStatus $dealStatus,
         array $payload
-        ): void
-    {
+    ): void {
         if (
             $dealStatus->isSystem()
             && array_key_exists('title', $payload)

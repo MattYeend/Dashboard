@@ -14,10 +14,9 @@ class UpdaterService
      * @param  array<int, array{key: string, position: int, is_visible: bool}>  $widgets
      */
     public function updateForUser(
-        User $user, 
+        User $user,
         array $widgets
-        ): void
-    {
+    ): void {
         $allowedKeys = DashboardWidgetRegistry::keys();
 
         DB::transaction(function () use ($user, $widgets, $allowedKeys) {
