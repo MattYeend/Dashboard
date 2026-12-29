@@ -18,6 +18,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContractStatusController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CustomDashboardWidgetController;
 use App\Http\Controllers\DashboardController;
@@ -1762,6 +1763,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{expenseStatus}/edit', [ExpenseStatusController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{expenseStatus}', [ExpenseStatusController::class, 'update'])->name('update');
             Route::delete('/{expenseStatus}', [ExpenseStatusController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('contract-statuses')->name('contract-statuses.')->group(function () {
+            Route::post('/bulk/delete', [ContractStatusController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [ContractStatusController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [ContractStatusController::class, 'restore'])->whereNumber('id')->name('restore');
+            Route::delete('/{id}/force', [ContractStatusController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+
+            Route::post('/import/preview', [ContractStatusController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [ContractStatusController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [ContractStatusController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+
+            Route::get('/', [ContractStatusController::class, 'index'])->name('index');
+            Route::get('/create', [ContractStatusController::class, 'create'])->name('create');
+            Route::post('/', [ContractStatusController::class, 'store'])->name('store');
+            Route::get('/{contractStatus}', [ContractStatusController::class, 'show'])->name('show');
+            Route::get('/{contractStatus}/edit', [ContractStatusController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{contractStatus}', [ContractStatusController::class, 'update'])->name('update');
+            Route::delete('/{contractStatus}', [ContractStatusController::class, 'destroy'])->name('destroy');
         });
     });
 });
