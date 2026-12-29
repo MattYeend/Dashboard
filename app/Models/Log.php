@@ -1372,6 +1372,21 @@ class Log extends Model implements Auditable
 
     public const ACTION_REIMBURSE_EXPENSE = 626;
 
+    // Contract status
+    public const ACTION_CREATE_CONTRACT_STATUS = 627;
+
+    public const ACTION_UPDATE_CONTRACT_STATUS = 628;
+
+    public const ACTION_DELETE_CONTRACT_STATUS = 629;
+
+    public const ACTION_RESTORE_CONTRACT_STATUS = 630;
+
+    public const ACTION_FORCE_DELETE_CONTRACT_STATUS = 631;
+
+    public const ACTION_IMPORT_CONTRACT_STATUS = 632;
+
+    public const ACTION_EXPORT_CONTRACT_STATUS = 633;
+
     // New Logging Actions should go here to be reviewed
 
     // New Logging Actions should go here to be reviewed
