@@ -43,7 +43,10 @@ class FormatterService
      * shows a full 12-month (or however many requested) run rather than
      * skipping gaps.
      */
-    public function formatRevenueChart(Collection $ordersByMonth, int $months = 12): array
+    public function formatRevenueChart(
+        Collection $ordersByMonth, 
+        int $months = 12
+        ): array
     {
         $totals = $ordersByMonth->pluck('total', 'period');
         $points = [];

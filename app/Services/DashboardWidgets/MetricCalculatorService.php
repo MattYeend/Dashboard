@@ -16,7 +16,10 @@ class MetricCalculatorService
      * Only models registered in DashboardMetricRegistry can be queried,
      * so an arbitrary or tampered metric_key simply resolves to zero.
      */
-    public function calculate(string $metricKey, string $dateRange): int
+    public function calculate(
+        string $metricKey, 
+        string $dateRange
+        ): int
     {
         $modelClass = DashboardMetricRegistry::modelFor($metricKey);
 
@@ -36,7 +39,10 @@ class MetricCalculatorService
      *
      * All time is a no-op - the query is returned unfiltered.
      */
-    protected function applyDateRange(Builder $query, DashboardDateRange $dateRange): void
+    protected function applyDateRange(
+        Builder $query, 
+        DashboardDateRange $dateRange
+        ): void
     {
         match ($dateRange) {
             DashboardDateRange::Today => $query->whereDate('created_at', Carbon::today()),
