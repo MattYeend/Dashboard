@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\ContractStatus;
 use App\Models\Course;
 use App\Models\Deal;
 use App\Models\DealStatus;
@@ -125,6 +126,7 @@ return [
         PurchaseOrderStatus::class,
         ExpenseStatus::class,
         Expense::class,
+        ContractStatus::class,
     ],
 
     /*
