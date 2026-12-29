@@ -72,7 +72,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can view the deal status.
      */
-    public function canView(User $actor, DealStatus $target): bool
+    public function canView(
+        User $actor, 
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -85,7 +88,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can update the deal status.
      */
-    public function canUpdate(User $actor, DealStatus $target): bool
+    public function canUpdate(
+        User $actor,
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -98,7 +104,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can delete the deal status.
      */
-    public function canDelete(User $actor, DealStatus $target): bool
+    public function canDelete(
+        User $actor, 
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -111,7 +120,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can restore the deal status.
      */
-    public function canRestore(User $actor, DealStatus $target): bool
+    public function canRestore(
+        User $actor, 
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -124,7 +136,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can permanently delete the deal status.
      */
-    public function canForceDelete(User $actor, DealStatus $target): bool
+    public function canForceDelete(
+        User $actor, 
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -156,7 +171,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can assign the deal status.
      */
-    public function canAssign(User $actor, DealStatus $target): bool
+    public function canAssign(
+        User $actor, 
+        DealStatus $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;

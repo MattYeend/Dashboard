@@ -44,7 +44,10 @@ class QueryService
     /**
      * Get a single dealStatus by ID.
      */
-    public function getById(User $user, DealStatus $dealStatus): array
+    public function getById(
+        User $user, 
+        DealStatus $dealStatus
+        ): array
     {
         $dealStatus->loadMissing([
             'creator',

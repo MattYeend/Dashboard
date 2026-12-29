@@ -29,7 +29,10 @@ class CreatorService
      *
      * @throws ModelNotFoundException
      */
-    public function create(array $data, int $createdBy): DealStatus
+    public function create(
+        array $data, 
+        int $createdBy
+        ): DealStatus
     {
         $actor = User::findOrFail($createdBy);
 
