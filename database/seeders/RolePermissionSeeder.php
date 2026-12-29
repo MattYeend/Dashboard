@@ -826,6 +826,18 @@ class RolePermissionSeeder extends Seeder
             'approve expense',
             'reject expense',
             'reimburse expense',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
+            'delete contract statuses',
+            'restore contract statuses',
+            'force delete contract statuses',
+            'import contract statuses',
+            'export contract statuses',
+            'assign contract statuses',
+            'change contract statuses',
         ];
 
         foreach ($permissions as $permission) {
@@ -1464,6 +1476,18 @@ class RolePermissionSeeder extends Seeder
             'view system settings',
             'view security settings',
             'view logs',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
+            'delete contract statuses',
+            'restore contract statuses',
+            'force delete contract statuses',
+            'import contract statuses',
+            'export contract statuses',
+            'assign contract statuses',
+            'change contract statuses',
         ];
         $admin->givePermissionTo($adminPermissions);
 
@@ -1960,6 +1984,18 @@ class RolePermissionSeeder extends Seeder
             'complete milestone',
             'create timesheet statuses',
             'edit timesheet statuses',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
+            'delete contract statuses',
+            'restore contract statuses',
+            'force delete contract statuses',
+            'import contract statuses',
+            'export contract statuses',
+            'assign contract statuses',
+            'change contract statuses',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -2266,6 +2302,15 @@ class RolePermissionSeeder extends Seeder
             'edit campaign',
             'create campaign segment',
             'edit campaign segment',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
+            'delete contract statuses',
+            'restore contract statuses',
+            'assign contract statuses',
+            'change contract statuses',
         ];
         $editor->givePermissionTo($editorPermissions);
 
@@ -2383,6 +2428,9 @@ class RolePermissionSeeder extends Seeder
             'view payment',
             'view any email template',
             'view email template',
+
+            // Contract status management
+            'view contract statuses',
         ];
         $viewer->givePermissionTo($viewerPermissions);
 
@@ -2533,6 +2581,11 @@ class RolePermissionSeeder extends Seeder
             'view invoice statuses',
             'view pipeline statuses',
             'view deal statuses',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
         ];
         $moderator->givePermissionTo($moderatorPermissions);
 
@@ -2925,6 +2978,17 @@ class RolePermissionSeeder extends Seeder
             'view plans',
             'view billing',
             'view organisation members',
+
+            // Contract status management
+            'view contract statuses',
+            'create contract statuses',
+            'edit contract statuses',
+            'delete contract statuses',
+            'restore contract statuses',
+            'import contract statuses',
+            'export contract statuses',
+            'assign contract statuses',
+            'change contract statuses',
         ];
         $support->givePermissionTo($supportPermissions);
 
@@ -3098,6 +3162,11 @@ class RolePermissionSeeder extends Seeder
             'view any time entry',
             'view time entry',
             'export time entry',
+
+            // Contract status management
+            'view contract statuses',
+            'export contract statuses',
+            'assign contract statuses',
         ];
         $analyst->givePermissionTo($analystPermissions);
 
@@ -3185,6 +3254,9 @@ class RolePermissionSeeder extends Seeder
             'view invoice statuses',
             'view pipeline statuses',
             'view deal statuses',
+
+            // Contract status management
+            'view contract statuses',
         ];
         $user->givePermissionTo($userPermissions);
 
@@ -3236,6 +3308,9 @@ class RolePermissionSeeder extends Seeder
             'view campaign statuses',
             'view purchase statuses',
             'view expense statuses',
+
+            // Contract status management
+            'view contract statuses',
         ];
         $guest->givePermissionTo($guestPermissions);
 
@@ -3375,6 +3450,7 @@ class RolePermissionSeeder extends Seeder
         $this->command->info('- Purchase Order Workflow');
         $this->command->info('- Expense Statuses');
         $this->command->info('- Expenses');
+        $this->command->info('- Contract Statuses');
     }
 
     /**
