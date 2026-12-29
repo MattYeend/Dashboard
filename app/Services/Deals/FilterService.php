@@ -18,7 +18,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
+    public function applySearch(
+        Builder $query, 
+        ?string $search
+        ): Builder
     {
         if ($search === null) {
             return $query;
@@ -38,7 +41,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyPipelineFilter(Builder $query, ?int $pipelineId): Builder
+    public function applyPipelineFilter(
+        Builder $query, 
+        ?int $pipelineId
+        ): Builder
     {
         if ($pipelineId === null) {
             return $query;
@@ -53,7 +59,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyStageFilter(Builder $query, ?int $stageId): Builder
+    public function applyStageFilter(
+        Builder $query, 
+        ?int $stageId
+        ): Builder
     {
         if ($stageId === null) {
             return $query;
@@ -68,7 +77,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyStatusFilter(Builder $query, ?int $statusId): Builder
+    public function applyStatusFilter(
+        Builder $query, 
+        ?int $statusId
+        ): Builder
     {
         if ($statusId === null) {
             return $query;
@@ -83,7 +95,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyCompanyFilter(Builder $query, ?int $companyId): Builder
+    public function applyCompanyFilter(
+        Builder $query, 
+        ?int $companyId
+        ): Builder
     {
         if ($companyId === null) {
             return $query;
@@ -98,7 +113,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyCurrencyFilter(Builder $query, ?string $currency): Builder
+    public function applyCurrencyFilter(
+        Builder $query, 
+        ?string $currency
+        ): Builder
     {
         if ($currency === null) {
             return $query;
@@ -113,7 +131,11 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyValueRange(Builder $query, ?int $minValue, ?int $maxValue): Builder
+    public function applyValueRange(
+        Builder $query, 
+        ?int $minValue, 
+        ?int $maxValue
+        ): Builder
     {
         if ($minValue !== null) {
             $query->where('value', '>=', $minValue);
@@ -132,7 +154,11 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyProbabilityRange(Builder $query, ?int $minProbability, ?int $maxProbability): Builder
+    public function applyProbabilityRange(
+        Builder $query, 
+        ?int $minProbability, 
+        ?int $maxProbability
+        ): Builder
     {
         if ($minProbability !== null) {
             $query->where('probability', '>=', $minProbability);
@@ -151,7 +177,11 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyExpectedCloseDateRange(Builder $query, ?string $from, ?string $to): Builder
+    public function applyExpectedCloseDateRange(
+        Builder $query, 
+        ?string $from, 
+        ?string $to
+        ): Builder
     {
         if ($from !== null) {
             $query->whereDate('expected_close_date', '>=', $from);
@@ -170,7 +200,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyClosedAtRange(Builder $query, ?string $from, ?string $to): Builder
+    public function applyClosedAtRange(
+        Builder $query, 
+    ?string $from, 
+    ?string $to): Builder
     {
         if ($from !== null) {
             $query->whereDate('closed_at', '>=', $from);
@@ -189,7 +222,10 @@ class FilterService
      * @param  Builder<Deal>  $query
      * @return Builder<Deal>
      */
-    public function applyTag(Builder $query, int|string|null $tagId): Builder
+    public function applyTag(
+        Builder $query, 
+    int|string|null $tagId
+    ): Builder
     {
         if ($tagId === null || $tagId === '') {
             return $query;
@@ -207,7 +243,10 @@ class FilterService
      * @param  array<string, mixed>  $filters
      * @return Builder<Deal>
      */
-    public function applyAll(Builder $query, array $filters): Builder
+    public function applyAll(
+        Builder $query, 
+        array $filters
+        ): Builder
     {
         $query = $this->applySearch($query, $filters['search'] ?? null);
         $query = $this->applyPipelineFilter($query, $filters['pipeline_id'] ?? null);

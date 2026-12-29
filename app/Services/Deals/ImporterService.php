@@ -66,7 +66,11 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
-    protected function persistRow(array $data, int $actorId, array $context = []): void
+    protected function persistRow(
+        array $data, 
+        int $actorId, 
+        array $context = []
+        ): void
     {
         Deal::create([
             'title' => $data['title'],

@@ -194,7 +194,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    protected function getActivityMeta(User $user, Deal $deal): array
+    protected function getActivityMeta(
+        User $user, 
+        Deal $deal
+        ): array
     {
         return [
             'activity_permissions_meta' => [

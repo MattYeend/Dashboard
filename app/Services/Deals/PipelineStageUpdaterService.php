@@ -30,7 +30,11 @@ class PipelineStageUpdaterService
      * status_id is updated to match and closed_at is stamped with today's date.
      * Non-closing stages leave status_id/closed_at untouched.
      */
-    public function move(Deal $deal, int $stageId, int $actorId): Deal
+    public function move(
+        Deal $deal, 
+        int $stageId, 
+        int $actorId
+        ): Deal
     {
         $actor = User::findOrFail($actorId);
         $stage = PipelineStage::with('dealStatus')->findOrFail($stageId);
