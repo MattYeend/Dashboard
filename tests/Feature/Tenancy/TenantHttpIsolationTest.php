@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\ContractStatus;
 use App\Models\Course;
 use App\Models\Deal;
 use App\Models\DealStatus;
@@ -90,6 +91,7 @@ function tenantResourceMap(): array
         'purchase-order-statuses' => PurchaseOrderStatus::class,
         'expense-statuses' => ExpenseStatus::class,
         'expenses' => Expense::class,
+        'contract-statuses' => ContractStatus::class,
         'project-statuses' => ProjectStatus::class,
         'timesheet-statuses' => TimesheetStatus::class,
         'timesheets' => Timesheet::class,
