@@ -15,6 +15,7 @@ export * from './category';
 export * from './comment';
 export * from './company';
 export * from './contact';
+export * from './contract-status';
 export * from './course';
 export * from './deal';
 export * from './deal-status';
