@@ -9,6 +9,7 @@ use App\Http\Requests\Deals\StoreDealRequest;
 use App\Http\Requests\Deals\UpdateDealRequest;
 use App\Models\Deal;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ManagementService
@@ -68,7 +69,7 @@ class ManagementService
         int $id,
         User $actor
     ): Deal {
-        $deal = Deal::withTrashed()->findOrFail($id);
+        $deal = Deal::onlyTrashed()->findOrFail($id);
 
         return $this->restorer->restore($deal, $actor->id);
     }
@@ -81,71 +82,84 @@ class ManagementService
         int $id,
         User $actor
     ): void {
-        $deal = Deal::withTrashed()->findOrFail($id);
+        $deal = Deal::onlyTrashed()->findOrFail($id);
+
         $this->destructor->forceDelete($deal, $actor->id);
     }
 
     /**
      * Bulk restore deals.
+     *
+     * @param  array<int, int>  $ids
+     * @return array{restored: array<int, int>, skipped: array<int, int>}
      */
     public function bulkRestore(
         array $ids,
         User $actor,
         callable $authoriseCallback
     ): array {
-        $requestedIds = collect($ids)->unique()->values();
+        // All or nothing: a failed authorisation rolls the batch back.
+        return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
+            $requestedIds = collect($ids)->unique()->values();
 
-        $deals = Deal::onlyTrashed()
-            ->whereIn('id', $requestedIds)
-            ->get();
+            $deals = Deal::onlyTrashed()
+                ->whereIn('id', $requestedIds)
+                ->get();
 
-        $restored = [];
+            $restored = [];
 
-        foreach ($deals as $deal) {
-            /** @var Deal $deal */
-            $authoriseCallback($deal);
-            $this->restorer->restore($deal, $actor->id);
-            $restored[] = $deal->id;
-        }
+            foreach ($deals as $deal) {
+                /** @var Deal $deal */
+                $authoriseCallback($deal);
+                $this->restorer->restore($deal, $actor->id);
+                $restored[] = $deal->id;
+            }
 
-        return [
-            'restored' => $restored,
-            'skipped' => $requestedIds
-                ->diff($deals->pluck('id'))
-                ->values()
-                ->all(),
-        ];
+            return [
+                'restored' => $restored,
+                'skipped' => $requestedIds
+                    ->diff($deals->pluck('id'))
+                    ->values()
+                    ->all(),
+            ];
+        });
     }
 
     /**
      * Bulk soft delete deals.
+     *
+     * @param  array<int, int>  $ids
+     * @return array{deleted: array<int, int>, skipped: array<int, int>}
      */
     public function bulkDelete(
         array $ids,
         User $actor,
         callable $authoriseCallback
     ): array {
-        $requestedIds = collect($ids)->unique()->values();
+        // All or nothing: a failed authorisation rolls the batch back.
+        return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
+            $requestedIds = collect($ids)->unique()->values();
 
-        $deals = Deal::whereIn('id', $requestedIds)
-            ->get();
+            $deals = Deal::whereIn('id', $requestedIds)
+                ->get();
 
-        $deleted = [];
+            $deleted = [];
 
-        foreach ($deals as $deal) {
-            /** @var Deal $deal */
-            $authoriseCallback($deal);
-            $this->destructor->delete($deal, $actor->id);
-            $deleted[] = $deal->id;
-        }
+            foreach ($deals as $deal) {
+                /** @var Deal $deal */
+                $authoriseCallback($deal);
+                $this->destructor->delete($deal, $actor->id);
+                $deleted[] = $deal->id;
+            }
 
-        return [
-            'deleted' => $deleted,
-            'skipped' => $requestedIds
-                ->diff($deals->pluck('id'))
-                ->values()
-                ->all(),
-        ];
+            return [
+                'deleted' => $deleted,
+                'skipped' => $requestedIds
+                    ->diff($deals->pluck('id'))
+                    ->values()
+                    ->all(),
+            ];
+        });
     }
 
     /**
