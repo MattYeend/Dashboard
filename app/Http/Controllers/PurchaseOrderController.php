@@ -368,6 +368,25 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Import purchase orders from an uploaded CSV in one step.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportPurchaseOrderRequest.
+     */
+    public function import(ImportPurchaseOrderRequest $request): JsonResponse|RedirectResponse
+    {
+        $result = $this->management->import($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('purchase-orders.index')
+            ->with('import_result', $result);
+    }
+
+    /**
      * Export purchase orders matching the current filters as a CSV download.
      *
      * Authorises via the 'export' policy before proceeding.

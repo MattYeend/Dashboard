@@ -1645,6 +1645,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [PurchaseOrderController::class, 'restore'])->name('restore');
             Route::delete('/{id}/force', [PurchaseOrderController::class, 'forceDelete'])->name('force-delete');
 
+            Route::post('/import', [PurchaseOrderController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [PurchaseOrderController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
