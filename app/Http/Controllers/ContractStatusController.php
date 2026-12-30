@@ -96,12 +96,9 @@ class ContractStatusController extends Controller
     ): Response {
         $this->authorize('view', $contractStatus);
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $contractStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $contractStatus)],
+        $data = $this->query->getById(
+            $request->user(),
+            $contractStatus
         );
 
         return Inertia::render('ContractStatuses/Show', $data);
