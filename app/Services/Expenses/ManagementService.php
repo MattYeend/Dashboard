@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Expenses;
 
+use App\Http\Requests\Expenses\ImportExpenseRequest;
 use App\Http\Requests\Expenses\StoreExpenseRequest;
 use App\Http\Requests\Expenses\UpdateExpenseRequest;
 use App\Models\Expense;
@@ -104,6 +105,8 @@ class ManagementService
     /**
      * Bulk restore expenses.
      *
+     * All or nothing: a failed authorisation rolls the batch back.
+     *
      * @param  array<int, int>  $ids
      * @return array{restored: array<int, int>, skipped: array<int, int>}
      */
@@ -112,43 +115,34 @@ class ManagementService
         User $actor,
         callable $authoriseCallback
     ): array {
-        // All or nothing: a failed authorisation rolls the batch back.
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
-            $requestedIds = collect($ids)->unique()->values();
+            $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
-            $expensesById = Expense::onlyTrashed()
+            $expenses = Expense::onlyTrashed()
                 ->whereIn('id', $requestedIds)
-                ->get()
-                ->keyBy('id');
+                ->orderBy('id')
+                ->get();
 
             $restored = [];
-            $skipped = [];
 
-            foreach ($requestedIds as $id) {
-                $expense = $expensesById->get($id);
-
-                if ($expense === null) {
-                    $skipped[] = $id;
-
-                    continue;
-                }
-
+            foreach ($expenses as $expense) {
+                /** @var Expense $expense */
                 $authoriseCallback($expense);
-
                 $this->restorer->restore($expense, $actor->id);
-
                 $restored[] = $expense->id;
             }
 
             return [
                 'restored' => $restored,
-                'skipped' => $skipped,
+                'skipped' => $requestedIds->diff($restored)->values()->all(),
             ];
         });
     }
 
     /**
      * Bulk soft delete expenses.
+     *
+     * All or nothing: a failed authorisation rolls the batch back.
      *
      * @param  array<int, int>  $ids
      * @return array{deleted: array<int, int>, skipped: array<int, int>}
@@ -158,36 +152,41 @@ class ManagementService
         User $actor,
         callable $authoriseCallback
     ): array {
-        // All or nothing: a failed authorisation rolls the batch back.
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
-            $requestedIds = collect($ids)->unique()->values();
+            $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
-            $expensesById = Expense::whereIn('id', $requestedIds)->get()->keyBy('id');
+            $expenses = Expense::query()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get();
 
             $deleted = [];
-            $skipped = [];
 
-            foreach ($requestedIds as $id) {
-                $expense = $expensesById->get($id);
-
-                if ($expense === null) {
-                    $skipped[] = $id;
-
-                    continue;
-                }
-
+            foreach ($expenses as $expense) {
+                /** @var Expense $expense */
                 $authoriseCallback($expense);
-
                 $this->destructor->delete($expense, $actor->id);
-
                 $deleted[] = $expense->id;
             }
 
             return [
                 'deleted' => $deleted,
-                'skipped' => $skipped,
+                'skipped' => $requestedIds->diff($deleted)->values()->all(),
             ];
         });
+    }
+
+    /**
+     * Import expenses from an uploaded file.
+     *
+     * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
+     */
+    public function import(ImportExpenseRequest $request): array
+    {
+        return $this->importer->import(
+            $request->file('file'),
+            $request->user()->id
+        );
     }
 
     /**

@@ -1710,6 +1710,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [ExpenseController::class, 'restore'])->whereNumber('id')->name('restore');
             Route::delete('/{id}/force', [ExpenseController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
 
+            Route::post('/import', [ExpenseController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [ExpenseController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
