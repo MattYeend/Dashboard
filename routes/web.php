@@ -1771,6 +1771,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [ContractStatusController::class, 'restore'])->whereNumber('id')->name('restore');
             Route::delete('/{id}/force', [ContractStatusController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
 
+            Route::post('/import', [ContractStatusController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [ContractStatusController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');

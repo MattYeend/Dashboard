@@ -266,6 +266,25 @@ class ContractStatusController extends Controller
     }
 
     /**
+     * Import contract statuses from an uploaded CSV in one step.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportContractStatusRequest.
+     */
+    public function import(ImportContractStatusRequest $request): JsonResponse|RedirectResponse
+    {
+        $result = $this->management->import($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('contract-statuses.index')
+            ->with('import_result', $result);
+    }
+
+    /**
      * Export contract statuses matching the current filters as a CSV download.
      *
      * Authorises via the 'export' policy before proceeding.
