@@ -57,7 +57,7 @@ trait ImportsViaPreview
     abstract protected function validateRow(array $data): ?string;
 
     /**
-     * Persist a single validated row. Must not write its own audit log —
+     * Persist a single validated row. Must not write its own audit log.
      * the trait writes one summary entry for the whole batch.
      *
      * @param  array<string, mixed>  $data
@@ -174,6 +174,25 @@ trait ImportsViaPreview
         $this->cleanUp($token);
 
         return ['imported' => $imported, 'skipped' => $skipped];
+    }
+
+    /**
+     * Import a file in one step: store it, commit the valid rows and remove
+     * the upload, even when the commit fails.
+     *
+     * A class that defines its own import() takes precedence over this one.
+     *
+     * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
+     */
+    public function import(UploadedFile $file, int $actorId): array
+    {
+        $token = $this->storeUpload($file, $actorId);
+
+        try {
+            return $this->commit($token, $actorId);
+        } finally {
+            $this->cleanUp($token);
+        }
     }
 
     /**
