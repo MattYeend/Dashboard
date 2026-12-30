@@ -21,10 +21,9 @@ class FilterService
      * @return Builder<Course>
      */
     public function applySearch(
-        Builder $query, 
+        Builder $query,
         ?string $search
-        ): Builder
-    {
+    ): Builder {
         if ($search === null || trim($search) === '') {
             return $query;
         }
@@ -44,10 +43,9 @@ class FilterService
      * @return Builder<Course>
      */
     public function applyDifficultyFilter(
-        Builder $query, 
+        Builder $query,
         ?string $difficulty
-        ): Builder
-    {
+    ): Builder {
         if ($difficulty === null || ! in_array($difficulty, self::DIFFICULTIES, true)) {
             return $query;
         }
@@ -62,10 +60,9 @@ class FilterService
      * @return Builder<Course>
      */
     public function applyInstructorFilter(
-        Builder $query, 
+        Builder $query,
         ?int $instructorId
-        ): Builder
-    {
+    ): Builder {
         if ($instructorId === null) {
             return $query;
         }
@@ -80,10 +77,9 @@ class FilterService
      * @return Builder<Course>
      */
     public function applyPublishedFilter(
-        Builder $query, 
+        Builder $query,
         ?string $published
-        ): Builder
-    {
+    ): Builder {
         return match ($published) {
             'published' => $query->whereNotNull('published_at')->where('published_at', '<=', now()),
             'draft' => $query->where(function (Builder $q): void {
@@ -101,10 +97,9 @@ class FilterService
      * @return Builder<Course>
      */
     public function applyAll(
-        Builder $query, 
+        Builder $query,
         array $filters
-        ): Builder
-    {
+    ): Builder {
         $query = $this->applySearch($query, $filters['search'] ?? null);
         $query = $this->applyDifficultyFilter($query, $filters['difficulty'] ?? null);
         $query = $this->applyInstructorFilter(

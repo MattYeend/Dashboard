@@ -13,10 +13,9 @@ class CreatorService
      * @param  array{label: string, description?: string|null, metric_key: string, date_range: string}  $data
      */
     public function create(
-        User $user, 
+        User $user,
         array $data
-        ): CustomDashboardWidget
-    {
+    ): CustomDashboardWidget {
         $nextPosition = (int) $user->customDashboardWidgets()->max('position') + 1;
 
         return $user->customDashboardWidgets()->create([

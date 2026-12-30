@@ -36,10 +36,9 @@ class ManagementService
      * UpdateCustomDashboardWidgetRequest.
      */
     public function update(
-        UpdateCustomDashboardWidgetRequest $request, 
+        UpdateCustomDashboardWidgetRequest $request,
         CustomDashboardWidget $widget
-        ): CustomDashboardWidget
-    {
+    ): CustomDashboardWidget {
         return $this->updater->update($widget, $request->validated());
     }
 

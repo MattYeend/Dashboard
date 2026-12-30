@@ -73,10 +73,9 @@ class PolicyAuthorisationService
      * Determine whether the user can view the course.
      */
     public function canView(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->isBlocked($actor, $target)) {
             return false;
         }
@@ -89,10 +88,9 @@ class PolicyAuthorisationService
      * Determine whether the user can update the course.
      */
     public function canUpdate(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->isBlocked($actor, $target)) {
             return false;
         }
@@ -105,10 +103,9 @@ class PolicyAuthorisationService
      * Determine whether the user can delete the course.
      */
     public function canDelete(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->isBlocked($actor, $target)) {
             return false;
         }
@@ -121,10 +118,9 @@ class PolicyAuthorisationService
      * Determine whether the user can restore the course.
      */
     public function canRestore(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->isBlocked($actor, $target)) {
             return false;
         }
@@ -137,10 +133,9 @@ class PolicyAuthorisationService
      * Determine whether the user can permanently delete the course.
      */
     public function canForceDelete(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->isBlocked($actor, $target)) {
             return false;
         }
@@ -173,10 +168,9 @@ class PolicyAuthorisationService
      * organisation boundary or role rank.
      */
     private function isBlocked(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         return ! $this->belongsToCurrentOrganisation($target)
             || $this->targetOutranksActor($actor, $target);
     }
@@ -187,10 +181,9 @@ class PolicyAuthorisationService
      * Prevents admins from managing courses created by super admins.
      */
     private function targetOutranksActor(
-        User $actor, 
+        User $actor,
         Course $target
-        ): bool
-    {
+    ): bool {
         if ($this->roleChecker->isSuperAdmin($actor)) {
             return false;
         }

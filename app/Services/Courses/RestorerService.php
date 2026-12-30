@@ -59,10 +59,9 @@ class RestorerService
      * @throws \Exception
      */
     public function restoreMultiple(
-        array $courseIds, 
+        array $courseIds,
         int $restoredBy
-        ): int
-    {
+    ): int {
         $count = 0;
 
         DB::transaction(function () use ($courseIds, $restoredBy, &$count) {

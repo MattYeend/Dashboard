@@ -33,8 +33,7 @@ class CreatorService
     public function create(
         array $data,
         int $createdBy
-        ): Course
-    {
+    ): Course {
         $actor = User::findOrFail($createdBy);
 
         return $this->createResource->handle(

@@ -45,10 +45,9 @@ class DataPreparationService
      * @return array<string, mixed>
      */
     public function prepareForUpdate(
-        Course $course, 
+        Course $course,
         array $data
-        ): array
-    {
+    ): array {
         $allowed = [
             'title',
             'summary',

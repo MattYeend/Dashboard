@@ -14,10 +14,9 @@ class UpdaterService
      * @param  array<string, mixed>  $data
      */
     public function update(
-        CustomDashboardWidget $widget, 
+        CustomDashboardWidget $widget,
         array $data
-        ): CustomDashboardWidget
-    {
+    ): CustomDashboardWidget {
         $widget->update($data);
 
         return $widget->fresh();
