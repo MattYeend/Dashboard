@@ -67,7 +67,7 @@
         "@tiptap/vue-3": "^3.35.3",
         "@vueuse/core": "^15.1.0",
         "axios": "^1.22.0",
-        "chart.js": "^4.6.2",
+        "chart.js": "^4.6.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "dompurify": "^3.5.0",
