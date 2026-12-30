@@ -20,7 +20,10 @@ class FilterService
      * @param  Builder<Course>  $query
      * @return Builder<Course>
      */
-    public function applySearch(Builder $query, ?string $search): Builder
+    public function applySearch(
+        Builder $query, 
+        ?string $search
+        ): Builder
     {
         if ($search === null || trim($search) === '') {
             return $query;
@@ -40,7 +43,10 @@ class FilterService
      * @param  Builder<Course>  $query
      * @return Builder<Course>
      */
-    public function applyDifficultyFilter(Builder $query, ?string $difficulty): Builder
+    public function applyDifficultyFilter(
+        Builder $query, 
+        ?string $difficulty
+        ): Builder
     {
         if ($difficulty === null || ! in_array($difficulty, self::DIFFICULTIES, true)) {
             return $query;
@@ -55,7 +61,10 @@ class FilterService
      * @param  Builder<Course>  $query
      * @return Builder<Course>
      */
-    public function applyInstructorFilter(Builder $query, ?int $instructorId): Builder
+    public function applyInstructorFilter(
+        Builder $query, 
+        ?int $instructorId
+        ): Builder
     {
         if ($instructorId === null) {
             return $query;
@@ -70,7 +79,10 @@ class FilterService
      * @param  Builder<Course>  $query
      * @return Builder<Course>
      */
-    public function applyPublishedFilter(Builder $query, ?string $published): Builder
+    public function applyPublishedFilter(
+        Builder $query, 
+        ?string $published
+        ): Builder
     {
         return match ($published) {
             'published' => $query->whereNotNull('published_at')->where('published_at', '<=', now()),
@@ -88,7 +100,10 @@ class FilterService
      * @param  array<string, mixed>  $filters
      * @return Builder<Course>
      */
-    public function applyAll(Builder $query, array $filters): Builder
+    public function applyAll(
+        Builder $query, 
+        array $filters
+        ): Builder
     {
         $query = $this->applySearch($query, $filters['search'] ?? null);
         $query = $this->applyDifficultyFilter($query, $filters['difficulty'] ?? null);

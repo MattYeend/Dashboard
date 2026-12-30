@@ -32,7 +32,10 @@ class QueryService
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    public function getPaginated(User $user, array $filters = []): array
+    public function getPaginated(
+        User $user, 
+        array $filters = []
+        ): array
     {
         $query = $this->buildQuery($filters);
         $paginated = $this->paginate(
@@ -52,7 +55,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    public function getById(User $user, Course $course): array
+    public function getById(
+        User $user, 
+        Course $course
+        ): array
     {
         $course->loadMissing([
             'instructor',
@@ -163,7 +169,10 @@ class QueryService
      *
      * @return array<string, mixed>
      */
-    protected function paginate(Builder $query, int $perPage): array
+    protected function paginate(
+        Builder $query, 
+        int $perPage
+        ): array
     {
         $paginator = $query->paginate($perPage)->withQueryString();
 
@@ -223,7 +232,10 @@ class QueryService
      *
      * @param  array<string, mixed>  $filters
      */
-    private function applySorting(Builder $query, array $filters): Builder
+    private function applySorting(
+        Builder $query, 
+        array $filters
+        ): Builder
     {
         $query = $this->trashFilterService->applyFilter(
             $query,

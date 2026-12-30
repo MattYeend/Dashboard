@@ -30,7 +30,10 @@ class CreatorService
      *
      * @throws ModelNotFoundException
      */
-    public function create(array $data, int $createdBy): Course
+    public function create(
+        array $data,
+        int $createdBy
+        ): Course
     {
         $actor = User::findOrFail($createdBy);
 
