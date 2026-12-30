@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Suppliers;
 
+use App\Http\Requests\Suppliers\ImportSupplierRequest;
 use App\Http\Requests\Suppliers\StoreSupplierRequest;
 use App\Http\Requests\Suppliers\UpdateSupplierRequest;
 use App\Models\Supplier;
@@ -129,6 +130,19 @@ class ManagementService
                 'skipped' => $requestedIds->diff($suppliers->modelKeys())->values()->all(),
             ];
         });
+    }
+
+    /**
+     * Import suppliers from an uploaded file.
+     *
+     * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
+     */
+    public function import(ImportSupplierRequest $request): array
+    {
+        return $this->importer->import(
+            $request->file('file'),
+            $request->user()->id
+        );
     }
 
     /**

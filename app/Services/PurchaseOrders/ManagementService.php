@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\PurchaseOrders;
 
+use App\Http\Requests\PurchaseOrders\ImportPurchaseOrderRequest;
 use App\Http\Requests\PurchaseOrders\StorePurchaseOrderRequest;
 use App\Http\Requests\PurchaseOrders\UpdatePurchaseOrderRequest;
 use App\Models\PurchaseOrder;
@@ -155,6 +156,19 @@ class ManagementService
                 'skipped' => $requestedIds->diff($purchaseOrders->modelKeys())->values()->all(),
             ];
         });
+    }
+
+    /**
+     * Import purchase orders from an uploaded file.
+     *
+     * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
+     */
+    public function import(ImportPurchaseOrderRequest $request): array
+    {
+        return $this->importer->import(
+            $request->file('file'),
+            $request->user()->id
+        );
     }
 
     /**

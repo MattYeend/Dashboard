@@ -60,8 +60,11 @@ class ImporterService
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $context
      */
-    protected function persistRow(array $data, int $actorId, array $context = []): void
-    {
+    protected function persistRow(
+        array $data,
+        int $actorId,
+        array $context = []
+    ): void {
         $this->createCourse($data, User::findOrFail($actorId));
     }
 
@@ -159,8 +162,10 @@ class ImporterService
      *
      * @param  array<string, mixed>  $data
      */
-    protected function validateRow(array $data, ?int $organisationId = null): ?string
-    {
+    protected function validateRow(
+        array $data,
+        ?int $organisationId = null
+    ): ?string {
         foreach (self::REQUIRED_COLUMNS as $column) {
             if (trim((string) ($data[$column] ?? '')) === '') {
                 return "Missing value for '{$column}'";
@@ -219,8 +224,10 @@ class ImporterService
      *
      * @param  array<string, mixed>  $data
      */
-    private function createCourse(array $data, User $actor): Course
-    {
+    private function createCourse(
+        array $data,
+        User $actor
+    ): Course {
         $payload = $this->dataPreparation->prepareForCreation([
             'title' => trim($data['title']),
             'summary' => $this->nullableString($data['summary'] ?? null),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\ContractStatuses;
 
+use App\Http\Requests\ContractStatuses\ImportContractStatusRequest;
 use App\Http\Requests\ContractStatuses\StoreContractStatusRequest;
 use App\Http\Requests\ContractStatuses\UpdateContractStatusRequest;
 use App\Models\ContractStatus;
@@ -87,6 +88,8 @@ class ManagementService
     /**
      * Bulk restore contract statuses.
      *
+     * All or nothing: a failed authorisation rolls the batch back.
+     *
      * @param  array<int, int>  $ids
      * @return array{restored: array<int, int>, skipped: array<int, int>}
      */
@@ -95,37 +98,26 @@ class ManagementService
         User $actor,
         callable $authoriseCallback
     ): array {
-        // All or nothing: a failed authorisation rolls the batch back.
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
-            $requestedIds = collect($ids)->unique()->values();
+            $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
-            $contractStatusesById = ContractStatus::onlyTrashed()
+            $contractStatuses = ContractStatus::onlyTrashed()
                 ->whereIn('id', $requestedIds)
-                ->get()
-                ->keyBy('id');
+                ->orderBy('id')
+                ->get();
 
             $restored = [];
-            $skipped = [];
 
-            foreach ($requestedIds as $id) {
-                $contractStatus = $contractStatusesById->get($id);
-
-                if ($contractStatus === null) {
-                    $skipped[] = $id;
-
-                    continue;
-                }
-
+            foreach ($contractStatuses as $contractStatus) {
+                /** @var ContractStatus $contractStatus */
                 $authoriseCallback($contractStatus);
-
                 $this->restorer->restore($contractStatus, $actor->id);
-
                 $restored[] = $contractStatus->id;
             }
 
             return [
                 'restored' => $restored,
-                'skipped' => $skipped,
+                'skipped' => $requestedIds->diff($restored)->values()->all(),
             ];
         });
     }
@@ -133,6 +125,8 @@ class ManagementService
     /**
      * Bulk soft delete contract statuses. Missing and system statuses are
      * skipped, so one protected row cannot leave the batch half finished.
+     *
+     * All or nothing: a failed authorisation rolls the batch back.
      *
      * @param  array<int, int>  $ids
      * @return array{deleted: array<int, int>, skipped: array<int, int>}
@@ -142,36 +136,42 @@ class ManagementService
         User $actor,
         callable $authoriseCallback
     ): array {
-        // All or nothing: a failed authorisation rolls the batch back.
         return DB::transaction(function () use ($ids, $actor, $authoriseCallback): array {
-            $requestedIds = collect($ids)->unique()->values();
+            $requestedIds = collect($ids)->map(fn ($id): int => (int) $id)->unique()->values();
 
-            $contractStatusesById = ContractStatus::whereIn('id', $requestedIds)->get()->keyBy('id');
+            $contractStatuses = ContractStatus::query()
+                ->whereIn('id', $requestedIds)
+                ->orderBy('id')
+                ->get()
+                ->reject(fn (ContractStatus $contractStatus): bool => $contractStatus->isSystem());
 
             $deleted = [];
-            $skipped = [];
 
-            foreach ($requestedIds as $id) {
-                $contractStatus = $contractStatusesById->get($id);
-
-                if ($contractStatus === null || $contractStatus->isSystem()) {
-                    $skipped[] = $id;
-
-                    continue;
-                }
-
+            foreach ($contractStatuses as $contractStatus) {
+                /** @var ContractStatus $contractStatus */
                 $authoriseCallback($contractStatus);
-
                 $this->destructor->delete($contractStatus, $actor->id);
-
                 $deleted[] = $contractStatus->id;
             }
 
             return [
                 'deleted' => $deleted,
-                'skipped' => $skipped,
+                'skipped' => $requestedIds->diff($deleted)->values()->all(),
             ];
         });
+    }
+
+    /**
+     * Import contract statuses from an uploaded file.
+     *
+     * @return array{imported: int, skipped: array<int, array{row: int, reason: string}>}
+     */
+    public function import(ImportContractStatusRequest $request): array
+    {
+        return $this->importer->import(
+            $request->file('file'),
+            $request->user()->id
+        );
     }
 
     /**

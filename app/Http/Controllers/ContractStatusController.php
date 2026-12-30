@@ -96,12 +96,9 @@ class ContractStatusController extends Controller
     ): Response {
         $this->authorize('view', $contractStatus);
 
-        $data = array_merge(
-            $this->query->getById(
-                $request->user(),
-                $contractStatus
-            ),
-            ['canEdit' => $request->user()->can('update', $contractStatus)],
+        $data = $this->query->getById(
+            $request->user(),
+            $contractStatus
         );
 
         return Inertia::render('ContractStatuses/Show', $data);
@@ -266,6 +263,25 @@ class ContractStatusController extends Controller
         return redirect()
             ->route('contract-statuses.index')
             ->with('success', count($result['restored']).' contract statuses restored.');
+    }
+
+    /**
+     * Import contract statuses from an uploaded CSV in one step.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportContractStatusRequest.
+     */
+    public function import(ImportContractStatusRequest $request): JsonResponse|RedirectResponse
+    {
+        $result = $this->management->import($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('contract-statuses.index')
+            ->with('import_result', $result);
     }
 
     /**

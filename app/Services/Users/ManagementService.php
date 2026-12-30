@@ -96,6 +96,7 @@ class ManagementService
 
         $users = User::onlyTrashed()
             ->whereIn('id', $requestedIds)
+            ->orderBy('id')
             ->get();
 
         $restored = [];
@@ -126,7 +127,9 @@ class ManagementService
     ): array {
         $requestedIds = collect($ids)->unique()->values();
 
-        $users = User::whereIn('id', $requestedIds)->get();
+        $users = User::whereIn('id', $requestedIds)
+            ->orderBy('id')
+            ->get();
 
         $deleted = [];
 

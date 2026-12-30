@@ -274,6 +274,25 @@ class ExpenseController extends Controller
     }
 
     /**
+     * Import expenses from an uploaded CSV in one step.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportExpenseRequest.
+     */
+    public function import(ImportExpenseRequest $request): JsonResponse|RedirectResponse
+    {
+        $result = $this->management->import($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('expenses.index')
+            ->with('import_result', $result);
+    }
+
+    /**
      * Export expenses matching the current filters as a CSV download.
      *
      * Authorises via the 'export' policy before proceeding.

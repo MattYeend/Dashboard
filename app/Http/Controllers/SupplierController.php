@@ -360,6 +360,25 @@ class SupplierController extends Controller
     }
 
     /**
+     * Import suppliers from an uploaded CSV in one step.
+     *
+     * Validation and authorisation are handled upstream by
+     * ImportSupplierRequest.
+     */
+    public function import(ImportSupplierRequest $request): JsonResponse|RedirectResponse
+    {
+        $result = $this->management->import($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()
+            ->route('suppliers.index')
+            ->with('import_result', $result);
+    }
+
+    /**
      * Export suppliers matching the current filters as a CSV download.
      *
      * Authorises via the 'export' policy before proceeding.

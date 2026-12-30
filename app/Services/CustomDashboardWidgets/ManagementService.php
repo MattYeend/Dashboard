@@ -35,8 +35,10 @@ class ManagementService
      * Ownership and validation are both handled upstream by
      * UpdateCustomDashboardWidgetRequest.
      */
-    public function update(UpdateCustomDashboardWidgetRequest $request, CustomDashboardWidget $widget): CustomDashboardWidget
-    {
+    public function update(
+        UpdateCustomDashboardWidgetRequest $request,
+        CustomDashboardWidget $widget
+    ): CustomDashboardWidget {
         return $this->updater->update($widget, $request->validated());
     }
 

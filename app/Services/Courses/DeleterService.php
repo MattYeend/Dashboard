@@ -26,8 +26,11 @@ class DeleterService
      *
      * @throws \Exception
      */
-    public function delete(Course $course, int $deletedBy, ?User $actor = null): bool
-    {
+    public function delete(
+        Course $course,
+        int $deletedBy,
+        ?User $actor = null
+    ): bool {
         $actor ??= User::findOrFail($deletedBy);
 
         return $this->deleteResource->handle(
@@ -51,8 +54,10 @@ class DeleterService
      *
      * @throws \Exception
      */
-    public function forceDelete(Course $course, int $deletedBy): bool
-    {
+    public function forceDelete(
+        Course $course,
+        int $deletedBy
+    ): bool {
         $actor = User::findOrFail($deletedBy);
 
         return $this->deleteResource->forceHandle(
@@ -74,8 +79,10 @@ class DeleterService
      *
      * @throws \Exception
      */
-    public function deleteMultiple(array $courseIds, int $deletedBy): int
-    {
+    public function deleteMultiple(
+        array $courseIds,
+        int $deletedBy
+    ): int {
         $count = 0;
 
         DB::transaction(function () use ($courseIds, $deletedBy, &$count) {

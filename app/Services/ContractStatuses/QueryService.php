@@ -66,7 +66,11 @@ class QueryService
         $contractStatus->loadMissing(self::RELATIONS);
 
         return array_merge(
-            ['contractStatus' => $this->formatterService->format($contractStatus)],
+            [
+                'contractStatus' => $this->formatterService->format($contractStatus),
+                'canEdit' => $user->can('update', $contractStatus),
+                'canDelete' => $user->can('delete', $contractStatus),
+            ],
             $this->getFormData(),
             $this->getPermissions($user),
             $this->baseData(),

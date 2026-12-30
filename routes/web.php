@@ -1153,6 +1153,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [SupplierController::class, 'restore'])->whereNumber('id')->name('restore');
             Route::delete('/{id}/force', [SupplierController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
 
+            Route::post('/import', [SupplierController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [SupplierController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
@@ -1645,6 +1648,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [PurchaseOrderController::class, 'restore'])->name('restore');
             Route::delete('/{id}/force', [PurchaseOrderController::class, 'forceDelete'])->name('force-delete');
 
+            Route::post('/import', [PurchaseOrderController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [PurchaseOrderController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
@@ -1710,6 +1716,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [ExpenseController::class, 'restore'])->whereNumber('id')->name('restore');
             Route::delete('/{id}/force', [ExpenseController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
 
+            Route::post('/import', [ExpenseController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [ExpenseController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
@@ -1771,6 +1780,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{id}/restore', [ContractStatusController::class, 'restore'])->whereNumber('id')->name('restore');
             Route::delete('/{id}/force', [ContractStatusController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
 
+            Route::post('/import', [ContractStatusController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
             Route::post('/import/preview', [ContractStatusController::class, 'importPreview'])
                 ->middleware('throttle:10,1')
                 ->name('import.preview');
