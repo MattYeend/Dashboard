@@ -5158,16 +5158,16 @@
         },
         {
             "name": "spatie/laravel-permission",
-            "version": "8.6.5",
+            "version": "8.6.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-permission.git",
-                "reference": "53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6"
+                "reference": "c24eb9b4eec33bfbf8e6e8ca9eac07dd8148644a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6",
-                "reference": "53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6",
+                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/c24eb9b4eec33bfbf8e6e8ca9eac07dd8148644a",
+                "reference": "c24eb9b4eec33bfbf8e6e8ca9eac07dd8148644a",
                 "shasum": ""
             },
             "require": {
@@ -5234,7 +5234,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-permission/issues",
-                "source": "https://github.com/spatie/laravel-permission/tree/8.6.5"
+                "source": "https://github.com/spatie/laravel-permission/tree/8.6.7"
             },
             "funding": [
                 {
@@ -5242,7 +5242,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T14:59:50+00:00"
+            "time": "2026-12-24T11:45:47+00:00"
         },
         {
             "name": "spatie/laravel-signal-aware-command",
