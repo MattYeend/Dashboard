@@ -3016,7 +3016,7 @@ class RolePermissionSeeder extends Seeder
             'export contract statuses',
             'assign contract statuses',
             'change contract statuses',
-            'view contact',
+            'view contract',
             'view any contract',
             'create contract',
             'edit contract',
@@ -3292,7 +3292,7 @@ class RolePermissionSeeder extends Seeder
             'view pipeline statuses',
             'view deal statuses',
             'view contract statuses',
-            'view contracts',
+            'view contract',
             'create contract',
             'edit contract',
         ];
