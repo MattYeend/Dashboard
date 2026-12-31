@@ -74,8 +74,8 @@ class ImporterService
     /**
      * Persist a single validated row as a new Contract.
      *
-     * @param array<string, mixed> $data
-     * @param array<string, mixed> $context
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $context
      */
     protected function persistRow(
         array $data,
@@ -210,7 +210,7 @@ class ImporterService
     /**
      * Validate a single row, returning an error string or null if valid.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     protected function validateRow(array $data): ?string
     {
@@ -247,7 +247,7 @@ class ImporterService
     /**
      * Read and normalise the CSV header row, skipping any UTF-8 BOM.
      *
-     * @param resource $handle
+     * @param  resource  $handle
      * @return array<int, string>
      */
     private function readHeader($handle): array
@@ -269,7 +269,7 @@ class ImporterService
     /**
      * Trim the allowed columns and convert empty strings to null.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function attributesFromRow(array $data): array
@@ -277,8 +277,7 @@ class ImporterService
         $attributes = [];
 
         foreach (
-            [...self::REQUIRED_COLUMNS, ...self::OPTIONAL_COLUMNS]
-            as $column
+            [...self::REQUIRED_COLUMNS, ...self::OPTIONAL_COLUMNS] as $column
         ) {
             $value = trim((string) ($data[$column] ?? ''));
 
