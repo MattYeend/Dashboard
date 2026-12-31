@@ -18,6 +18,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractStatusController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CustomDashboardWidgetController;
@@ -1800,6 +1801,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{contractStatus}/edit', [ContractStatusController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{contractStatus}', [ContractStatusController::class, 'update'])->name('update');
             Route::delete('/{contractStatus}', [ContractStatusController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('contracts')->name('contracts.')->group(function () {
+            Route::post('/bulk/delete', [ContractController::class, 'bulkDelete'])->name('bulk.delete');
+            Route::post('/bulk/restore', [ContractController::class, 'bulkRestore'])->name('bulk.restore');
+            Route::post('/{id}/restore', [ContractController::class, 'restore'])->whereNumber('id')->name('restore');
+            Route::delete('/{id}/force', [ContractController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+
+            Route::post('/import', [ContractController::class, 'import'])
+                ->middleware('throttle:10,1')
+                ->name('import');
+            Route::post('/import/preview', [ContractController::class, 'importPreview'])
+                ->middleware('throttle:10,1')
+                ->name('import.preview');
+            Route::post('/import/commit', [ContractController::class, 'importCommit'])
+                ->middleware('throttle:10,1')
+                ->name('import.commit');
+            Route::get('/export', [ContractController::class, 'export'])
+                ->middleware('throttle:10,1')
+                ->name('export');
+            Route::get('/contractable-options/{type}', [ContractController::class, 'contractableOptions'])
+                ->middleware('throttle:60,1')
+                ->name('contractable-options');
+
+            Route::get('/', [ContractController::class, 'index'])->name('index');
+            Route::get('/create', [ContractController::class, 'create'])->name('create');
+            Route::post('/', [ContractController::class, 'store'])->name('store');
+            Route::get('/{contract}', [ContractController::class, 'show'])->name('show');
+            Route::get('/{contract}/edit', [ContractController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{contract}', [ContractController::class, 'update'])->name('update');
+            Route::delete('/{contract}', [ContractController::class, 'destroy'])->name('destroy');
         });
     });
 });
