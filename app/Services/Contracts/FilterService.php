@@ -29,17 +29,16 @@ class FilterService
         Builder $query,
         ?string $search
     ): Builder {
-        if ($search === null || $search === '') {
+        if ($search === null) {
             return $query;
         }
 
         $search = $this->escapeLikeValue($search);
-        $pattern = "%{$search}%";
 
-        return $query->where(function (Builder $q) use ($pattern): void {
-            $q->whereRaw('contract_number ILIKE ?', [$pattern])
-                ->orWhereRaw('title ILIKE ?', [$pattern])
-                ->orWhereRaw('description ILIKE ?', [$pattern]);
+        return $query->where(function (Builder $q) use ($search): void {
+            $q->where('contract_number', 'like', "%{$search}%")
+                ->orWhere('title', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%");
         });
     }
 
