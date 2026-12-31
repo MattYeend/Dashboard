@@ -82,20 +82,22 @@ describe('index', function () {
             ->assertStatus(403);
     });
 
-    test('index can be searched by contract title', function () {
+    test('index can be searched by contract title in any letter case', function (string $search) {
         $superAdmin = $this->superAdminUser();
         $supplier = Supplier::factory()->create();
 
         Contract::factory()->forModel($supplier)->create([
             'title' => 'Printer lease',
+            'description' => null,
         ]);
 
         Contract::factory()->create([
             'title' => 'Support retainer',
+            'description' => null,
         ]);
 
         $this->actingAs($superAdmin)
-            ->get('/contracts?search=printer')
+            ->get("/contracts?search={$search}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Contracts/Index', false)
@@ -106,7 +108,7 @@ describe('index', function () {
                     $supplier->name
                 )
             );
-    });
+    })->with(['printer', 'Printer', 'PRINTER']);
 
     test('index can be filtered by party type', function () {
         $supplier = Supplier::factory()->create();

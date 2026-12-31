@@ -36,9 +36,9 @@ class FilterService
         $search = $this->escapeLikeValue($search);
 
         return $query->where(function (Builder $q) use ($search): void {
-            $q->where('contract_number', 'like', "%{$search}%")
-                ->orWhere('title', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%");
+            $q->whereLike('contract_number', "%{$search}%")
+                ->orWhereLike('title', "%{$search}%")
+                ->orWhereLike('description', "%{$search}%");
         });
     }
 
