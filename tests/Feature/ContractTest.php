@@ -82,23 +82,48 @@ describe('index', function () {
             ->assertStatus(403);
     });
 
-    test('index can be searched and filtered by party type', function () {
+    test('index can be searched by contract title', function () {
         $supplier = Supplier::factory()->create();
 
-        Contract::factory()->forModel($supplier)->create(['title' => 'Printer lease']);
-        Contract::factory()->create(['title' => 'Support retainer']);
+        Contract::factory()->forModel($supplier)->create([
+            'title' => 'Printer lease',
+        ]);
 
-        $this->actingAs($this->superAdminUser());
+        Contract::factory()->create([
+            'title' => 'Support retainer',
+        ]);
 
-        foreach (['search=printer', 'contractable_type=supplier'] as $query) {
-            $this->get("/contracts?{$query}")
-                ->assertStatus(200)
-                ->assertInertia(fn (Assert $page) => $page
-                    ->has('contracts.data', 1)
-                    ->where('contracts.data.0.title', 'Printer lease')
-                    ->where('contracts.data.0.contractable_name', $supplier->name)
-                );
-        }
+        $this->actingAs($this->superAdminUser())
+            ->get('/contracts?search=printer')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Contracts/Index', false)
+                ->has('contracts.data', 1)
+                ->where('contracts.data.0.title', 'Printer lease')
+                ->where('contracts.data.0.contractable_name', $supplier->name)
+            );
+    });
+
+    test('index can be filtered by party type', function () {
+        $supplier = Supplier::factory()->create();
+
+        Contract::factory()->forModel($supplier)->create([
+            'title' => 'Printer lease',
+        ]);
+
+        Contract::factory()->create([
+            'title' => 'Support retainer',
+        ]);
+
+        $this->actingAs($this->superAdminUser())
+            ->get('/contracts?contractable_type=supplier')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Contracts/Index', false)
+                ->has('contracts.data', 1)
+                ->where('contracts.data.0.title', 'Printer lease')
+                ->where('contracts.data.0.contractable_name', $supplier->name)
+            );
     });
 
     test('search treats percent literally', function () {
