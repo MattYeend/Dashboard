@@ -20,7 +20,7 @@ class FilterService
     ) {}
 
     /**
-     * Apply the search filter to the query.
+     * Apply a search filter to the query.
      *
      * @param  Builder<Contract>  $query
      * @return Builder<Contract>
@@ -29,7 +29,7 @@ class FilterService
         Builder $query,
         ?string $search
     ): Builder {
-        if ($search === null || $search === '') {
+        if ($search === null) {
             return $query;
         }
 
