@@ -75,6 +75,7 @@ use Illuminate\Support\Facades\DB;
     'currency',
     'billing_frequency',
     'signed_at',
+    'status_id',
     'meta',
     'created_by',
     'created_at',
