@@ -6,8 +6,10 @@ namespace App\Services\Attachments;
 
 use App\Http\Requests\Attachments\StoreAttachmentRequest;
 use App\Models\Attachment;
+use App\Models\Contract;
 use App\Models\Expense;
 use App\Models\User;
+use App\Services\Contracts\ActiveCheckerService as ContractActiveCheckerService;
 use App\Services\Expenses\ActiveCheckerService as ExpenseActiveCheckerService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,7 @@ class ManagementService
         protected readonly RestorerService $restorer,
         protected readonly AttachableTypeRegistryService $registry,
         protected readonly ExpenseActiveCheckerService $expenseChecker,
+        protected readonly ContractActiveCheckerService $contractChecker,
     ) {}
 
     /**
@@ -47,6 +50,7 @@ class ManagementService
     {
         DB::transaction(function () use ($attachment, $actor): void {
             $this->assertReceiptRemovable($attachment);
+            $this->assertContractFileRemovable($attachment);
 
             $this->destructor->delete($attachment, $actor->id);
         });
@@ -92,6 +96,29 @@ class ManagementService
 
         if ($expense !== null && ! $this->expenseChecker->isEditable($expense)) {
             throw new AuthorizationException('Receipts cannot be removed from this expense.');
+        }
+    }
+
+    /**
+     * Signed copies are evidence once a contract has ended. Enforced here
+     * because super admins bypass the policy. The contract row is locked so
+     * that its status cannot change while the file is being removed.
+     *
+     * @throws AuthorizationException
+     */
+    private function assertContractFileRemovable(Attachment $attachment): void
+    {
+        if ($attachment->attachable_type !== Contract::class) {
+            return;
+        }
+
+        $contract = Contract::query()
+            ->whereKey($attachment->attachable_id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($contract !== null && ! $this->contractChecker->isEditable($contract)) {
+            throw new AuthorizationException('Files cannot be removed from this contract.');
         }
     }
 }

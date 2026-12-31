@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Requests\Attachments;
 
 use App\Models\Attachment;
+use App\Models\Contract;
 use App\Models\Expense;
 use App\Models\Organisation;
 use App\Services\Attachments\AttachableTypeRegistryService;
+use App\Services\Contracts\ActiveCheckerService as ContractActiveCheckerService;
 use App\Services\Expenses\ActiveCheckerService as ExpenseActiveCheckerService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -126,6 +128,16 @@ class StoreAttachmentRequest extends FormRequest
                     && (! $this->user()->can('update', $attachable)
                         || ! app(ExpenseActiveCheckerService::class)->isEditable($attachable))) {
                     $validator->errors()->add('file', 'Receipts cannot be added to this expense.');
+
+                    return;
+                }
+
+                // Signed copies may only be added by someone who can edit the
+                // contract, while it is still a draft or active.
+                if ($attachable instanceof Contract
+                    && (! $this->user()->can('update', $attachable)
+                        || ! app(ContractActiveCheckerService::class)->isEditable($attachable))) {
+                    $validator->errors()->add('file', 'Files cannot be added to this contract.');
 
                     return;
                 }

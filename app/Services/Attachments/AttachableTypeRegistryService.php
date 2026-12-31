@@ -6,6 +6,7 @@ namespace App\Services\Attachments;
 
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\Contract;
 use App\Models\Deal;
 use App\Models\Expense;
 use App\Models\Order;
@@ -33,6 +34,11 @@ class AttachableTypeRegistryService
                 'label' => 'Contact',
                 'model' => Contact::class,
                 'label_field' => 'title',
+            ],
+            'contract' => [
+                'label' => 'Contract',
+                'model' => Contract::class,
+                'label_field' => 'contract_number',
             ],
             'deal' => [
                 'label' => 'Deal',
