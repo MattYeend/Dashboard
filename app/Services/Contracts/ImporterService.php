@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Contracts;
 
+use App\Models\Contract;
 use App\Models\Log;
 use App\Models\User;
 use App\Services\AuditLogService;
@@ -50,7 +51,7 @@ class ImporterService
      * Inject the required services into the importer service.
      */
     public function __construct(
-        protected readonly CreatorService $creator,
+        protected readonly DataPreparationService $dataPreparation,
         protected readonly ContractableTypeRegistryService $registry,
         protected readonly AuditLogService $auditLogService,
     ) {}
@@ -82,7 +83,7 @@ class ImporterService
         int $actorId,
         array $context = []
     ): void {
-        $this->creator->persist(
+        $this->createContract(
             $this->attributesFromRow($data),
             $actorId,
         );
@@ -105,12 +106,10 @@ class ImporterService
         if ($handle === false) {
             return [
                 'imported' => 0,
-                'skipped' => [
-                    [
-                        'row' => 0,
-                        'reason' => 'The file could not be read.',
-                    ],
-                ],
+                'skipped' => [[
+                    'row' => 0,
+                    'reason' => 'The file could not be read.',
+                ]],
             ];
         }
 
@@ -123,20 +122,17 @@ class ImporterService
 
             return [
                 'imported' => 0,
-                'skipped' => [
-                    [
-                        'row' => 0,
-                        'reason' => 'Missing required column(s): '
-                            .implode(', ', $missing),
-                    ],
-                ],
+                'skipped' => [[
+                    'row' => 0,
+                    'reason' => 'Missing required column(s): '
+                        .implode(', ', $missing),
+                ]],
             ];
         }
 
         $imported = 0;
         $skipped = [];
         $rowNumber = 1;
-
         $actor = User::findOrFail($actorId);
 
         try {
@@ -178,7 +174,7 @@ class ImporterService
                         continue;
                     }
 
-                    $contract = $this->creator->persist(
+                    $contract = $this->createContract(
                         $this->attributesFromRow($data),
                         $actorId,
                     );
@@ -205,6 +201,25 @@ class ImporterService
             'imported' => $imported,
             'skipped' => $skipped,
         ];
+    }
+
+    /**
+     * Create a contract using prepared attributes.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function createContract(
+        array $data,
+        int $actorId
+    ): Contract {
+        $contract = new Contract;
+
+        $contract->forceFill([
+            ...$this->dataPreparation->prepareForCreation($data),
+            'created_by' => $actorId,
+        ])->save();
+
+        return $contract;
     }
 
     /**
@@ -241,14 +256,23 @@ class ImporterService
             return "'owner_id' {$data['owner_id']} does not exist";
         }
 
-        $startDate = $data['start_date'];
+        $startDate = strtotime((string) $data['start_date']);
         $endDate = trim((string) ($data['end_date'] ?? ''));
 
-        if (
-            $endDate !== ''
-            && strtotime($endDate) < strtotime($startDate)
-        ) {
-            return "'end_date' cannot be earlier than 'start_date'.";
+        if ($startDate === false) {
+            return "'start_date' must be a valid date.";
+        }
+
+        if ($endDate !== '') {
+            $endTimestamp = strtotime($endDate);
+
+            if ($endTimestamp === false) {
+                return "'end_date' must be a valid date.";
+            }
+
+            if ($endTimestamp < $startDate) {
+                return "'end_date' cannot be earlier than 'start_date'.";
+            }
         }
 
         return null;

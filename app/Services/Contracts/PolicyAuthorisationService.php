@@ -72,7 +72,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can view the contract.
      */
-    public function canView(User $actor, Contract $target): bool
+    public function canView(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -85,7 +88,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can update the contract.
      */
-    public function canUpdate(User $actor, Contract $target): bool
+    public function canUpdate(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -98,7 +104,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can delete the contract.
      */
-    public function canDelete(User $actor, Contract $target): bool
+    public function canDelete(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -111,7 +120,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can restore the contract.
      */
-    public function canRestore(User $actor, Contract $target): bool
+    public function canRestore(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -124,7 +136,10 @@ class PolicyAuthorisationService
     /**
      * Determine whether the user can permanently delete the contract.
      */
-    public function canForceDelete(User $actor, Contract $target): bool
+    public function canForceDelete(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if (! $this->belongsToCurrentOrganisation($target) || $this->targetOutranksActor($actor, $target)) {
             return false;
@@ -157,7 +172,10 @@ class PolicyAuthorisationService
      *
      * Prevents admins from managing contracts belonging to super admins.
      */
-    private function targetOutranksActor(User $actor, Contract $target): bool
+    private function targetOutranksActor(
+        User $actor, 
+        Contract $target
+        ): bool
     {
         if ($this->roleChecker->isSuperAdmin($actor)) {
             return false;

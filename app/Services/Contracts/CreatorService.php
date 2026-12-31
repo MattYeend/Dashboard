@@ -9,6 +9,7 @@ use App\Models\Contract;
 use App\Models\Log;
 use App\Models\User;
 use App\Services\AuditLogService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class CreatorService
 {
@@ -25,6 +26,8 @@ class CreatorService
      * Create a new contract.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ModelNotFoundException
      */
     public function create(
         array $data,
@@ -34,38 +37,30 @@ class CreatorService
 
         return $this->createResource->handle(
             $data,
-            function (array $data) use ($actor): Contract {
-                $contract = $this->persist($data, $actor->id);
+            function (array $data) use ($createdBy, $actor): Contract {
+                $contractData = $this->dataPreparation->prepareForCreation(
+                    $data,
+                );
+
+                $newContract = Contract::create($contractData);
+
+                $newContract->forceFill([
+                    'created_by' => $createdBy,
+                ])->save();
 
                 $this->auditLogService->record(
                     Log::ACTION_CREATE_CONTRACT,
                     $actor,
-                    $contract,
-                    ['after' => $this->auditLogService->snapshot($contract)],
+                    $newContract,
+                    [
+                        'after' => $this->auditLogService->snapshot(
+                            $newContract,
+                        ),
+                    ],
                 );
 
-                return $contract;
-            });
-    }
-
-    /**
-     * Save a new contract without an audit entry, so the importer can write
-     * one summary entry for a whole batch.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    public function persist(
-        array $data,
-        int $actorId
-    ): Contract {
-        $contract = new Contract;
-
-        // status_id is not mass assignable, so forceFill the prepared data.
-        $contract->forceFill([
-            ...$this->dataPreparation->prepareForCreation($data),
-            'created_by' => $actorId,
-        ])->save();
-
-        return $contract;
+                return $newContract;
+            },
+        );
     }
 }
