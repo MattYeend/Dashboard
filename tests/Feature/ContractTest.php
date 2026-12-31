@@ -83,6 +83,7 @@ describe('index', function () {
     });
 
     test('index can be searched by contract title', function () {
+        $superAdmin = $this->superAdminUser();
         $supplier = Supplier::factory()->create();
 
         Contract::factory()->forModel($supplier)->create([
@@ -93,14 +94,17 @@ describe('index', function () {
             'title' => 'Support retainer',
         ]);
 
-        $this->actingAs($this->superAdminUser())
+        $this->actingAs($superAdmin)
             ->get('/contracts?search=printer')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Contracts/Index', false)
                 ->has('contracts.data', 1)
                 ->where('contracts.data.0.title', 'Printer lease')
-                ->where('contracts.data.0.contractable_name', $supplier->name)
+                ->where(
+                    'contracts.data.0.contractable_name',
+                    $supplier->name
+                )
             );
     });
 
