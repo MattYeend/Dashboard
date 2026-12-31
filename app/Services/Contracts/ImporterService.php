@@ -241,6 +241,16 @@ class ImporterService
             return "'owner_id' {$data['owner_id']} does not exist";
         }
 
+        $startDate = $data['start_date'];
+        $endDate = trim((string) ($data['end_date'] ?? ''));
+
+        if (
+            $endDate !== ''
+            && strtotime($endDate) < strtotime($startDate)
+        ) {
+            return "'end_date' cannot be earlier than 'start_date'.";
+        }
+
         return null;
     }
 

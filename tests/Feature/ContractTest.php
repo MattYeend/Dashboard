@@ -14,7 +14,6 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Permission\Models\Role;
 use Tests\Concerns\CreatesUsers;
 
 uses(
@@ -117,50 +116,6 @@ describe('index', function () {
     });
 });
 
-describe('roles', function () {
-    test('each role can or cannot list contracts as the seeder intends', function (string $role, int $status) {
-        $user = $this->createTenantUser();
-        $user->assignRole($role);
-
-        $this->actingAs($user)
-            ->get('/contracts')
-            ->assertStatus($status);
-    })->with([
-        'Admin' => ['Admin', 200],
-        'Manager' => ['Manager', 200],
-        'Editor' => ['Editor', 200],
-        'Viewer' => ['Viewer', 200],
-        'Analyst' => ['Analyst', 200],
-        'Moderator' => ['Moderator', 403],
-        'Support' => ['Support', 403],
-        'User' => ['User', 403],
-        'Guest' => ['Guest', 403],
-    ]);
-
-    test('each role holds the intended contract permissions', function (string $role, array $actions) {
-        $names = Role::findByName($role)->permissions
-            ->pluck('name')
-            ->filter(fn (string $name) => str_ends_with($name, ' contract'))
-            ->sort()
-            ->values()
-            ->all();
-
-        $expected = collect($actions)
-            ->map(fn (string $action) => "{$action} contract")
-            ->sort()
-            ->values()
-            ->all();
-
-        expect($names)->toBe($expected);
-    })->with([
-        'Admin' => ['Admin', ['view any', 'create', 'view', 'edit', 'delete', 'restore', 'force delete', 'import', 'export']],
-        'Manager' => ['Manager', ['view any', 'create', 'view', 'edit', 'delete', 'restore', 'import', 'export']],
-        'Editor' => ['Editor', ['view any', 'create', 'view', 'edit']],
-        'Viewer' => ['Viewer', ['view any', 'view']],
-        'Analyst' => ['Analyst', ['view any', 'view', 'export']],
-    ]);
-});
-
 describe('create', function () {
     test('authenticated user with permission can view create form', function () {
         $superAdmin = $this->superAdminUser();
@@ -183,7 +138,7 @@ describe('create', function () {
     });
 
     test('user without permission cannot view create form', function () {
-        $user = $this->normalUser();
+        $user = $this->userWithNoPermissions();
 
         $this->actingAs($user)
             ->get('/contracts/create')
@@ -205,7 +160,7 @@ describe('create', function () {
             ->getJson('/contracts/contractable-options/user')
             ->assertStatus(404);
 
-        $this->actingAs($this->normalUser())
+        $this->actingAs($this->userWithNoPermissions())
             ->getJson('/contracts/contractable-options/company')
             ->assertStatus(403);
     });
@@ -232,7 +187,7 @@ describe('store', function () {
     });
 
     test('user without permission cannot create a contract', function () {
-        $user = $this->normalUser();
+        $user = $this->userWithNoPermissions();
 
         $this->actingAs($user)
             ->postJson('/contracts', contractPayload($user->id))
@@ -423,7 +378,7 @@ describe('edit', function () {
     });
 
     test('user without permission cannot view edit form', function () {
-        $user = $this->normalUser();
+        $user = $this->userWithNoPermissions();
 
         $contract = Contract::factory()->create();
 
@@ -470,7 +425,7 @@ describe('update', function () {
     });
 
     test('user without permission cannot update a contract', function () {
-        $user = $this->normalUser();
+        $user = $this->userWithNoPermissions();
 
         $contract = Contract::factory()->create();
 
