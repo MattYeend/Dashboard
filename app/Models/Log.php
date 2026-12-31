@@ -1363,7 +1363,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_EXPORT_EXPENSE = 622;
 
-    // Expense workflow
+    // Expense Workflow Management
     public const ACTION_SUBMIT_EXPENSE = 623;
 
     public const ACTION_APPROVE_EXPENSE = 624;
@@ -1372,7 +1372,7 @@ class Log extends Model implements Auditable
 
     public const ACTION_REIMBURSE_EXPENSE = 626;
 
-    // Contract status
+    // Contract Status Management
     public const ACTION_CREATE_CONTRACT_STATUS = 627;
 
     public const ACTION_UPDATE_CONTRACT_STATUS = 628;
@@ -1386,6 +1386,21 @@ class Log extends Model implements Auditable
     public const ACTION_IMPORT_CONTRACT_STATUS = 632;
 
     public const ACTION_EXPORT_CONTRACT_STATUS = 633;
+
+    // Contract Management
+    public const ACTION_CREATE_CONTRACT = 634;
+
+    public const ACTION_UPDATE_CONTRACT = 635;
+
+    public const ACTION_DELETE_CONTRACT = 636;
+
+    public const ACTION_RESTORE_CONTRACT = 637;
+
+    public const ACTION_FORCE_DELETE_CONTRACT = 638;
+
+    public const ACTION_IMPORT_CONTRACT = 639;
+
+    public const ACTION_EXPORT_CONTRACT = 640;
 
     // New Logging Actions should go here to be reviewed
 
