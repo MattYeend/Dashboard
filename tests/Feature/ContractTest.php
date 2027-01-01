@@ -61,7 +61,7 @@ describe('index', function () {
             ->get('/contracts')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Index', false)
+                ->component('Contracts/Index')
                 ->has('contracts.data', 3)
                 ->has('permissions_meta')
                 ->has('sort_fields')
@@ -100,7 +100,7 @@ describe('index', function () {
             ->get("/contracts?search={$search}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Index', false)
+                ->component('Contracts/Index')
                 ->has('contracts.data', 1)
                 ->where('contracts.data.0.title', 'Printer lease')
                 ->where(
@@ -125,7 +125,7 @@ describe('index', function () {
             ->get('/contracts?contractable_type=supplier')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Index', false)
+                ->component('Contracts/Index')
                 ->has('contracts.data', 1)
                 ->where('contracts.data.0.title', 'Printer lease')
                 ->where('contracts.data.0.contractable_name', $supplier->name)
@@ -155,7 +155,7 @@ describe('create', function () {
             ->get('/contracts/create')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Create', false)
+                ->component('Contracts/Create')
                 ->has('contractableTypes', 2)
                 ->has('ownerOptions')
                 ->has('statuses')
@@ -353,7 +353,7 @@ describe('show', function () {
             ->get("/contracts/{$contract->id}")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Show', false)
+                ->component('Contracts/Show')
                 ->where('contract.id', $contract->id)
                 ->has('attachments', 0)
                 ->has('abilities')
@@ -396,7 +396,7 @@ describe('edit', function () {
             ->get("/contracts/{$contract->id}/edit")
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Edit', false)
+                ->component('Contracts/Edit')
                 ->has('contract')
             );
     });
@@ -838,7 +838,7 @@ describe('soft delete scoping', function () {
             ->get('/contracts')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contracts/Index', false)
+                ->component('Contracts/Index')
                 ->has('contracts.data', 2)
             );
 
