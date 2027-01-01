@@ -15,6 +15,7 @@ export * from './category';
 export * from './comment';
 export * from './company';
 export * from './contact';
+export * from './contract';
 export * from './contract-status';
 export * from './course';
 export * from './deal';
@@ -351,5 +352,17 @@ export interface ExpenseAbilities {
 export interface ExpensePermissionsMeta extends PermissionsMeta {
     can_approve: boolean;
     submitted_status_id: number | null;
+    can_bulk_delete: boolean;
+}
+
+export interface ContractAbilities {
+    update: boolean;
+    delete: boolean;
+    uploadSignedCopy: boolean;
+    deleteSignedCopy: boolean;
+}
+
+export interface ContractPermissionsMeta extends PermissionsMeta {
+    can_import: boolean;
     can_bulk_delete: boolean;
 }

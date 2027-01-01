@@ -8,6 +8,7 @@ export * from './category-form-data';
 export * from './company-form-data';
 export * from './contact-form-data';
 export * from './contact-type-form-data';
+export * from './contract-form-data';
 export * from './contract-status-form-data';
 export * from './deal-basic-form-data';
 export * from './deal-form-data';

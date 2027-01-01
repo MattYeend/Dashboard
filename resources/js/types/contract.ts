@@ -1,0 +1,46 @@
+export interface Contract {
+    id: number;
+    contract_number: string;
+    contractable_type: string;
+    contractable_type_key: string;
+    contractable_type_label: string | null;
+    contractable_id: number;
+    contractable_name: string | null;
+    title: string;
+    description: string | null;
+    owner_id: number | null;
+    start_date: string;
+    end_date: string | null;
+    renewal_date: string | null;
+    notice_period_days: number | null;
+    auto_renews: boolean;
+    renewal_term_months: number | null;
+    value: string | null;
+    currency: string;
+    billing_frequency: string | null;
+    signed_at: string | null;
+    terminated_at: string | null;
+    termination_reason: string | null;
+    status_id: number | null;
+    meta: Record<string, unknown> | null;
+    created_by?: number | null;
+    updated_by?: number | null;
+    deleted_by?: number | null;
+    restored_by?: number | null;
+    restored_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    owner?: { id: number; name: string } | null;
+    status?: {
+        id: number;
+        title: string;
+        system_key: string | null;
+        background_colour: string;
+        text_colour: string;
+    } | null;
+    creator?: { id: number; name: string } | null;
+    updater?: { id: number; name: string } | null;
+    deleter?: { id: number; name: string } | null;
+    restorer?: { id: number; name: string } | null;
+}
