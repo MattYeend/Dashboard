@@ -13,6 +13,7 @@ import {
     Contact2,
     CreditCard,
     FileBarChart,
+    FileSignature,
     FileText,
     FolderGit2,
     FolderKanban,
@@ -60,6 +61,8 @@ import { dashboard } from '@/routes';
 import { index as activityLogsIndex } from '@/routes/activity-logs';
 import { index as backupsIndex } from '@/routes/backups';
 import { index as calendarIndex } from '@/routes/calendar';
+import { index as contractStatusesIndex } from '@/routes/contract-statuses';
+import { index as contractsIndex } from '@/routes/contracts';
 import { index as coursesIndex } from '@/routes/courses';
 import { board as dealsBoard } from '@/routes/deals';
 import { index as lessonsIndex } from '@/routes/lessons';
@@ -142,6 +145,18 @@ const navGroups: NavGroup[] = [
                 children: [
                     { title: 'All Quotes', href: '/quotes' },
                     { title: 'Quote Statuses', href: '/quote-statuses' },
+                ],
+            },
+            {
+                title: 'Contracts',
+                href: contractsIndex().url,
+                icon: FileSignature,
+                children: [
+                    { title: 'All Contracts', href: contractsIndex().url },
+                    {
+                        title: 'Contract Statuses',
+                        href: contractStatusesIndex().url,
+                    },
                 ],
             },
             {
